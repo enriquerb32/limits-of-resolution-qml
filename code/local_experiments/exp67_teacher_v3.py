@@ -10,7 +10,9 @@ angles). Heads and the setting each takes from section 2 (results/refit_v3/searc
   FOURIER_FULL4 <- FOURIER_FULL4.
 5 seeds per head; clarification: each seed is the best of 3 starts by validation AUC (ties: validation loss), as in
 the final fits of section 2. The common training loop of exp66 is used.
-  --heads <HEAD>    fits one head over all configurations: results/refit_v3/teacher_<HEAD>.json / _probs.npz
+  --heads <HEAD>    fits one head over all configurations: results/refit_v3/teacher_<HEAD>.json / _probs.npz.
+                    Each finished configuration is also saved in results/refit_v3/teacher_partial/, and an
+                    interrupted head resumes from the last finished one (only files written after the run start)
   --combine         recovery per head and configuration, (AUC - 0.5) >= 0.9 (oracle - 0.5) on the 5-seed mean
                     test AUC; paired CR2 (calendar-year clusters) and DeLong for CIRCUIT minus each control.
                     Writes results/refit_v3/teacher_summary.json
@@ -79,6 +81,38 @@ def fit_head(kind, cfg, seed, D):
     return pt, info
 
 
+PARTIAL = os.path.join(OUT, 'teacher_partial')
+
+
+def run_start():
+    import datetime as dt
+    return dt.datetime.fromisoformat(open(os.path.join(ROOT, 'refit_v3_run_start.txt')).read().strip()).timestamp()
+
+
+def load_partial(head, name):
+    """A configuration finished earlier in this run (resume after an interruption). Every fit is seeded on its own
+    (seed_all at each start), so a resumed configuration is the same as in an uninterrupted run. Files written before
+    the run started are refused here and by scripts/refit_audit.py."""
+    j, z = (os.path.join(PARTIAL, f'{head}__{name}.{e}') for e in ('json', 'npz'))
+    if not (os.path.exists(j) and os.path.exists(z)):
+        return None
+    if min(os.path.getmtime(j), os.path.getmtime(z)) < run_start():
+        raise SystemExit(f'partial file older than the run start: {j}')
+    with np.load(z) as f:
+        P, y_te = f['P'], f['y_te']
+    return json.load(open(j, encoding='utf-8')), P, y_te
+
+
+def save_partial(head, name, row, P, y_te):
+    os.makedirs(PARTIAL, exist_ok=True)
+    base = os.path.join(PARTIAL, f'{head}__{name}')
+    np.savez_compressed(base + '.tmp.npz', P=P, y_te=y_te)
+    with open(base + '.tmp.json', 'w', encoding='utf-8') as f:
+        json.dump(row, f, indent=2)
+    os.replace(base + '.tmp.npz', base + '.npz')       # npz first: a json without its npz is never left behind
+    os.replace(base + '.tmp.json', base + '.json')
+
+
 def run_head(head):
     out = os.path.join(OUT, f'teacher_{head}.json')
     if os.path.exists(out):
@@ -88,6 +122,14 @@ def run_head(head):
     ds, X, s1, s2, years, T, sel, configs = setup()
     res, probs = dict(head=head, setting=cfg, setting_from=src, starts=STARTS, seeds=list(SEEDS), configs={}), {}
     for cf in configs:
+        done = load_partial(head, cf['name'])
+        if done is not None:
+            row, P, y_te = done
+            probs[f"{cf['name']}__{head}"], probs[f"{cf['name']}__y_te"] = P, y_te
+            res['configs'][cf['name']] = row
+            print(f"{head} {cf['name']:24s} resumed (finished earlier in this run), mean test AUC "
+                  f"{row['mean_test_auc']:.3f}", flush=True)
+            continue
         q, s, inter = T[cf['teacher'] if cf['teacher'] is not None else sel]
         y, oracle = make_labels(None if cf['teacher'] is None else s, s1, s2, cf['target'], cf['draw'], len(X))
         Xt, yt = torch.tensor(q), torch.tensor(y)
@@ -104,6 +146,7 @@ def run_head(head):
         probs[f"{cf['name']}__y_te"] = y_te
         res['configs'][cf['name']] = dict(cf, oracle_auc_test=oracle, fits=rows,
                                           mean_test_auc=float(np.mean([r['test_auc'] for r in rows])))
+        save_partial(head, cf['name'], res['configs'][cf['name']], np.array(P), y_te)
         print(f"{head} {cf['name']:24s} oracle {oracle:.3f} mean test AUC {res['configs'][cf['name']]['mean_test_auc']:.3f}",
               flush=True)
     res['selected_teacher'] = sel

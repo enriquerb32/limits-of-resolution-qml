@@ -35,10 +35,13 @@ def main():
     files = [os.path.join(d, f) for w in WATCH for d, _, fs in os.walk(os.path.join(ROOT, w)) for f in fs]
     old = [os.path.relpath(p, ROOT) for p in files if mtime(p) < start]
     written = sorted(os.path.relpath(p, ROOT) for p in files if mtime(p) >= since)
-    reads, bad_reads = set(), []
+    reads, bad_reads, malformed = set(), [], []
     if os.path.exists(a.open_log):
-        for line in open(a.open_log, encoding='utf-8'):
+        for line in open(a.open_log, encoding='utf-8-sig'):
             mode, _, p = line.rstrip('\n').partition('\t')
+            if not os.path.isabs(p):        # concurrent writers can split a line; keep it in the report, not parsed
+                malformed.append(line.rstrip('\n'))
+                continue
             rel = os.path.relpath(p, ROOT)
             if not rel.split(os.sep)[0] in WATCH or 'w' in mode or 'a' in mode or 'x' in mode:
                 continue
@@ -50,7 +53,8 @@ def main():
     rep = dict(phase=a.phase, run_start=start.isoformat(), phase_start=since.isoformat(),
                checked_at=dt.datetime.now().isoformat(timespec='seconds'), files_checked=len(files),
                files_before_run_start=old, written_this_phase=written, read_under_watched_dirs=sorted(reads),
-               reads_of_files_older_than_run=bad_reads, passed=not old and not bad_reads)
+               reads_of_files_older_than_run=bad_reads, malformed_open_log_lines=malformed,
+               passed=not old and not bad_reads)
     os.makedirs(os.path.join(ROOT, 'results', 'refit_v3'), exist_ok=True)
     json.dump(rep, open(os.path.join(ROOT, 'results', 'refit_v3', f'audit_{a.phase}.json'), 'w'), indent=2)
     print(f"audit {a.phase}: {'PASS' if rep['passed'] else 'FAIL'} | {len(files)} files, {len(written)} written in "
