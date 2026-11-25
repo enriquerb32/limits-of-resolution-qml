@@ -167,7 +167,24 @@ The image contains `src/`, `code/`, `scripts/`, `results/` and `tests/`; checkpo
 
 ## 6. Mapping paper items to code
 
-Commands run from the repository root. Table numbers refer to `paper/main.pdf`; `run_v2.ps1` runs the whole chain (training needs the raw AEMET records). Each row is checked by `tests/manuscript/test_v2_tables.py` unless stated.
+Commands run from the repository root.
+
+### 6.1 Refit under the deposited plan (primary results of the case study)
+
+Plan: `audit/refit_plan_v3.txt` (doi:10.5281/zenodo.24466944). The run used a clean worktree and `python code/local_experiments/refit_v3_run.py --phase trees|search|final|teacher|analysis`, each phase followed by its date audit (`scripts/refit_audit.py`); outputs, audits, logs and a SHA-256 manifest are archived in `results/refit_v3/`. Every row is checked by `tests/manuscript/test_refit_v3.py`.
+
+| Paper item (LaTeX label) | What it is | Archived output | Computed by |
+|---|---|---|---|
+| `tab:budget` | Noise budget of one pooled AUC | `results/refit_v3/analysis.json` (`noise_budget`) | `exp68_refit_v3_analysis.py` |
+| `tab:paired_ci`, `fig:paired_ci` | Primary families on both co-primary metrics; forest plot | `results/refit_v3/analysis.json` (`families`, `secondary`) | `exp68_refit_v3_analysis.py`; figure: `scripts/make_forest_v3.py` |
+| `tab:teacher_main` | Planted circuit signals, recovery criterion | `results/refit_v3/teacher_summary.json` | `exp67_teacher_v3.py --combine` |
+| `tab:refit_search` | Selected settings and epochs run | `results/refit_v3/search_*.json`, `final_*.json` | `exp66_refit_v3.py --step search/final` |
+| `tab:refit_models`, `tab:refit_interface`, `tab:refit_secondary`, `tab:refit_clim`, `tab:refit_brier` | Full refit tables of the supplement | `results/refit_v3/analysis.json` | `exp68_refit_v3_analysis.py`; rows: `scripts/make_refit_tables.py` |
+| `tab:refit_vs_archived` | Archived pipeline against the refit on the 529 common windows | `results/local_exp69_archived_vs_refit_v3.json` | `exp69_archived_vs_refit_v3.py --v3 <refit results/>` |
+
+### 6.2 Archived pipeline, design calibrations and external benchmark
+
+Item numbers in this table refer to the manuscript before the restructuring of November 2026; the LaTeX labels in `paper/*.tex` are authoritative. `run_v2.ps1` runs the whole chain (training needs the raw AEMET records). Each row is checked by `tests/manuscript/test_v2_tables.py` unless stated.
 
 | Paper item | What it is | Archived output | Computed by (no training) | Predictions from (training) |
 |---|---|---|---|---|
@@ -176,7 +193,7 @@ Commands run from the repository root. Table numbers refer to `paper/main.pdf`; 
 | **Table 2** | Paired comparisons of the classical models | `results/local_exp42_v2_summary.json` (`pairs`) | `exp42_v2_summary.py results` | `exp41_v2_classical.py` |
 | **Figure 1**, **Figure S1** | Inference map; hybrid and its interface controls | TikZ in `paper/main.tex` and `paper/supp.tex` | — | — |
 | **Figure 2** | Study design: windows per station and year, test-year clusters | `paper/figs/fig_design.pdf` | `scripts/make_design_plot.py` | — |
-| **Figure 3** | Forest plot of Tables 2, 3 and S24 | `paper/figs/fig_forest.pdf` | `scripts/make_forest_plot.py` | — |
+| Earlier forest plot (archived pipeline; replaced by `fig:paired_ci`, see 6.1) | Forest plot of the archived paired tables | not in the paper | `scripts/make_forest_plot.py` | — |
 | **Figure 4** | Calibration of the candidate procedures | `paper/figs/fig_calibration.pdf` | `scripts/make_calibration_plot.py` | — |
 | **Figure S3** | Sensitivity of the resolved verdicts to the robustness checks | `paper/figs/fig_sensitivity.pdf` | `scripts/make_sensitivity_plot.py` | — |
 | **Figure 5**, §4.3 | Clusters against rows: true MDE by number of clusters and rows per cluster | `results/local_exp54_power_clusters_rows.json` | `exp54_power_clusters_rows.py`; figure: `scripts/make_clusters_rows_plot.py` | — |

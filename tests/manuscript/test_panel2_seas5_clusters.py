@@ -57,7 +57,6 @@ def test_p60_period() -> None:
     in_text(
         MAIN_TEXT,
         "the pooled 60th percentile of the 2{,}847 labelled station-months up to 1996",
-        "in 1924 at Barcelona and in 1937--1944 at the other stations",
     )
     in_text(
         SUPP_TEXT,
@@ -90,8 +89,8 @@ def test_panel2_cr2_mde_claims() -> None:
     assert r3(b["pairs"]["FOURIER2-LSTM_QNN"]["mde_cr2_second"]) == "0.006"
     in_text(
         MAIN_TEXT,
-        "the CR2 MDEs of the six comparisons between complete models are 0.019--0.035, "
-        "1.36--1.67 times their $N^{-1/2}$ predictions",
+        "overlapped the observed range (0.019--0.035)",
+        "underpredicted every CR2 MDE, by a factor of 1.36--1.67",
     )
     in_text(SUPP_TEXT, "only that of \\texttt{Fourier-2} against the hybrid (0.006)")  # in S
 
@@ -126,10 +125,7 @@ def test_seas5_text_claims() -> None:
     in_text(
         MAIN_TEXT,
         "SEAS5 is not distinguished from the climatology ($-0.010$, CR2 $[-0.038,+0.019]$)",
-        "($+0.003$ and $-0.017$; CR2 $p=0.84$ and 0.25",
-        "(CR2 $p\\ge0.25$;",
-        "an increment of 0.010--0.019 AUC at lead 2",
-        "We did not detect incremental skill",
+        "(CR2 $p\\ge0.25$), where an increment of 0.010--0.019 would have been detected",
     )
     in_text(SUPP_TEXT, "CR2 $p\\ge0.25$ at lead 2 and $p\\ge0.62$ at lead 1")  # in S
     assert "The statistical models add nothing to it" not in MAIN_TEXT
@@ -285,10 +281,10 @@ def test_causal_primary_families() -> None:
     ]
     assert max(deltas) < 0.0025  # "changes their test AUC by at most 0.002"
     in_text(
-        MAIN_TEXT,
-        "Random Forest against the LSTM is no longer resolved (CR2 $p=0.070$",
-        "passes the Holm correction ($p=0.009$)",
-        "though not with clusters of three consecutive years ($p=0.076$",
+        SUPP_TEXT,
+        "Random Forest against the LSTM is no longer resolved, and Random Forest against \\texttt{LSTM+QNN} becomes "
+        "resolved after the Holm correction",
+        "its causal $p$-values are 0.020 and 0.076 on the common rows",
     )
     in_text(SUPP_TEXT, "\\label{tab:causal}")
 
@@ -362,4 +358,3 @@ def test_panel2_truncation() -> None:
         SUPP_TEXT,
         "Its truncation test finds two test windows that the archived imputation makes eligible with later data",
     )
-    in_text(MAIN_TEXT, "a truncation test changes no verdict")

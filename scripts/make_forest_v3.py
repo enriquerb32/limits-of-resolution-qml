@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""
+make_forest_v3.py - forest plot of the paired comparisons of refit v3, both co-primary metrics side by side
+=========================================================================================================
+Reads results/refit_v3/analysis.json (exp68_refit_v3_analysis.py; no recomputation, so the figure matches the tables).
+For each pair: the primary 95 % interval (CR2, Bell-McCaffrey df, calendar-year clusters), the DeLong interval
+(delta +/- 1.96 SE_iid) and the years x seeds bootstrap interval, for the pooled AUC (left) and the within-station AUC
+(right). A pair is marked as resolved only when both CR2 intervals exclude zero with the same sign (plan v3, section 3).
+
+  python scripts/make_forest_v3.py          # -> paper/figs/fig_forest.pdf and .png
+"""
+import argparse
+import json
+import os
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, 'results', 'refit_v3', 'analysis.json')
+MINUS = '−'
+ROWS = [  # (group, label A - B, section of analysis.json, key)
+    ('Classical models', 'RF - XGBoost', 'classical', 'RF-XGB'),
+    ('Classical models', 'RF - LSTM', 'classical', 'RF-PureLSTM'),
+    ('Classical models', 'XGBoost - LSTM', 'classical', 'XGB-PureLSTM'),
+    ('Hybrid against classical pipelines', 'RF - LSTM+QNN', 'hybrid', 'RF-LSTM_QNN'),
+    ('Hybrid against classical pipelines', 'LSTM - LSTM+QNN', 'hybrid', 'PureLSTM-LSTM_QNN'),
+    ('Interface controls against the circuit', 'Linear-4D - LSTM+QNN', 'interface', 'CTRL_LINEAR4D-LSTM_QNN'),
+    ('Interface controls against the circuit', 'Fourier-1 - LSTM+QNN', 'interface', 'FOURIER1-LSTM_QNN'),
+    ('Interface controls against the circuit', 'Fourier-2 - LSTM+QNN', 'interface', 'FOURIER2-LSTM_QNN'),
+    ('Interface controls against the circuit', 'Fourier-3 - LSTM+QNN', 'interface', 'FOURIER3-LSTM_QNN'),
+    ('Interface controls against the circuit', 'Fourier-4 - LSTM+QNN', 'interface', 'FOURIER4-LSTM_QNN'),
+    ('Interface controls against the circuit', 'Full Fourier-1 - LSTM+QNN', 'interface', 'FOURIER_FULL1-LSTM_QNN'),
+    ('Interface controls against the circuit', 'Full Fourier-2 - LSTM+QNN', 'interface', 'FOURIER_FULL2-LSTM_QNN'),
+    ('Interface controls against the circuit', 'Full Fourier-4 - LSTM+QNN', 'interface', 'FOURIER_FULL4-LSTM_QNN'),
+    ('Trained against frozen circuit', 'LSTM+QNN - frozen random', 'secondary', 'LSTM_QNN-FROZEN_RANDOM'),
+    ('Trained against frozen circuit', 'LSTM+QNN - frozen zero', 'secondary', 'LSTM_QNN-FROZEN_IDENTITY'),
+]
+PROC = [('CR2, Bell–McCaffrey df (primary)', '#2a78d6', 's'), ('DeLong (independence)', '#8a8985', 'o'),
+        ('Years × seeds bootstrap', '#bdbcb8', '^')]
+INK, MUTED, GRID = '#0b0b0b', '#52514e', '#e4e3df'
+
+
+def intervals(m):
+    d, se = m['delta'], m['se_iid']
+    return d, [m['ci_cr2'], [d - 1.959964 * se, d + 1.959964 * se], m['ci_years_seeds']]
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('--out', default=os.path.join(ROOT, 'paper', 'figs', 'fig_forest'))
+    a = ap.parse_args()
+    res = json.load(open(SRC, encoding='utf-8'))
+    table = {**{k: v for fam in res['families'].values() for k, v in fam.items()}, **res['secondary']}
+    groups = list(dict.fromkeys(g for g, *_ in ROWS))
+    plt.rcParams.update({'font.size': 8.5, 'font.family': 'DejaVu Sans', 'axes.edgecolor': MUTED,
+                         'axes.labelcolor': INK, 'xtick.color': MUTED, 'ytick.color': INK, 'pdf.fonttype': 42})
+    y, ticks, labels, heads, pos = 0.0, [], [], [], []
+    for g in groups:
+        heads.append((y, g)); y -= 0.9
+        for gg, lab, _, key in ROWS:
+            if gg == g:
+                v = table[key]
+                mark = ' *' if v['verdict'] == 'resolved' else (' ¹' if v['verdict'] == 'metric-dependent' else '')
+                pos.append((y, v)); ticks.append(y); labels.append(lab.replace(' - ', f' {MINUS} ') + mark); y -= 1.0
+        y -= 0.4
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 0.2 * (len(ROWS) + 2 * len(groups)) + 1.1), sharey=True,
+                             sharex=True)
+    for ax, metric, title in zip(axes, ('pooled', 'within'), ('Pooled AUC', 'Within-station AUC')):
+        ax.axvline(0, color=MUTED, lw=1.0, zorder=1)
+        for yy, v in pos:
+            d, cis = intervals(v[metric])
+            for j, ((_, col, mk), ci) in enumerate(zip(PROC, cis)):
+                off, prim = (1 - j) * 0.24, j == 0
+                ax.plot(ci, [yy + off] * 2, color=col, lw=2.4 if prim else 1.5, solid_capstyle='round', zorder=3 - j)
+                ax.plot(d, yy + off, marker=mk, ms=4.6 if prim else 3.8, color=col, mec='#fcfcfb', mew=0.7, zorder=4 - j)
+        ax.set_title(title, fontsize=9, color=INK)
+        ax.grid(axis='x', color=GRID, lw=0.6, zorder=0)
+        for s in ('top', 'right', 'left'):
+            ax.spines[s].set_visible(False)
+        ax.tick_params(axis='y', length=0)
+        ax.set_xlabel(f'Difference of 15-seed means (A {MINUS} B)')
+    axes[0].set_yticks(ticks + [yy for yy, _ in heads])
+    axes[0].set_yticklabels(labels + [g for _, g in heads])
+    for t in axes[0].get_yticklabels()[len(ticks):]:
+        t.set_fontweight('bold')
+    axes[0].set_ylim(y + 0.4, 0.6)
+    handles = [plt.Line2D([], [], color=c, lw=2, marker=m, ms=4.5, mec='#fcfcfb') for _, c, m in PROC]
+    fig.legend(handles, [p[0] for p in PROC], loc='lower center', bbox_to_anchor=(0.6, 1.0), ncol=3, frameon=False,
+               fontsize=8, handlelength=2.2)
+    fig.tight_layout()
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    fig.savefig(f'{a.out}.pdf', bbox_inches='tight', metadata={'CreationDate': None, 'ModDate': None})
+    fig.savefig(f'{a.out}.png', dpi=200, bbox_inches='tight', metadata={'Software': None})
+    print(f'wrote {a.out}.pdf/.png with {len(ROWS)} pairs')
+
+
+if __name__ == '__main__':
+    main()

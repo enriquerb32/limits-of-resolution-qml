@@ -48,7 +48,7 @@
 % Page Geometry
 \geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
 
-\title{\textbf{Supplementary Material to: Limits of Resolution in Small Machine-Learning Benchmarks: Calibrated Inference for Clustered Test Sets}}
+\title{\textbf{Supplementary Material to: Limits of Resolution in Small Machine-Learning Benchmarks: A Validated Protocol and Software for Clustered Test Sets}}
 
 \author[1,*]{Enrique Real}
 \affil[1]{Independent Researcher, Alicante, Spain. ORCID: \href{https://orcid.org/0009-0006-3862-9797}{0009-0006-3862-9797}}
@@ -65,7 +65,7 @@
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\theequation}{S\arabic{equation}}
 
-\noindent\textbf{How this supplement is organized.} It follows the order of the main text and holds the material that a reader needs to check a result but not to follow the argument. \Cref{app:pipeline} documents the stations and the data pipeline, including the lookahead audit; \Cref{app:models} the models and the software environment; \Cref{app:inference} the estimators and further inferential results, among them the calibration of the primary procedure, the few-cluster corrections, the sensitivity to consecutive and influential years, and the uncertainty of the MDE with the equivalence tests; \Cref{app:resolution} the empirical resolution curve; \Cref{app:qml} the quantum case study (spectrum, emulation and common angles, all controls, the planted-signal controls and finite shots); \Cref{app:refs} the references and the second panel; \Cref{app:external} the external benchmark; and \Cref{app:v1} the changes from the earlier version of the analysis. Every number is produced by a script named in the text and archived in the repository.
+\noindent\textbf{How this supplement is organized.} It holds the material that a reader needs to check a result but not to follow the argument. \Cref{app:pipeline} documents the stations and the data pipeline, including the lookahead audit; \Cref{app:models} the models and the software environment; \Cref{app:refit} the refit under the deposited plan, which gives the primary results of the case study: its execution, every deviation from the plan, and the full tables behind the main text; \Cref{app:inference} the estimators and further inferential results, among them the calibration of the primary procedure, the few-cluster corrections, the sensitivity to consecutive and influential years, and the uncertainty of the MDE with the equivalence tests; \Cref{app:resolution} the empirical resolution curve; \Cref{app:qml} the quantum case study (spectrum, emulation and common angles, all controls, the planted-signal controls and finite shots); \Cref{app:refs} the references and the second panel; \Cref{app:external} the external benchmark; and \Cref{app:v1} the changes from the first version of the analysis. \textbf{Which pipeline.} \Cref{app:refit} reports the refit (causal pipeline, 533 test windows). The other sections report either properties of the test design, which do not depend on fitted models (calibration, few-cluster checks, clusters against rows), or results of the archived pipeline (529 test windows), which the plan keeps as a sensitivity analysis together with SEAS5, the second panel and the external benchmark, which it did not refit; tables of the archived pipeline say so in their captions or give 529 test rows. Every number is produced by a script named in the text and archived in the repository.
 
 \section{Data, Labels and Features}
 \label{app:pipeline}
@@ -74,7 +74,7 @@
 
 The daily files of each station (precipitation; maximum and minimum pressure; maximum and minimum temperature; sunshine duration; mean wind speed and maximum gust) are read separately and placed on a full daily calendar from the first to the last date found in any of them (\path{code/etl_v2.py}). Precipitation is taken from its own file only: a trace (``Ip'') counts as 0\,mm, and an empty or unparseable entry is missing. At the daily level, covariates stay missing where they are missing; no value is carried forward or backward. \Cref{tab:etl} lists the spans and the shares of missing days.
 
-The four stations, their test windows and their test-set class prevalence are in \Cref{tab:station_coverage}.
+The four stations, their test windows and their test-set class prevalence are in \Cref{tab:station_coverage}; the causal pipeline, primary in the refit, has four test windows more than the archived one (in parentheses).
 
 \begin{table}[htbp]
 \centering
@@ -87,10 +87,10 @@ The four stations, their test windows and their test-set class prevalence are in
 \midrule
 Alicante    & 8025 (81\,m) & 220 & 2026 & 27.3\% (60 / 220) \\
 Barcelona   & 0076 (1\,m)  & 221 & 2026 & 51.1\% (113 / 221) \\
-San Javier  & 7031 (4\,m)  & 37  & 2011 & 37.8\% (14 / 37) \\
-Valencia    & 8416 (13\,m) & 51  & 2012 & 54.9\% (28 / 51) \\
+San Javier  & 7031 (4\,m)  & 39 (37)  & 2011 & 38.5\% (15 / 39) \\
+Valencia    & 8416 (13\,m) & 53 (51)  & 2012 & 54.7\% (29 / 53) \\
 \midrule
-\textbf{Total} & & \textbf{529} & & \textbf{40.6\% (215 / 529)} \\
+\textbf{Total} & & \textbf{533 (529)} & & \textbf{40.7\% (217 / 533)} \\
 \bottomrule
 \end{tabular}%
 }
@@ -122,7 +122,7 @@ A forecast for month $t$ is issued at the end of month $t-1$, so its inputs may 
 
 \textbf{Truncation test} (\path{exp47_truncation_audit.py}). For each test target month $t$ the monthly panel was rebuilt from the daily file cut at the end of $t-1$, with the transformations fitted on the training partition (anomaly statistics, medians, scalers and $P_{60}$, all from data up to 1996 and therefore unaffected by the cut); the label of $t$ is the outcome and comes from the full record. For all 529 test windows the 35 inputs and the eligibility of the window are identical to those of the full pipeline, and no window becomes eligible only after the cut. The reason is that the gaps that the interpolation fills lie before the test period or at stations whose records stop: 54 station-months receive an interpolated covariate; 26 of them are the last antecedent month of an eligible window (24 training, 2 validation windows) and none of a test window. The incomplete summers after 2011 (San Javier) and 2012 (Valencia) have no later complete summer to interpolate from. The daily file does not record when each value became available, so this is a retrospective check of lookahead in the processing, not a reconstruction of what could have been issued in real time.
 
-\textbf{Causal pipeline.} With \texttt{V2\_CAUSAL=1}, a missing covariate is carried forward from the last observed month for at most two months, \texttt{et0\_verano\_prev} is the last complete summer (before the first one, the station's training median), and a missing evapotranspiration lag takes the station's training mean. The same truncation test gives no change for any test window. The causal panel has 533 test windows instead of 529, because carrying forward also fills the last months before the covariate records of Valencia and San Javier stop. \Cref{tab:lookahead} compares models retrained on the two panels on the 529 common test windows: the differences are an order of magnitude below the standard error of one AUC (0.024) and below every minimum detectable difference between complete models. Small as they are, these changes act on differences that lie near the resolution limit. \Cref{tab:causal} repeats the two primary families on the causal refits: every comparison that is not resolved on the archived pipeline stays unresolved, but Random Forest against the LSTM is no longer resolved, and Random Forest against \texttt{LSTM+QNN} becomes resolved after the Holm correction. With clusters of two and three consecutive years its causal $p$-values are 0.020 and 0.076 on the common rows (archived 0.051 and 0.131), and those of Random Forest against the LSTM 0.058 and 0.143. Both verdicts therefore depend on the fitting pipeline as well as on the cluster definition, which is why the main text treats them as exploratory. The archived pipeline remains the primary analysis: every model, control and reference of the paper shares it, it was the primary analysis before the causal refits were made, and only the five models of the primary families were refitted.
+\textbf{Causal pipeline.} With \texttt{V2\_CAUSAL=1}, a missing covariate is carried forward from the last observed month for at most two months, \texttt{et0\_verano\_prev} is the last complete summer (before the first one, the station's training median), and a missing evapotranspiration lag takes the station's training mean. The same truncation test gives no change for any test window. The causal panel has 533 test windows instead of 529, because carrying forward also fills the last months before the covariate records of Valencia and San Javier stop. \Cref{tab:lookahead} compares models retrained on the two panels on the 529 common test windows: the differences are an order of magnitude below the standard error of one AUC (0.024) and below every minimum detectable difference between complete models. Small as they are, these changes act on differences that lie near the resolution limit. \Cref{tab:causal} repeats the two primary families on the causal refits: every comparison that is not resolved on the archived pipeline stays unresolved, but Random Forest against the LSTM is no longer resolved, and Random Forest against \texttt{LSTM+QNN} becomes resolved after the Holm correction. With clusters of two and three consecutive years its causal $p$-values are 0.020 and 0.076 on the common rows (archived 0.051 and 0.131), and those of Random Forest against the LSTM 0.058 and 0.143. Both verdicts therefore depended on the fitting pipeline as well as on the cluster definition, which is why the earlier analysis treated them as exploratory. These partial causal refits motivated the refit plan: in the refit (\Cref{app:refit}) the causal pipeline is primary for every model, with one declared search for every neural model, and the archived pipeline is a sensitivity analysis. \Cref{tab:causal,tab:lookahead} are kept as the record of that first step.
 
 \begin{table}[htbp]
 \centering
@@ -241,7 +241,7 @@ QTL-classical / QTL tensor-81 & LSTM+QTL with the circuit replaced by \texttt{Li
 Fourier-$d$ & The Linear-4D control with the map applied to $[\sin kq_j,\cos kq_j]_{k\le d}$, $d=1,\dots,4$ (maps of 36, 68, 100 and 132 parameters). \\
 Full Fourier-$d$ & The Linear-4D control with the map applied to $\prod_{j=1}^{4}\{1,\cos kq_j,\sin kq_j\}_{k\le d}$, $d=1$ (81 features) or $d=2$ (625 features). \\
 Frozen circuits & LSTM+QNN with the 24 circuit weights drawn from $U(-\pi,\pi)$ or set to 0 and not trained. \\
-Neural training & AdamW (learning rate $5\times10^{-3}$, weight decay $10^{-4}$), reduction on plateau (patience 3, factor 0.5), binary cross-entropy with positive-class weight, batch 16, at most 25 epochs, gradient clipping at 1.0, double precision; early stopping on validation loss (patience 6), best checkpoint restored. \\
+Neural training (archived pipeline) & AdamW (learning rate $5\times10^{-3}$, weight decay $10^{-4}$), reduction on plateau (patience 3, factor 0.5), binary cross-entropy with positive-class weight, batch 16, at most 25 epochs, gradient clipping at 1.0, double precision; early stopping on validation loss (patience 6), best checkpoint restored. In the refit the same loop is used with the learning rate, weight decay, maximum epochs, patience and batch size selected by the search of each model (\Cref{tab:refit_search}), and every seed is the best of three starts. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -325,7 +325,245 @@ scipy & 1.18.1 \\
 \end{table}
 
 % ============================================================
-\section{Inference: Further Results}
+\section{Refit Under the Deposited Plan}
+\label{app:refit}
+% ============================================================
+
+This section documents the refit that gives the primary results of the case study: the plan, how it was executed, every deviation from it, and the full tables behind \Cref{M-sec:casestudy}. Outputs, date audits and logs are in \path{results/refit_v3/} with a SHA-256 manifest of the files as written by the run.
+
+\subsection{Plan and Execution}
+
+\textbf{Plan.} \path{audit/refit_plan_v3.txt} was committed (\texttt{adfcd21}) and deposited on Zenodo (\href{https://doi.org/10.5281/zenodo.24466944}{doi:10.5281/zenodo.24466944}) on 23 November 2026, before any of the new runs. It was written to answer two objections to the earlier analysis: a primary pipeline with known lookahead, and an unequal training budget between the circuit, its controls and the trees. The results of the earlier pipeline were known to the author, so the plan fixes the new runs, not a blind confirmation. Its search space was amended once, before the deposit, after a pilot on planted signals (\path{exp64_circuit_budget_pilot.py}; 96 fits that did not use the panel labels) showed the best circuit settings at the upper edges of the first ranges (learning rate up to $3\times10^{-2}$, at most 100 epochs, patience up to 15); the deposited ranges are $[10^{-3},10^{-1}]$, $\{25,50,100,200\}$ and $\{6,15,30\}$.
+
+\textbf{Execution.} The run started at 2026-11-23T14:49:15 in a separate worktree (\texttt{refit-v3}) whose \path{results/}, \path{logs_v2/} and \path{checkpoints/} folders were empty; only input data were copied. \path{refit_v3_run.py} ran five phases, each job through \path{audit_run.py}, which logs every file a job opens: trees (re-tuning and 15-seed fits), search (11 models), final fits (15 models), planted signals (5 heads and their combination) and analysis (\path{exp68_refit_v3_analysis.py}). After each phase \path{scripts/refit_audit.py} checked that every file under the watched folders was written after the run started and that no file read there predated it. All six audits passed (the planted-signal phase was audited after its interruption and again after completion; 0 old files and 0 reads of old files in every audit).
+
+\textbf{Deviations and clarifications.} (i)~The two heads that replace the circuit of \texttt{LSTM+QTL} (\texttt{QTL-classical}, \texttt{QTL tensor-81}) were not named in the plan; they take the \texttt{LSTM+QTL} setting, by the same rule as the frozen circuits, which take the \texttt{LSTM+QNN} setting. (ii)~In the earlier pipeline \texttt{LSTM+QTL} had its own training loop (no scheduler, batch 8); in the refit it uses the common loop with its searched setting. (iii)~The planted-signal phase stopped on 24 November 2026 at 00:31, without an error message, after four heads had finished and while the circuit head was in its eighth of fourteen configurations. The code was then changed to save each finished configuration and to resume only from files written during this run, and the circuit head was restarted from its first configuration; the seven configurations it had finished before the stop gave the same mean AUCs, to the three decimals logged, in the restarted run (logs in \path{results/refit_v3/logs/}). (iv)~The trees did not store validation probabilities, which the Brier comparison needs; the analysis refits them with the tuned parameters and seeds of the run and asserts that their test probabilities reproduce the stored ones (RF to $10^{-12}$, XGBoost to $10^{-7}$). (v)~The plan asks for Holm ``over the interface contrasts''; the analysis uses the eight interface controls of \Cref{tab:refit_interface}, Linear-4D included. (vi)~The floor trigger (0.71) and the calibration simulations were computed on the 529-window design of the archived pipeline and are applied unchanged to the 533 causal windows. (vii)~A first run of the analysis was stopped after about 25 minutes, before writing any output, because the within-station bootstrap was too slow; the function was vectorized over seeds (unit-tested to give the same values) and the analysis rerun from the start.
+
+\subsection{Search and Final Fits}
+
+\Cref{tab:refit_search} gives the setting selected for each searched model. Batch size has only two values, so it is always at an edge; most models selected 200 epochs and a patience of 30, the largest values, but early stopping ended their final fits well before the epoch limit, except for Full Fourier-1 and -4, which selected 25 epochs and ran to that limit. The circuit of \texttt{LSTM+QNN} selected the smallest learning rate among the models (0.0036) and stopped after 36--62 epochs. The trees, re-tuned on the causal pipeline with 50 trials each, selected a Random Forest of 250 trees of depth 5 (minimum split 19, minimum leaf 10, $\log_2 p$ features; validation AUC 0.701) and an XGBoost with learning rate 0.042 and depth 4 (validation AUC 0.719, best iteration 4 in the search).
+
+\begin{table}[htbp]
+\centering
+\caption{Settings selected by the search (Optuna TPE, 30 trials, validation AUC; best of the 3 top trials re-evaluated with seeds 101--103) and epochs actually run in the 15 final fits (each the best of 3 starts). Val.\ AUC: mean over the three re-evaluation seeds.}
+\label{tab:refit_search}
+{\small
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Model} & \textbf{Learning rate} & \textbf{Weight decay} & \textbf{Max.\ epochs} & \textbf{Patience} & \textbf{Batch} & \textbf{Val.\ AUC} & \textbf{Epochs run} \\
+\midrule
+Standalone LSTM & 0.0142 & 6.1e-3 & 200 & 30 & 32 & 0.683 & 33--45 \\
+LSTM+QNN & 0.0036 & 2.9e-5 & 200 & 30 & 16 & 0.684 & 36--62 \\
+LSTM+QTL & 0.0125 & 1.4e-3 & 200 & 30 & 32 & 0.686 & 33--50 \\
+Linear-4D & 0.0196 & 6.9e-3 & 200 & 6 & 16 & 0.680 & 9--35 \\
+Fourier-1 & 0.0216 & 1.0e-3 & 200 & 30 & 32 & 0.688 & 40--65 \\
+Fourier-2 & 0.0142 & 6.1e-3 & 200 & 30 & 32 & 0.686 & 34--60 \\
+Fourier-3 & 0.0048 & 1.1e-3 & 200 & 15 & 16 & 0.690 & 19--50 \\
+Fourier-4 & 0.0020 & 1.4e-4 & 100 & 30 & 16 & 0.688 & 35--63 \\
+Full Fourier-1 & 0.0017 & 3.3e-3 & 25 & 15 & 32 & 0.695 & 24--25 \\
+Full Fourier-2 & 0.0084 & 2.2e-3 & 200 & 6 & 16 & 0.695 & 16--36 \\
+Full Fourier-4 & 0.0048 & 5.0e-4 & 25 & 30 & 16 & 0.695 & 25--25 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Refit: every model and control on both co-primary metrics (15-seed mean and SD; 533 test rows). Last column: pooled difference to \texttt{LSTM+QNN}, descriptive.}
+\label{tab:refit_models}
+{\small
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} & \textbf{Pooled AUC} & \textbf{SD} & \textbf{Within-station AUC} & \textbf{SD} & \textbf{Gap to LSTM+QNN} \\
+\midrule
+Climatology & 0.6848 & -- & 0.6675 & -- & $+0.0257$ \\
+Random Forest & 0.6825 & 0.0033 & 0.6557 & 0.0047 & $+0.0234$ \\
+XGBoost & 0.6663 & 0.0093 & 0.6411 & 0.0157 & $+0.0072$ \\
+Standalone LSTM & 0.6645 & 0.0103 & 0.6398 & 0.0138 & $+0.0054$ \\
+LSTM+QNN & 0.6591 & 0.0095 & 0.6298 & 0.0199 & $+0.0000$ \\
+LSTM+QTL & 0.6561 & 0.0129 & 0.6268 & 0.0258 & $-0.0030$ \\
+\midrule
+Linear-4D & 0.6583 & 0.0062 & 0.6310 & 0.0120 & $-0.0009$ \\
+Fourier-1 & 0.6622 & 0.0075 & 0.6411 & 0.0100 & $+0.0031$ \\
+Fourier-2 & 0.6562 & 0.0092 & 0.6328 & 0.0119 & $-0.0029$ \\
+Fourier-3 & 0.6603 & 0.0050 & 0.6388 & 0.0077 & $+0.0011$ \\
+Fourier-4 & 0.6641 & 0.0061 & 0.6442 & 0.0085 & $+0.0049$ \\
+Full Fourier-1 & 0.6662 & 0.0069 & 0.6444 & 0.0112 & $+0.0071$ \\
+Full Fourier-2 & 0.6596 & 0.0061 & 0.6375 & 0.0075 & $+0.0005$ \\
+Full Fourier-4 & 0.6546 & 0.0109 & 0.6258 & 0.0174 & $-0.0046$ \\
+Frozen random circuit & 0.6603 & 0.0112 & 0.6317 & 0.0184 & $+0.0012$ \\
+Frozen zero-angle circuit & 0.6494 & 0.0168 & 0.6195 & 0.0261 & $-0.0097$ \\
+QTL-classical & 0.6614 & 0.0064 & 0.6412 & 0.0115 & $+0.0023$ \\
+QTL tensor-81 & 0.6598 & 0.0155 & 0.6366 & 0.0240 & $+0.0007$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Paired Comparisons on Both Metrics}
+
+\Cref{tab:refit_interface,tab:refit_secondary,tab:refit_clim} complete \Cref{M-tab:paired_ci}. In every table the columns are: the difference of 15-seed means; the DeLong $p$-value (reference); the CR2 interval and $p$-value (primary; $\nu=15.9$); the years$\times$seeds interval ($B=2{,}000$; seeds drawn jointly for heads on the same frozen LSTM); the cluster/iid ratio; the 80\,\%-power MDE of CR2; the TOST $p$-value for equivalence within $\pm0.01$; and the verdict over both metrics (R, resolved; MD, metric-dependent; --, not resolved). The floor of protocol item 1 is triggered by one contrast only, \texttt{LSTM+QTL} against the climatology on the within-station AUC (ratio 0.70), which remains resolved with it ($p=0.040$). With clusters of two and three consecutive years, Random Forest against XGBoost stays resolved on both metrics ($p\le0.030$); no other verdict of the primary families changes from not resolved to resolved (\path{results/refit_v3/analysis.json}).
+
+\begin{table}[htbp]
+\centering
+\caption{Refit, interface family: each control at the circuit's interface against the trained circuit of \texttt{LSTM+QNN} (positive: the control scores higher). Holm within each metric over these eight contrasts: none passes on either metric. Columns as described in the text.}
+\label{tab:refit_interface}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+Difference & Metric & $\hat\Delta$ & DeLong $p$ & CR2 95\,\% CI ($p$) & Years$\times$seeds 95\,\% CI & Cluster/iid & MDE & TOST $p$ & Verdict \\
+\midrule
+Linear-4D $-$ LSTM+QNN & pooled & $-0.0009$ & 0.875 & $[-0.015,+0.013]$ (0.895) & $[-0.017,+0.013]$ & 1.18 & 0.019 & 0.089 & -- \\
+ & within & $+0.0011$ & 0.898 & $[-0.021,+0.024]$ (0.916) & $[-0.024,+0.026]$ & 1.19 & 0.032 & 0.209 &  \\
+Fourier-1 $-$ LSTM+QNN & pooled & $+0.0031$ & 0.496 & $[-0.007,+0.013]$ (0.511) & $[-0.009,+0.015]$ & 1.01 & 0.014 & 0.075 & -- \\
+ & within & $+0.0112$ & 0.134 & $[-0.006,+0.029]$ (0.192) & $[-0.010,+0.033]$ & 1.10 & 0.025 & 0.559 &  \\
+Fourier-2 $-$ LSTM+QNN & pooled & $-0.0029$ & 0.468 & $[-0.013,+0.007]$ (0.560) & $[-0.017,+0.010]$ & 1.22 & 0.014 & 0.080 & -- \\
+ & within & $+0.0030$ & 0.619 & $[-0.014,+0.020]$ (0.712) & $[-0.018,+0.024]$ & 1.33 & 0.023 & 0.192 &  \\
+Fourier-3 $-$ LSTM+QNN & pooled & $+0.0011$ & 0.782 & $[-0.009,+0.011]$ (0.810) & $[-0.011,+0.012]$ & 1.13 & 0.014 & 0.039 & -- \\
+ & within & $+0.0089$ & 0.181 & $[-0.006,+0.024]$ (0.228) & $[-0.010,+0.028]$ & 1.07 & 0.021 & 0.442 &  \\
+Fourier-4 $-$ LSTM+QNN & pooled & $+0.0049$ & 0.267 & $[-0.005,+0.015]$ (0.301) & $[-0.007,+0.017]$ & 1.04 & 0.014 & 0.144 & MD \\
+ & within & $+0.0144$ & 0.024 & $[+0.002,+0.026]$ (0.021) & $[-0.003,+0.032]$ & 0.88 & 0.017 & 0.777 &  \\
+Full Fourier-1 $-$ LSTM+QNN & pooled & $+0.0071$ & 0.083 & $[-0.002,+0.016]$ (0.116) & $[-0.004,+0.019]$ & 1.04 & 0.013 & 0.251 & MD \\
+ & within & $+0.0146$ & 0.026 & $[+0.001,+0.029]$ (0.043) & $[-0.004,+0.034]$ & 1.01 & 0.020 & 0.751 &  \\
+Full Fourier-2 $-$ LSTM+QNN & pooled & $+0.0005$ & 0.904 & $[-0.009,+0.010]$ (0.920) & $[-0.012,+0.012]$ & 1.16 & 0.013 & 0.025 & -- \\
+ & within & $+0.0077$ & 0.174 & $[-0.004,+0.019]$ (0.169) & $[-0.009,+0.024]$ & 0.94 & 0.016 & 0.333 &  \\
+Full Fourier-4 $-$ LSTM+QNN & pooled & $-0.0046$ & 0.221 & $[-0.012,+0.003]$ (0.195) & $[-0.016,+0.007]$ & 0.90 & 0.010 & 0.062 & -- \\
+ & within & $-0.0040$ & 0.476 & $[-0.015,+0.007]$ (0.456) & $[-0.024,+0.016]$ & 0.93 & 0.016 & 0.134 &  \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Refit, secondary comparisons (unadjusted): the trained circuit against the frozen circuits, \texttt{LSTM+QTL} against its interface heads and against classical pipelines, and XGBoost against \texttt{LSTM+QNN}. Columns as in \Cref{tab:refit_interface}.}
+\label{tab:refit_secondary}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+Difference & Metric & $\hat\Delta$ & DeLong $p$ & CR2 95\,\% CI ($p$) & Years$\times$seeds 95\,\% CI & Cluster/iid & MDE & TOST $p$ & Verdict \\
+\midrule
+LSTM+QNN $-$ frozen random & pooled & $-0.0012$ & 0.737 & $[-0.009,+0.006]$ (0.737) & $[-0.014,+0.011]$ & 0.98 & 0.010 & 0.012 & -- \\
+ & within & $-0.0019$ & 0.731 & $[-0.013,+0.010]$ (0.738) & $[-0.023,+0.017]$ & 1.01 & 0.016 & 0.079 &  \\
+LSTM+QNN $-$ frozen zero & pooled & $+0.0097$ & 0.007 & $[+0.003,+0.017]$ (0.010) & $[-0.004,+0.024]$ & 0.90 & 0.010 & 0.469 & MD \\
+ & within & $+0.0103$ & 0.035 & $[-0.000,+0.021]$ (0.055) & $[-0.011,+0.032]$ & 1.02 & 0.015 & 0.525 &  \\
+QTL-classical $-$ LSTM+QTL & pooled & $+0.0053$ & 0.236 & $[-0.006,+0.016]$ (0.314) & $[-0.008,+0.019]$ & 1.14 & 0.015 & 0.188 & -- \\
+ & within & $+0.0144$ & 0.036 & $[-0.002,+0.031]$ (0.084) & $[-0.008,+0.037]$ & 1.14 & 0.023 & 0.710 &  \\
+QTL tensor-81 $-$ LSTM+QTL & pooled & $+0.0038$ & 0.324 & $[-0.007,+0.014]$ (0.450) & $[-0.012,+0.019]$ & 1.27 & 0.014 & 0.108 & -- \\
+ & within & $+0.0098$ & 0.048 & $[-0.005,+0.024]$ (0.170) & $[-0.016,+0.035]$ & 1.38 & 0.020 & 0.491 &  \\
+Random Forest $-$ LSTM+QTL & pooled & $+0.0264$ & 0.004 & $[+0.012,+0.041]$ (0.002) & $[+0.010,+0.043]$ & 0.76 & 0.021 & 0.984 & R \\
+ & within & $+0.0289$ & 0.018 & $[+0.008,+0.050]$ (0.010) & $[+0.004,+0.052]$ & 0.80 & 0.029 & 0.964 &  \\
+Standalone LSTM $-$ LSTM+QTL & pooled & $+0.0084$ & 0.153 & $[-0.005,+0.022]$ (0.214) & $[-0.008,+0.025]$ & 1.10 & 0.019 & 0.404 & -- \\
+ & within & $+0.0130$ & 0.121 & $[-0.003,+0.029]$ (0.106) & $[-0.009,+0.036]$ & 0.90 & 0.023 & 0.650 &  \\
+XGBoost $-$ LSTM+QNN & pooled & $+0.0072$ & 0.445 & $[-0.009,+0.023]$ (0.359) & $[-0.009,+0.027]$ & 0.81 & 0.023 & 0.360 & -- \\
+ & within & $+0.0112$ & 0.365 & $[-0.011,+0.033]$ (0.300) & $[-0.014,+0.038]$ & 0.85 & 0.031 & 0.546 &  \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Refit, learned models against the month$\times$station climatology (negative: the model scores lower; secondary, unadjusted). Columns as in \Cref{tab:refit_interface}; the TOST column tests equivalence within $\pm0.01$.}
+\label{tab:refit_clim}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+Difference & Metric & $\hat\Delta$ & DeLong $p$ & CR2 95\,\% CI ($p$) & Years$\times$seeds 95\,\% CI & Cluster/iid & MDE & TOST $p$ & Verdict \\
+\midrule
+Random Forest $-$ climatology & pooled & $-0.0023$ & 0.846 & $[-0.025,+0.020]$ (0.834) & $[-0.022,+0.018]$ & 0.91 & 0.032 & 0.237 & -- \\
+ & within & $-0.0118$ & 0.517 & $[-0.042,+0.018]$ (0.414) & $[-0.039,+0.013]$ & 0.77 & 0.042 & 0.549 &  \\
+XGBoost $-$ climatology & pooled & $-0.0185$ & 0.101 & $[-0.043,+0.006]$ (0.131) & $[-0.039,+0.006]$ & 1.02 & 0.035 & 0.762 & -- \\
+ & within & $-0.0264$ & 0.115 & $[-0.054,+0.001]$ (0.058) & $[-0.053,-0.001]$ & 0.77 & 0.039 & 0.888 &  \\
+Standalone LSTM $-$ climatology & pooled & $-0.0203$ & 0.143 & $[-0.049,+0.009]$ (0.155) & $[-0.046,+0.008]$ & 0.98 & 0.041 & 0.770 & -- \\
+ & within & $-0.0277$ & 0.182 & $[-0.060,+0.005]$ (0.088) & $[-0.061,+0.002]$ & 0.74 & 0.046 & 0.869 &  \\
+Linear-4D $-$ climatology & pooled & $-0.0265$ & 0.074 & $[-0.057,+0.004]$ (0.085) & $[-0.055,+0.002]$ & 0.97 & 0.043 & 0.866 & -- \\
+ & within & $-0.0365$ & 0.092 & $[-0.078,+0.005]$ (0.082) & $[-0.079,+0.001]$ & 0.91 & 0.059 & 0.902 &  \\
+LSTM+QNN $-$ climatology & pooled & $-0.0257$ & 0.047 & $[-0.054,+0.003]$ (0.075) & $[-0.051,+0.003]$ & 1.04 & 0.040 & 0.869 & MD \\
+ & within & $-0.0377$ & 0.028 & $[-0.070,-0.006]$ (0.023) & $[-0.069,-0.009]$ & 0.87 & 0.045 & 0.958 &  \\
+LSTM+QTL $-$ climatology & pooled & $-0.0287$ & 0.025 & $[-0.052,-0.005]$ (0.021) & $[-0.050,-0.005]$ & 0.87 & 0.033 & 0.943 & R \\
+ & within & $-0.0407$ & 0.025 & $[-0.068,-0.014]$ (0.006) & $[-0.068,-0.013]$ & 0.70 & 0.038 & 0.986 &  \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Refit, probabilistic skill (533 test rows, 15 seeds). Brier score as trained and after a per-seed Platt map fitted on the validation partition; the climatology is recalibrated in the same way. BSS: Brier skill score against the recalibrated climatology (mean over seeds). Last column: CR2 interval and $p$-value of the difference of recalibrated Brier scores, model $-$ climatology (positive: the model is worse; secondary, unadjusted).}
+\label{tab:refit_brier}
+{\small
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} & \textbf{AUC} & \textbf{Brier, as trained} & \textbf{Brier, Platt} & \textbf{BSS} & \textbf{$\Delta$BS, CR2 95\,\% CI ($p$)} \\
+\midrule
+Climatology & 0.6848 & 0.2185 & 0.2157 & 0 & -- \\
+Random Forest & 0.6825 & 0.2291 & 0.2171 & $-0.006$ & $[-0.005,+0.007]$ (0.632) \\
+XGBoost & 0.6663 & 0.2371 & 0.2221 & $-0.030$ & $[+0.000,+0.013]$ (0.048) \\
+Standalone LSTM & 0.6645 & 0.2393 & 0.2209 & $-0.024$ & $[-0.001,+0.011]$ (0.082) \\
+Linear-4D & 0.6583 & 0.2416 & 0.2246 & $-0.041$ & $[+0.002,+0.016]$ (0.016) \\
+LSTM+QNN & 0.6591 & 0.2402 & 0.2243 & $-0.040$ & $[+0.001,+0.016]$ (0.023) \\
+LSTM+QTL & 0.6561 & 0.2450 & 0.2259 & $-0.047$ & $[+0.004,+0.016]$ (0.002) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Planted Signals}
+
+The planted-signal test of \Cref{M-sec:teacher} (\path{exp67_teacher_v3.py}) reuses the teachers of \Cref{app:teacher}: teacher score through the same LayerNorm as the students, candidates 0--3 at oracle test AUCs of 0.70 and 0.85, a second label draw of the selected teacher (candidate 0, so its configurations at draw 1 coincide with those of candidate 0 and are counted once), and two nulls; 14 configurations run, 10 distinct with signal. Each head (circuit, Linear-4D, Fourier-2, Full Fourier-1 and -4) used the setting selected for the corresponding panel model, 5 seeds, each the best of 3 starts by validation AUC, and the common training loop. Per configuration, the paired difference of 5-seed means between the circuit and each control was tested with CR2 over calendar years (\path{results/refit_v3/teacher_summary.json}). None of the 50 head--configuration pairs met the recovery criterion.
+
+\subsection{Comparison with the Archived Pipeline}
+
+\Cref{tab:refit_vs_archived} compares every model of both runs on the 529 test windows they share (\path{exp69_archived_vs_refit_v3.py}; it runs outside the clean worktree because it reads the archived predictions). The refit changed the pipeline and the training budget together, so the two effects are not separated.
+
+\begin{table}[htbp]
+\centering
+\caption{Archived pipeline against the refit on the 529 common test windows. Left: 15-seed mean pooled AUC of each model, the difference archived $-$ refit and its calendar-year block bootstrap interval ($B=2{,}000$). Right: the two primary families on the pooled AUC, $\hat\Delta$ with the CR2 $p$-value in each run.}
+\label{tab:refit_vs_archived}
+{\small
+\begin{minipage}[t]{0.55\textwidth}\vspace{0pt}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Model} & \textbf{Archived} & \textbf{Refit} & \textbf{Difference} & \textbf{95\,\% CI} \\
+\midrule
+Random Forest & 0.6784 & 0.6835 & $-0.0052$ & $[-0.013,+0.002]$ \\
+XGBoost & 0.6684 & 0.6672 & $+0.0012$ & $[-0.006,+0.010]$ \\
+Standalone LSTM & 0.6638 & 0.6661 & $-0.0024$ & $[-0.012,+0.007]$ \\
+LSTM+QNN & 0.6587 & 0.6599 & $-0.0012$ & $[-0.010,+0.007]$ \\
+LSTM+QTL & 0.6548 & 0.6571 & $-0.0022$ & $[-0.012,+0.008]$ \\
+Linear-4D & 0.6553 & 0.6601 & $-0.0047$ & $[-0.013,+0.003]$ \\
+Fourier-1 & 0.6638 & 0.6637 & $+0.0001$ & $[-0.006,+0.007]$ \\
+Fourier-2 & 0.6628 & 0.6577 & $+0.0051$ & $[-0.002,+0.012]$ \\
+Fourier-3 & 0.6627 & 0.6613 & $+0.0015$ & $[-0.005,+0.007]$ \\
+Fourier-4 & 0.6619 & 0.6651 & $-0.0033$ & $[-0.010,+0.003]$ \\
+Full Fourier-1 & 0.6671 & 0.6677 & $-0.0007$ & $[-0.005,+0.004]$ \\
+Full Fourier-2 & 0.6613 & 0.6609 & $+0.0003$ & $[-0.007,+0.007]$ \\
+Frozen random circuit & 0.6466 & 0.6612 & $-0.0146$ & $[-0.022,-0.007]$ \\
+Frozen zero-angle circuit & 0.6458 & 0.6502 & $-0.0044$ & $[-0.015,+0.006]$ \\
+QTL-classical & 0.6575 & 0.6629 & $-0.0053$ & $[-0.012,+0.001]$ \\
+QTL tensor-81 & 0.6615 & 0.6612 & $+0.0003$ & $[-0.007,+0.009]$ \\
+\bottomrule
+\end{tabular}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\textwidth}\vspace{0pt}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Difference} & \textbf{Archived} & \textbf{Refit} \\
+\midrule
+RF $-$ XGBoost & $+0.0100$ (0.110) & $+0.0164$ ($<0.001$) \\
+RF $-$ LSTM & $+0.0146$ (0.041) & $+0.0174$ (0.084) \\
+XGBoost $-$ LSTM & $+0.0046$ (0.580) & $+0.0010$ (0.914) \\
+RF $-$ LSTM+QNN & $+0.0197$ (0.031) & $+0.0236$ (0.020) \\
+Linear-4D $-$ LSTM+QNN & $-0.0034$ (0.608) & $+0.0002$ (0.978) \\
+LSTM $-$ LSTM+QNN & $+0.0051$ (0.324) & $+0.0063$ (0.341) \\
+\bottomrule
+\end{tabular}}
+\end{minipage}}
+\end{table}
+
+% ============================================================
+\section{Inference: Further Results (Archived Pipeline and Test Design)}
 \label{app:inference}
 % ============================================================
 
@@ -394,7 +632,7 @@ The observed ratios of 0.59 and 0.72 (\Cref{tab:cancellation}) are rare in the c
 
 \textbf{Coverage given a low ratio.} \Cref{tab:cancellation_sim} gives, in ten mechanisms and 20{,}000 replications each, the coverage of the 95\,\% intervals for the difference for new years, over all replications and over those whose cluster/iid ratio is as low as observed. CR2 is calibrated overall (0.947--0.955 over both true differences) but covers 0.78--0.90 when the ratio is $\le0.72$ and 0.70--0.86 when it is $\le0.59$: a low ratio mostly reflects an underestimated cluster variance. Flooring the CR2 standard error at the iid one keeps the coverage at 0.92--0.99 in those replications and makes the interval conservative overall (0.96--0.99). Applied to the contrasts of the paper (\path{exp62_floored_cr2_observed.py}), the floor changes only the two exploratory verdicts, Random Forest against the LSTM ($p$ from 0.041 to 0.204) and against \texttt{LSTM+QNN} (0.031 to 0.107); the frozen circuits and Random Forest against \texttt{LSTM+QTL} remain resolved. The within-station structure of the real data (\Cref{tab:cancellation}, permutation null centred at 0.75--0.92) is not fully reproduced by these mechanisms, so the floor is a conservative rule, not a proof that the two differences are absent.
 
-\textbf{A trigger for the floor} (\path{exp63_floor_threshold.py}). Item 1 of the protocol floors the CR2 standard error only when the cluster/iid ratio (CR1 over DeLong) is at or below the 5th percentile of its distribution on the real test mask with independent cases: 0.708 in 20{,}000 replications (median 0.975; 1st and 10th percentiles 0.61 and 0.76). In the ten mechanisms of \Cref{tab:cancellation_sim} (5{,}000 replications per mechanism and true difference, 0 and 0.02) the 5th percentile of the ratio is 0.61--0.84 and the rule triggers in 0.9--19.6\,\% of replications, most often under the seasonal patterns that lower the ratio legitimately. The rule covers at 0.95--0.98 overall, against 0.95--0.96 for CR2 and 0.96--0.99 for the floor applied to every replication, and at 0.89--0.99 among the replications that trigger it (45 to 981 per cell), where CR2 covers at 0.73--0.89. In this paper the unfloored CR2 interval, fixed before the rule existed, decides, and the rule is a sensitivity check. On the contrasts of the paper it triggers only for Random Forest against the LSTM (ratio 0.594), which with the floor would not be resolved ($p=0.204$), with the MDE of the floored procedure, 0.033 (\Cref{tab:mde_ci}); Random Forest against \texttt{LSTM+QNN} (0.723) and against \texttt{LSTM+QTL} (0.779) lie above it, so their CR2 verdicts stand. The trigger was set after the primary analysis and from this panel, so it is post hoc, and it is a property of this design: another test set needs its own calibration; it was fixed as a percentile of the independent-cases distribution before the contrasts were sorted against it, and Random Forest against \texttt{LSTM+QNN} falls 0.014 above it. A trigger of 0.75 would also floor Random Forest against \texttt{LSTM+QNN} ($p=0.107$; already exploratory for the reasons of \Cref{M-sec:budget}) and Random Forest against XGBoost ($p$ from 0.110 to 0.224; not resolved either way), and change no other AUC verdict. On the Brier contrasts of \Cref{tab:brier_inference}, for which the trigger was not calibrated (a Brier-specific trigger would be computed in the same way, as the 5th percentile of the Brier cluster/iid ratio simulated on the design with independent cases), it fires for two recalibrated contrasts and changes one verdict: the LSTM against the climatology (ratio 0.66; $p$ from 0.016 to 0.095).
+\textbf{A trigger for the floor} (\path{exp63_floor_threshold.py}). Item 1 of the protocol floors the CR2 standard error only when the cluster/iid ratio (CR1 over DeLong) is at or below the 5th percentile of its distribution on the real test mask with independent cases: 0.708 in 20{,}000 replications (median 0.975; 1st and 10th percentiles 0.61 and 0.76). In the ten mechanisms of \Cref{tab:cancellation_sim} (5{,}000 replications per mechanism and true difference, 0 and 0.02) the 5th percentile of the ratio is 0.61--0.84 and the rule triggers in 0.9--19.6\,\% of replications, most often under the seasonal patterns that lower the ratio legitimately. The rule covers at 0.95--0.98 overall, against 0.95--0.96 for CR2 and 0.96--0.99 for the floor applied to every replication, and at 0.89--0.99 among the replications that trigger it (45 to 981 per cell), where CR2 covers at 0.73--0.89. In this paper the unfloored CR2 interval, fixed before the rule existed, decides, and the rule is a sensitivity check. On the contrasts of the paper it triggers only for Random Forest against the LSTM (ratio 0.594), which with the floor would not be resolved ($p=0.204$), with the MDE of the floored procedure, 0.033 (\Cref{tab:mde_ci}); Random Forest against \texttt{LSTM+QNN} (0.723) and against \texttt{LSTM+QTL} (0.779) lie above it, so their CR2 verdicts stand. The trigger was set after the primary analysis and from this panel, so it is post hoc, and it is a property of this design: another test set needs its own calibration; it was fixed as a percentile of the independent-cases distribution before the contrasts were sorted against it, and Random Forest against \texttt{LSTM+QNN} falls 0.014 above it. A trigger of 0.75 would also floor Random Forest against \texttt{LSTM+QNN} ($p=0.107$; already exploratory in that analysis, \Cref{M-sec:robustness}) and Random Forest against XGBoost ($p$ from 0.110 to 0.224; not resolved either way), and change no other AUC verdict. On the Brier contrasts of \Cref{tab:brier_inference}, for which the trigger was not calibrated (a Brier-specific trigger would be computed in the same way, as the 5th percentile of the Brier cluster/iid ratio simulated on the design with independent cases), it fires for two recalibrated contrasts and changes one verdict: the LSTM against the climatology (ratio 0.66; $p$ from 0.016 to 0.095).
 
 \begin{table}[htbp]
 \centering
@@ -453,12 +691,12 @@ Under every mechanism with independent years CR2 with Bell--McCaffrey degrees of
 
 \textbf{Influential years} (\path{local_cr2_leave_one_year.json}). Leaving out one test year at a time, the primary verdict on Random Forest against the LSTM changes for 9 of the 19 years ($p$ from 0.013 to 0.079) and on Random Forest against \texttt{LSTM+QNN} for 2 (2020 and 2023; $p$ from 0.021 to 0.054); Random Forest against XGBoost, not resolved on all years, becomes resolved without 2020 or 2022 ($p$ from 0.032 to 0.232). Random Forest against \texttt{LSTM+QTL} ($p\le0.017$) and the two frozen circuits ($p\le0.037$) keep their verdicts for every omitted year, and \texttt{LSTM+QNN} against Linear-4D stays unresolved ($p\ge0.34$). \Cref{fig:sensitivity} collects these checks for the resolved differences: the two exploratory verdicts fail with two- and three-year clusters, change with single omitted years, move under the causal refit and do not recur on the second panel, whereas the effect of freezing the circuit survives every check.
 
-\textbf{Station mix.} The nominal verdicts do not depend on the changing station mix: on Alicante and Barcelona alone, present in every test year (441 rows), Random Forest is 0.019 above the LSTM and 0.027 above \texttt{LSTM+QNN} (CR2 $p=0.026$ and 0.014), and no nominal verdict of the pairs discussed in \Cref{M-sec:budget} changes; the second $p$-value would also pass the first Holm step, which it does not on the full panel, an exploratory sensitivity rather than a confirmation.
+\textbf{Station mix.} The nominal verdicts do not depend on the changing station mix: on Alicante and Barcelona alone, present in every test year (441 rows), Random Forest is 0.019 above the LSTM and 0.027 above \texttt{LSTM+QNN} (CR2 $p=0.026$ and 0.014), and no nominal verdict of these pairs changes; the second $p$-value would also pass the first Holm step, which it does not on the full panel, an exploratory sensitivity rather than a confirmation.
 
 \begin{figure}[htbp]
     \centering
     \safefig{figs/fig_sensitivity.pdf}{0.95\textwidth}
-    \caption{Sensitivity of the resolved differences of 15-seed means to the robustness checks (\protect\path{scripts/make_sensitivity_plot.py}; archived results only). Each dot is the CR2 $p$-value of one check (blue: the primary analysis); filled dots exclude zero at 0.05. Leave one year out: 19 dots, one per omitted test year. Causal refit: models refitted with causal imputation, on the 529 test rows shared with the archived pipeline (\Cref{tab:causal}). Second panel: a different test set (\Cref{app:panel2}), with its difference; the contrasts of the bottom row were not part of it, nor of the causal refit. $^{\dagger}$Exploratory verdicts (\Cref{M-tab:paired_ci,M-tab:qnn_paired}).}
+    \caption{Sensitivity of the resolved differences of 15-seed means to the robustness checks (\protect\path{scripts/make_sensitivity_plot.py}; archived results only). Each dot is the CR2 $p$-value of one check (blue: the primary analysis); filled dots exclude zero at 0.05. Leave one year out: 19 dots, one per omitted test year. Causal refit: models refitted with causal imputation, on the 529 test rows shared with the archived pipeline (\Cref{tab:causal}). Second panel: a different test set (\Cref{app:panel2}), with its difference; the contrasts of the bottom row were not part of it, nor of the causal refit. $^{\dagger}$Verdicts flagged as exploratory in that analysis; in the refit the first is not resolved and the second is metric-dependent (\Cref{M-sec:robustness}).}
     \label{fig:sensitivity}
 \end{figure}
 
@@ -609,7 +847,7 @@ LSTM+QNN $-$ climatology & $+0.0240$ & $[+0.0136,+0.0343]$ ($<0.001$)$^{*}$ & 0.
 
 \textbf{Earlier simulation: DeLong and the block bootstrap.} This simulation compares only DeLong and the percentile year-block bootstrap; the calibration that selects the primary procedure, with every candidate on the real coverage mask, is in \Cref{M-sec:simulation} and \Cref{app:fewclusters}. Two binormal scorers with noise correlation $\rho=0.9$, which reproduces the paired DeLong standard error of the classical comparisons (0.011), have design AUCs of 0.65 and $0.65+\Delta$ without year effects. Labels have prevalence 0.41 and 528 rows are split among 19 years, the size of the test set of the first version of the analysis (\Cref{app:v1}); the version matched to the present test set (529 rows, prevalence 0.406) is in \Cref{app:panel_matched}. Year effects enter as a prevalence shift ($\tau_\pi$), a shift shared by both scorers ($\tau_s$) and a shift specific to each scorer ($\tau_m$): scenario B has $\tau_\pi=\tau_s=0.3$, C adds $\tau_m=0.3$, D is C with unequal year sizes, and E has all three equal to 0.6 (500 replications each).
 
-The simulations (\Cref{tab:sim,fig:sim}) give three results. With year effects shared by the two scorers (B) DeLong is calibrated (type-I error 0.040, coverage 0.960), whereas the block bootstrap rejects the exact null in 7.4\,\% of replications. With scorer-specific year effects the DeLong standard error is too small (ratio of Monte Carlo SD to mean SE 1.07, 1.17 and 1.57 in C--E; type-I error 0.068, 0.096 and 0.220), whereas the block standard error tracks the SD (1.01--1.08) with a type-I error of 0.074--0.084: neither procedure is uniformly better calibrated. Where DeLong is calibrated, power follows the MDE rule: in B (MDE 0.031) a true difference of 0.029 is detected in 74\,\% of replications and 0.0145 in 32\,\%. The panel-matched version gives type-I errors of 0.048--0.058 for DeLong and 0.064--0.088 for the block bootstrap, and only 17--24\,\% power at an observed gap of 0.013. None of these mechanisms produces a cluster standard error well below the DeLong one (\Cref{M-sec:budget}).
+The simulations (\Cref{tab:sim,fig:sim}) give three results. With year effects shared by the two scorers (B) DeLong is calibrated (type-I error 0.040, coverage 0.960), whereas the block bootstrap rejects the exact null in 7.4\,\% of replications. With scorer-specific year effects the DeLong standard error is too small (ratio of Monte Carlo SD to mean SE 1.07, 1.17 and 1.57 in C--E; type-I error 0.068, 0.096 and 0.220), whereas the block standard error tracks the SD (1.01--1.08) with a type-I error of 0.074--0.084: neither procedure is uniformly better calibrated. Where DeLong is calibrated, power follows the MDE rule: in B (MDE 0.031) a true difference of 0.029 is detected in 74\,\% of replications and 0.0145 in 32\,\%. The panel-matched version gives type-I errors of 0.048--0.058 for DeLong and 0.064--0.088 for the block bootstrap, and only 17--24\,\% power at an observed gap of 0.013. None of these mechanisms produces a cluster standard error well below the DeLong one (\Cref{app:cancellation}).
 
 \textbf{Mechanism and population AUC.}\label{app:sim_mechanism} In each replication year $u$ receives a prevalence effect $\tau_\pi\eta_u$ on the logit of $\pi=0.41$, and scorer $k$ is $s_k=\mu_k y+e_k+\tau_s w_u+\tau_m v_{k,u}$, with $e_k=\sqrt\rho\,z+\sqrt{1-\rho}\,\varepsilon_k$, $w_u$ shared, $v_{k,u}$ independent between scorers, all standard normal, and $\mu_k=\sqrt2\,\Phi^{-1}(\mathrm{AUC}_k)$. In D the shares of the rows among years follow a Dirichlet(3) draw independent of the year effects; the mean of the estimates then differs from the equal-weight reference by $+0.0002$, $-0.0008$ and $-0.0004$ for design differences of 0, 0.015 and 0.03 (Monte Carlo standard error about 0.0008). The target is the difference for new years, computed as the mean of four independent draws of 400{,}000 rows. Because the year shifts are independent of the prevalence effect, it also has a closed form: in an infinite population of independent years a positive and a negative come from different years with probability 1, so their score difference is normal with mean $\mu_k$ and variance $2(1+\tau_s^2+\tau_m^2)$, and
 \begin{equation}
@@ -771,7 +1009,7 @@ $N$ & MDE, $\pi=0.41$ & MDE, $\pi=0.10$ \\
 
 \begin{table}[htbp]
 \centering
-\caption{Paired comparisons of \texttt{LSTM+QTL} (15-seed means; procedures and notation as in \Cref{M-tab:paired_ci}). Secondary analysis: $p$-values unadjusted.}
+\caption{Archived pipeline: paired comparisons of \texttt{LSTM+QTL} (15-seed means, 529 test rows; DeLong standard error and $z$, CR2 interval, years$\times$seeds interval, cluster/iid ratio and MDEs as defined in \Cref{M-sec:framework}). Secondary analysis: $p$-values unadjusted. Refit: \Cref{tab:refit_secondary}.}
 \label{tab:qtl_paired}
 {\small
 \adjustbox{max width=\textwidth}{%
@@ -822,7 +1060,7 @@ Original $-$ Tensor-625 & $-0.0070$ & $[-0.015,+0.001]$ (0.074) & $[-0.020,+0.00
 \subsection{All Models and Further Interface Variants}
 \label{app:variants}
 
-\Cref{tab:case_all} lists the 15-seed AUC of every model and control cited in \Cref{M-sec:applying}, and \Cref{tab:controls_more} completes \Cref{tab:controls}: the penalized hybrid \texttt{LSTM+PI-QNN} and the separable Fourier-1, -3 and -4 controls, which repeat what Fourier-2 and the tensor bases show.
+\Cref{tab:case_all} lists the 15-seed AUC of every model and control of the archived pipeline (refit: \Cref{tab:refit_models}), and \Cref{tab:controls_more} completes \Cref{tab:controls}: the penalized hybrid \texttt{LSTM+PI-QNN} and the separable Fourier-1, -3 and -4 controls, which repeat what Fourier-2 and the tensor bases show.
 
 \begin{table}[htbp]
 \centering
@@ -860,7 +1098,7 @@ Frozen zero-angle circuit & 0.6458 & 0.0167 & $-0.0129$ \\
 
 \begin{table}[htbp]
 \centering
-\caption{Paired comparisons of the trained circuit of \texttt{LSTM+QNN} with Fourier surrogates and frozen circuits (15-seed means; procedures as in \Cref{M-tab:paired_ci}). Positive $\hat\Delta$: the control scores above the circuit. Secondary analysis: $p$-values unadjusted. Fourier-1, -3 and -4 and Full Fourier-2 against Fourier-2 in \Cref{tab:controls_more}.}
+\caption{Archived pipeline: paired comparisons of the trained circuit of \texttt{LSTM+QNN} with Fourier surrogates and frozen circuits (15-seed means, 529 test rows; quantities as in \Cref{tab:qtl_paired}; refit in \Cref{tab:refit_interface,tab:refit_secondary}). Positive $\hat\Delta$: the control scores above the circuit. Secondary analysis: $p$-values unadjusted. Fourier-1, -3 and -4 and Full Fourier-2 against Fourier-2 in \Cref{tab:controls_more}.}
 \label{tab:controls}
 {\small
 \adjustbox{max width=\textwidth}{%
@@ -921,12 +1159,12 @@ Linear-4D map & 0.613 & 0.017 \\
 \end{tabular}}
 \end{table}
 
-\textbf{Repeated control} (\path{exp50_teacher_grid.py}, interface mode). The teacher score is $s=w^\top\mathrm{LN}(\langle Z\rangle(q^\ast;W^\ast))$, with the same LayerNorm (without affine parameters) as the students; with this score candidate 0 has the largest non-separable share (0.83) and is the selected teacher. Configurations: candidates 0--3 (non-separable shares 0.83, 0.68, 0.57 and 0.80), none of them selected for its result, at oracle test AUCs of 0.70 and 0.85, and a second noise draw for candidate 0 (10 configurations); and two null configurations in which the labels are thresholded noise. Heads: trained circuit, Linear-4D, separable Fourier-2 and the 81-function tensor basis, 5 seeds each. For each contrast the paired difference of 5-seed mean AUCs is tested with CR2 and Bell--McCaffrey degrees of freedom over calendar years. The trained circuit is above Linear-4D in 6 of 10 configurations (never below), never above Fourier-2 (below it in 2), and below the tensor basis in all 10; under the two nulls no contrast excludes zero. Mean AUCs range from 0.54 to 0.75 for the circuit, 0.56 to 0.76 for Fourier-2 and 0.60 to 0.79 for the tensor basis (\path{local_exp50_teacher_grid.json}; \Cref{tab:teacher_main}). When complete models must also learn the angles from the raw inputs, no model recovers the planted signal (AUC 0.59--0.62 for every model; \Cref{tab:teacher}), which is why the controls at the interface are the relevant ones.
+\textbf{Repeated control} (\path{exp50_teacher_grid.py}, interface mode). The teacher score is $s=w^\top\mathrm{LN}(\langle Z\rangle(q^\ast;W^\ast))$, with the same LayerNorm (without affine parameters) as the students; with this score candidate 0 has the largest non-separable share (0.83) and is the selected teacher. Configurations: candidates 0--3 (non-separable shares 0.83, 0.68, 0.57 and 0.80), none of them selected for its result, at oracle test AUCs of 0.70 and 0.85, and a second noise draw for candidate 0 (10 configurations); and two null configurations in which the labels are thresholded noise. Heads: trained circuit, Linear-4D, separable Fourier-2 and the 81-function tensor basis, 5 seeds each. For each contrast the paired difference of 5-seed mean AUCs is tested with CR2 and Bell--McCaffrey degrees of freedom over calendar years. The trained circuit is above Linear-4D in 6 of 10 configurations (never below), never above Fourier-2 (below it in 2), and below the tensor basis in all 10; under the two nulls no contrast excludes zero. Mean AUCs range from 0.54 to 0.75 for the circuit, 0.56 to 0.76 for Fourier-2 and 0.60 to 0.79 for the tensor basis (\path{local_exp50_teacher_grid.json}; \Cref{tab:teacher_archived}). This archived version used the short fixed training budget of \Cref{tab:core_spec} for every head; the refit (\Cref{M-sec:teacher}) repeats it with the searched settings, two further heads (Full Fourier-1 and -4), and the recovery criterion of the plan. When complete models must also learn the angles from the raw inputs, no model recovers the planted signal (AUC 0.59--0.62 for every model; \Cref{tab:teacher}), which is why the controls at the interface are the relevant ones.
 
 \begin{table}[htbp]
 \centering
-\caption{Positive control repeated over four teachers (candidates 0--3, none selected for its result; teacher score through the same LayerNorm as the students), two signal strengths (weak and strong: oracle test AUC 0.70 and 0.85) and a second label draw for teacher 0, and two null configurations. Test AUC of 5-seed means for heads that receive the teacher's angles. $^{\downarrow}$: the control is below the trained circuit, $^{\uparrow}$: above it (primary CR2 interval of the paired difference excludes zero). Single-teacher version in \Cref{tab:teacher_single}; complete models trained on the raw inputs in \Cref{tab:teacher}.}
-\label{tab:teacher_main}
+\caption{Archived pipeline, fixed budget: positive control repeated over four teachers (candidates 0--3, none selected for its result; teacher score through the same LayerNorm as the students), two signal strengths (weak and strong: oracle test AUC 0.70 and 0.85) and a second label draw for teacher 0, and two null configurations. Test AUC of 5-seed means for heads that receive the teacher's angles. $^{\downarrow}$: the control is below the trained circuit, $^{\uparrow}$: above it (primary CR2 interval of the paired difference excludes zero). Single-teacher version in \Cref{tab:teacher_single}; complete models trained on the raw inputs in \Cref{tab:teacher}.}
+\label{tab:teacher_archived}
 {\small
 \begin{tabular}{lccccc}
 \toprule

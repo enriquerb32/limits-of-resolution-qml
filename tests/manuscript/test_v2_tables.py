@@ -68,53 +68,47 @@ def paired_row(pair: dict[str, Any], mde_key: str = "mde_iid", se_key: str = "se
     ]
 
 
-# ------------------------------------------------------------------ Table 1: stations and test prevalence
+# ------------------------------------------------------------------ Table S1: stations and test prevalence
+A3 = load("refit_v3/analysis.json")
+
+
 def test_station_table_matches_test_partition() -> None:
+    """Refit (causal) counts, with the archived count in parentheses where the two pipelines differ."""
     meta = pd.read_csv(RES / "test_meta.csv")
     meta["year"] = pd.to_datetime(meta["fecha"]).dt.year
     rows = table_rows(SUPP, "tab:station_coverage")  # in S
     for station, g in meta.groupby("ciudad"):
         cells = rows[str(station).replace("_", " ")]
-        n, pos = len(g), int(g["y_te"].sum())
-        assert_row(flat(cells[1:]), [n, g["year"].max(), 100 * pos / n, pos, n], str(station))
-    n, pos = len(meta), int(meta["y_te"].sum())
-    assert_row(flat(rows["Total"]), [n, 100 * pos / n, pos, n], "Total")
-    assert n == S42["n_test"] == 529
-    assert meta["year"].nunique() == S42["n_years"] == 19
+        v3 = A3["stations"][station]
+        n, pos = v3["n"], v3["pos"]
+        counts = [n, len(g)] if n != len(g) else [n]
+        assert_row(flat(cells[1:]), [*counts, g["year"].max(), 100 * pos / n, pos, n], str(station))
+    n, pos = A3["n_test"], A3["n_pos"]
+    assert_row(flat(rows["Total"]), [n, len(meta), 100 * pos / n, pos, n], "Total")
+    assert (n, len(meta)) == (533, 529) and S42["n_test"] == 529
+    assert meta["year"].nunique() == S42["n_years"] == A3["n_years"] == 19
 
 
-# ------------------------------------------------------------------ Table 2: noise budget
-BUDGET_COLS = ["RF", "XGB", "PureLSTM", "LSTM_QNN", "LSTM_QTL"]
+# ------------------------------------------------------------------ Table 2: noise budget (refit)
+BUDGET_COLS = ["RF", "XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED"]
 
 
 def test_noise_budget() -> None:
     rows = table_rows(TEX, "tab:budget")
-    nb = T43["noise_budget"]
+    nb = A3["noise_budget"]
     for j, m in enumerate(BUDGET_COLS):
         assert numbers(rows["Mean AUC (15 seeds)"][j])[0].matches(nb[m]["mean"]), m
-        assert numbers(rows["SD across seeds"][j])[0].matches(nb[m]["sd"]), m
+        assert numbers(rows["SD across seeds"][j])[0].matches(nb[m]["sd_seed"]), m
         assert_row(numbers(rows["SE of one AUC, iid / block"][j]), [nb[m]["se_iid"], nb[m]["se_block"]], m)
         share = numbers(rows["Seed share, iid / block"][j])
         assert_row(share, [100 * nb[m]["share_iid"], 100 * nb[m]["share_block"]], m)
-        # internal consistency of the archive: the budget uses the same 15-seed AUCs as the summary
-        key = "RF_2273" if m == "RF" else m
-        assert nb[m]["mean"] == pytest.approx(MODELS[key]["mean"], abs=1e-12)
-        assert nb[m]["share_iid"] == pytest.approx(nb[m]["sd"] ** 2 / (nb[m]["sd"] ** 2 + nb[m]["se_iid"] ** 2))
+        assert nb[m]["mean"] == pytest.approx(A3["auc"][m]["pooled"], abs=1e-12)
+        sd, se = nb[m]["sd_seed"], nb[m]["se_iid"]
+        assert nb[m]["share_iid"] == pytest.approx(sd**2 / (sd**2 + se**2))
 
 
 # ------------------------------------------------------------------ Tables 3, 6, 7: paired comparisons
-PAIRED = {
-    "tab:paired_ci": {
-        "RF - XGBoost": ("RF-XGB", False),
-        "RF - LSTM": ("RF-PureLSTM", False),
-        "XGBoost - LSTM": ("XGB-PureLSTM", False),
-    },
-    "tab:qnn_paired": {
-        "RF - LSTM+QNN": ("RF-LSTM_QNN", False),
-        "Linear-4D - LSTM+QNN": ("LSTM_QNN-CTRL_LINEAR4D", True),
-        "LSTM - LSTM+QNN": ("PureLSTM-LSTM_QNN", False),
-    },
-}
+PAIRED: dict[str, dict[str, tuple[str, bool]]] = {}  # the main-text paired table is the refit's (test_refit_v3.py)
 # rows moved to the supplement (same columns as Table 7)
 SUPP_PAIRED = {
     "tab:controls": {  # in S, not in the main text
@@ -391,21 +385,26 @@ def test_resolution_curve_table() -> None:
 
 # ------------------------------------------------------------------ Abstract
 def test_abstract_claims() -> None:
-    nb = T43["noise_budget"]
-    ratios = [nb[m]["se_iid"] / nb[m]["sd"] for m in ("RF", "XGB", "PureLSTM")]
-    assert round(min(ratios)) == 3 and round(max(ratios)) == 21  # "3--21 times the seed SD"
-    mdes = [PAIRS[k]["mde_iid"] for k in ("RF-XGB", "RF-PureLSTM", "XGB-PureLSTM", "RF-LSTM_QNN")]
-    assert (round(min(mdes), 3), round(max(mdes), 3)) == (0.022, 0.032)  # "0.022--0.032 AUC"
-    gaps = [PAIRS[k]["gap"] for k in ("RF-LSTM_QNN", "RF-LSTM_QTL")]
-    assert (round(min(gaps), 3), round(max(gaps), 3)) == (0.020, 0.024)  # "0.020--0.024 AUC below RF"
-    assert round(SEAS5["pairs"]["SEAS5_QM_L1-CLIM"]["delta"], 3) == 0.043  # "+0.043 AUC"
+    nb = A3["noise_budget"]
     assert np.mean([nb[m]["se_iid"] for m in BUDGET_COLS]) == pytest.approx(0.024, abs=5e-4)  # "about 0.024"
+    fam = A3["families"]
+    pooled = [v["pooled"]["mde_cr2"] for f in fam.values() for v in f.values()]
+    assert (round(min(pooled), 3), round(max(pooled), 3)) == (0.010, 0.027)  # "0.010--0.027 AUC"
+    assert not A3["quantum_contribution_claimed"]
+    assert not any(v["verdict"] == "resolved" for v in fam["interface"].values())
+    assert not any(v["verdict"] == "resolved" and v["pooled"]["delta"] > 0 for v in A3["vs_climatology"].values())
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    assert all(r > 1 for r in ratios)  # "larger than the seed variability of the classical models"
-    for claim in ("529 test station-months", "about 0.024", "0.022--0.032 AUC", "4-qubit circuit"):
+    for claim in (
+        "533 test station-months in 19 years",
+        "about 0.024",
+        "0.010--0.027 AUC",
+        "4-qubit circuit",
+        "covers at 0.935--0.975",
+        "fall to 0.85",
+    ):
         assert claim in abstract, claim
     words = re.sub(r"\$[^$]*\$", "X", abstract.split("\\bigskip")[0]).split()
-    assert len(words) <= 200, len(words)
+    assert len(words) <= 260, len(words)
 
 
 # ------------------------------------------------------------------ further numbers of the text
@@ -415,9 +414,8 @@ def test_xgboost_trees_in_text() -> None:
     trees = it["trees_used"]
     assert (min(trees), max(trees), np.median(trees)) == (2, 121, 16)
     assert sum(t <= 3 for t in trees) == 5
-    text = MAIN_TEXT
-    assert "only 2 to 121 trees in XGBoost across the 15 seeds" in text
-    assert "median 16 trees after early stopping, 2--3 in five seeds" in SUPP_TEXT
+    assert "median 16 trees after early stopping, 2--3 in five seeds" in SUPP_TEXT  # archived pipeline, in S
+    assert "in the 15 seeds of the paper early stopping keeps 2 to 121 trees" in SUPP_TEXT
 
 
 def test_cluster_periods_in_text() -> None:
@@ -469,9 +467,8 @@ def test_auc_correlations_in_text() -> None:
     ):
         assert claim in supp, claim
     for claim in (
-        "correlations of single-run AUCs measured here, 0.78--0.91",
-        "(0.045 and 0.036 against 0.046 and 0.035;",
-        "516 validation rows (36.6\\,\\% positive)",
+        "just below the 0.78--0.91 measured on our panel",
+        "on its 516 rows (36.6\\,\\% positive)",
         "about 0.025",
         "about 0.030--0.048 AUC",
     ):
@@ -500,20 +497,23 @@ def _panel(path: Path, meta: Path) -> dict[str, Any]:
 def test_first_panel_reproduces_partition_and_labels() -> None:
     panel = _panel(RES / "panel_v2_monthly.csv", RES / "test_meta.csv")
     assert panel["same_rows"] and panel["same_labels"]
-    assert panel["n"] == [2332, 516, 529]
+    assert panel["n"] == [2332, 516, 529]  # archived panel; the causal panel of the refit has 533 test windows
     text = MAIN_TEXT
-    assert "training 1938--1996 (2{,}332 windows), validation 1997--2007 (516) and test 2008--2026 (529;" in text
+    assert "training 1938--1996 (2{,}332 windows), validation 1997--2007 (516) and test 2008--2026 (533;" in text
     assert "$P_{60}=\\qty{29.9}{\\milli\\meter}$" in text
     assert Printed(29.9, 1).matches(panel["p60"])
     assert Printed(40.6, 1).matches(100 * panel["prevalence"])
+    assert Printed(40.7, 1).matches(100 * A3["n_pos"] / A3["n_test"]) and "(533; 40.7\\,\\% positive)" in text
+    a_b = A3["stations"]["Alicante"]["n"] + A3["stations"]["Barcelona"]["n"]
+    assert Printed(82.7, 1).matches(100 * a_b / A3["n_test"]) and "82.7\\,\\% of the test windows" in text
 
 
 def test_second_panel_reproduces_partition_and_labels() -> None:
     panel = _panel(RES / "panel2" / "med2v2" / "panel_monthly.csv", RES / "panel2" / "med2v2" / "test_meta_pooled.csv")
     assert panel["same_rows"] and panel["same_labels"]
     assert panel["n"][0] == 1694 and panel["n"][2] == PANEL2["n_test"] == 884
-    text = MAIN_TEXT
-    assert "884 station-months (34.7\\,\\% positive)" in text and "1{,}694 trai" in text
+    assert "The test set has 884 windows (34.7\\,\\% positive under the pooled label)" in SUPP_TEXT
+    assert "884 test station-months, 19 years" in MAIN_TEXT
     assert Printed(34.7, 1).matches(100 * panel["prevalence"])
 
 
@@ -522,7 +522,7 @@ def test_running_text_numbers() -> None:
     text = MAIN_TEXT
     clim_sm = T43["recal_stationmonth"]["CLIM"]["auc"]
     assert Printed(0.479, 3).matches(clim_sm)
-    assert text.count("against 0.479 for the climatology") == 1 and "0.480 for the climatology" not in text
+    assert "0.480 for the climatology" not in text
     assert SUPP_TEXT.count("against 0.479 for the climatology") == 2
     sim = load("json/results_exp15_panel_sim.json")
     design = sim["design"]

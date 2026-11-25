@@ -64,13 +64,7 @@ def test_mde_ci_and_tost_in_text() -> None:
     assert (round(min(boot), 2), round(max(boot), 2)) == (0.45, 1.44)
     pw = m["RF-LSTM_QNN"]["power_at_mde_if_se_at_chi2_bounds"]
     assert (round(pw[0], 2), round(pw[1], 2)) == (0.44, 0.96)
-    in_text(
-        MAIN_TEXT,
-        "for Random Forest against \\texttt{LSTM+QNN} 0.025 $[0.018,0.038]$",
-        "gives $[0.011,0.035]$",
-        "between 0.44 and 0.96",
-        "from about 0.7 to 1.5 times its point value",
-    )
+    in_text(MAIN_TEXT, "between 0.44 and 0.96", "from 0.74 to 1.52 times its point value")
     in_text(SUPP_TEXT, "0.74--1.52 times the point MDE", "0.45--1.44 times the point MDE", "would be 0.44 or 0.96")
     qnn = [v for k, v in E57["tost"].items() if k.endswith("LSTM_QNN")]
     assert (round(min(v["p_tost"] for v in qnn), 2), round(max(v["p_tost"] for v in qnn), 2)) == (0.11, 0.39)
@@ -78,51 +72,40 @@ def test_mde_ci_and_tost_in_text() -> None:
         0.013,
         0.018,
     )
-    assert not any(v["equivalent"] for v in qnn)
-    in_text(
-        MAIN_TEXT,
-        "(TOST $p=0.11$--0.39)",
-        "the smallest margins the data would accept are 0.013--0.018 AUC",
-        "(TOST $p=0.047$; post hoc, unadjusted",
-    )
+    assert not any(v["equivalent"] for v in qnn)  # archived TOST: values checked in tab:tost (supplement)
 
 
 def test_moved_tables_and_summary() -> None:
-    for label in ("tab:case", "tab:teacher_main", "tab:station_coverage"):
+    for label in ("tab:case", "tab:station_coverage"):
         assert f"\\label{{{label}}}" not in MAIN_TEXT, label
     for label in (
         "tab:case_all",
-        "tab:teacher_main",
+        "tab:teacher_archived",
         "tab:station_coverage",
         "tab:mde_ci",
         "tab:tost",
         "app:noise_budget",
+        "app:refit",
     ):
         assert f"\\label{{{label}}}" in SUPP_TEXT, label
+    assert "\\label{tab:teacher_main}" in MAIN_TEXT  # the refit's planted-signal table
     assert "\\appendix" not in MAIN_TEXT
     rows = table_rows(TEX, "tab:verdicts")
-    assert (
-        len([k for k in rows if k != "Statement"]) == 12
-    )  # the frozen-circuit row split by statement (models vs procedure); the a priori MDE row (external v2)
+    assert len([k for k in rows if k != "Statement"]) == 12
     status = {k: v[-1] for k, v in rows.items() if k != "Statement"}
-    assert sum("Exploratory" in s for s in status.values()) == 1
-    assert status["Training the circuit helps (a statement about the procedure)"] == "Not resolved"
-    assert status["The 15 trained circuits score above the 15 frozen ones"] == "Resolved for these models (secondary)"
+    assert not any("Exploratory" in s for s in status.values())
+    assert status["Training the circuit helps"] == "Not resolved"
+    assert status["A circuit contribution over interface controls"] == "Not claimed"
+    assert status["Random Forest above LSTM+QNN"] == "Metric-dependent, not resolved"
     in_text(
         MAIN_TEXT,
         "Which interval decides which statement",
-        "is not resolved (\\Cref{sec:multiplicity})",
-        "an interval that resamples both seeds and test clusters excludes zero",
-        "just below the 0.78--0.91 measured between the models of this paper",
+        "an interval that resamples both seeds and clusters excludes zero",
+        "just below the 0.78--0.91 measured on our panel",
     )
     in_text(SUPP_TEXT, "Pre-Analysis Plan Template")
     assert (ROOT / "docs" / "pre_analysis_plan_template.md").exists()
-    in_text(
-        MAIN_TEXT,
-        "not a new estimator but a design-and-reporting workflow",
-        "so it is a re-test, not an independent replication",
-        "a test of coverage and of false decisions, not of power",
-    )
+    in_text(MAIN_TEXT, "not a new estimator", "so it is a re-test, not an independent replication")
 
 
 # ------------------------------------------------------------------ Brier score, interface Holm, OpenData, literature
@@ -189,17 +172,19 @@ def test_brier_claims_in_text() -> None:
     assert worse == {"PureLSTM-CLIM", "CTRL_LINEAR4D-CLIM", "LSTM_QNN-CLIM"}
     ps = [rc["climatology"][k]["p_cr2"] for k in worse]
     assert (round(min(ps), 3), round(max(ps), 3)) == (0.010, 0.028)
-    in_text(MAIN_TEXT, "excludes zero ($p=0.010$--0.028)")
-    in_text(SUPP_TEXT, "(worse by 0.0046)", "($+0.0012$, $p=0.44$)")  # in S
+    in_text(SUPP_TEXT, "(CR2 $p=0.010$--0.028; secondary, unadjusted)", "(worse by 0.0046)", "($+0.0012$, $p=0.44$)")
 
 
-def test_interface_holm_sensitivity() -> None:
-    """Holm over the four interface contrasts of LSTM+QNN, from the CR2 p-values printed in Tables 4 and 5."""
-    rows = {**table_rows(TEX, "tab:qnn_paired"), **table_rows(SUPP, "tab:controls")}
-    keys = ["Linear-4D - LSTM+QNN", "Fourier-2 - LSTM+QNN", "Full Fourier-1 - LSTM+QNN", "Full Fourier-2 - LSTM+QNN"]
-    ps = [numbers(rows[k][3])[-1].value for k in keys]
-    assert min(ps) == 0.158 and min(ps) > 0.05 / len(ps)
-    in_text(MAIN_TEXT, "resolves none of them (smallest CR2 $p=0.158$)")
+def test_interface_holm() -> None:
+    """Refit: Holm over the eight interface contrasts of LSTM+QNN, per metric, from the archived CR2 p-values."""
+    inter = load("refit_v3/analysis.json")["families"]["interface"]
+    assert len(inter) == 8
+    for metric in ("pooled", "within"):
+        ps = sorted(v[metric]["p_cr2"] for v in inter.values())
+        assert all(p >= 0.05 / (8 - i) for i, p in enumerate(ps[:1])), metric  # the first Holm step fails
+        assert not any(v[metric]["resolved_holm"] for v in inter.values()), metric
+    in_text(MAIN_TEXT, "and neither passes the Holm step")
+    in_text(SUPP_TEXT, "none passes on either metric")
 
 
 def test_aemet_opendata_pressure_check() -> None:
@@ -271,8 +256,6 @@ def test_literature_table() -> None:
         key = c["key"].split("_")[0]
         assert line.startswith(f"\\citet{{{key}}}$^{{\\mathrm{{{marks[key]}}}}}$"), line
         assert c["checked_against"].startswith("published") == (marks[key] == "P"), key
-    abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    assert "imply unstated margins up to $\\pm0.04$ AUC" in abstract
     in_text(
         MAIN_TEXT,
         "the most favourable reading for a claim of similarity, judged by its margin, and the least conservative "
@@ -336,18 +319,17 @@ def test_cancellation_simulation_claims() -> None:
     assert e62["FROZEN_RANDOM-LSTM_QNN"]["resolved_floor"] and e62["RF-QTL_FIXED"]["resolved_floor"]
     in_text(
         MAIN_TEXT,
-        "close to its lower bound of $-0.037$",
-        "lowers its median only to 0.83",
-        "coverage 0.947--0.955 overall",
-        "0.78--0.90 among replications with a ratio $\\le0.72$",
-        "0.70--0.86 with a ratio $\\le0.59$",
-        "keeps 0.92--0.99 there",
-        "conservative overall (0.96--0.99)",
-        "no longer resolved ($p=0.204$ and 0.107)",
+        "with a ratio of 0.72 or less it covers at only 0.78--0.90",
         "decide with the standard error floored at the iid one",
     )
     in_text(
         SUPP_TEXT,
+        "against a lower bound of $-1/(m-1)=-0.037$",
+        "CR2 is calibrated overall (0.947--0.955 over both true differences) but covers 0.78--0.90 when the ratio is "
+        "$\\le0.72$ and 0.70--0.86 when it is $\\le0.59$",
+        "keeps the coverage at 0.92--0.99 in those replications and makes the interval conservative overall "
+        "(0.96--0.99)",
+        "($p$ from 0.041 to 0.204) and against \\texttt{LSTM+QNN} (0.031 to 0.107)",
         "Simulation of Within-Year Cancellation",
         "give median ratios of 1.05--2.45",
         "is at most 0.033",
@@ -357,12 +339,15 @@ def test_cancellation_simulation_claims() -> None:
 
 def test_protocol_as_main_contribution() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    assert "needs only archived predictions, applies to any metric with per-case influence values" in abstract
+    assert "The protocol needs only archived predictions and applies to any metric with per-case influence values" in (
+        abstract
+    )
+    assert "the open-source package \\texttt{qml\\_resolution} that implements it" in abstract
     in_text(
         MAIN_TEXT,
-        "The main contribution is \\textbf{a reporting protocol and the package \\texttt{qml\\_resolution}}",
-        "The protocol needs only archived predictions, labels, cluster labels and seeds, and applies to any metric "
-        "with per-case influence values; \\texttt{qml\\_resolution} implements its inferential items",
+        "\\textbf{The package \\texttt{qml\\_resolution}}, which implements the inferential items",
+        "needs only test predictions, labels, cluster labels and seeds, and applies to any metric with per-case "
+        "influence values",
     )
     for label in ("tab:controls", "fig:architecture"):  # in S
         assert f"\\label{{{label}}}" in SUPP_TEXT and f"\\label{{{label}}}" not in MAIN_TEXT, label

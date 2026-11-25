@@ -158,8 +158,10 @@ def test_within_auc_is_pair_weighted_mean_of_stratum_aucs(clustered: tuple[np.nd
     y, a, _, g = clustered
     strata = g % 4
     w = within_auc(y, a, strata)
-    num = sum(rank_auc(y[strata == s], a[:, strata == s]) * (y[strata == s] == 1).sum() * (y[strata == s] == 0).sum()
-              for s in range(4))
+    num = sum(
+        rank_auc(y[strata == s], a[:, strata == s]) * (y[strata == s] == 1).sum() * (y[strata == s] == 0).sum()
+        for s in range(4)
+    )
     den = sum((y[strata == s] == 1).sum() * (y[strata == s] == 0).sum() for s in range(4))
     np.testing.assert_allclose(w, num / den, rtol=1e-12)
     with pytest.raises(ValueError, match="single class"):
@@ -183,7 +185,7 @@ def test_within_delta_se_agrees_with_cluster_bootstrap() -> None:
     n_g, per = 30, 24
     g = np.repeat(np.arange(n_g), per)
     strata = np.tile(np.arange(4), n_g * per // 4)
-    base = np.array([-0.8, -0.2, 0.3, 0.9])[strata]          # strata with different base rates
+    base = np.array([-0.8, -0.2, 0.3, 0.9])[strata]  # strata with different base rates
     y = (base + rng.normal(size=g.size) + 0.6 * rng.normal(size=n_g)[g] > 0).astype(int)
     a = y + base + rng.normal(size=(3, g.size))
     b = 0.7 * y + base + rng.normal(size=(3, g.size))
@@ -192,8 +194,9 @@ def test_within_delta_se_agrees_with_cluster_bootstrap() -> None:
     reps = []
     for _ in range(400):
         pick = np.concatenate([np.flatnonzero(g == c) for c in rng.integers(0, n_g, n_g)])
-        reps.append(within_auc(y[pick], a[:, pick], strata[pick]).mean()
-                    - within_auc(y[pick], b[:, pick], strata[pick]).mean())
+        reps.append(
+            within_auc(y[pick], a[:, pick], strata[pick]).mean() - within_auc(y[pick], b[:, pick], strata[pick]).mean()
+        )
     assert r.se_cr1 == pytest.approx(np.std(reps, ddof=1), rel=0.2)
     with pytest.raises(ValueError, match="single class"):
         cluster_robust_within_delta(y, a, b, np.where(y == 1, 9, strata), g)

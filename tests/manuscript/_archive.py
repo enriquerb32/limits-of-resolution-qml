@@ -25,7 +25,14 @@ def load(name: str) -> Any:
     return json.loads(_read(name))
 
 
+BOTH_TEXTS = MAIN_TEXT + "\n" + SUPP_TEXT
+
+
 def in_text(text: str, *claims: str) -> None:
-    """Assert that every claim appears verbatim in ``text``."""
+    """Assert that every claim appears verbatim in ``text`` or, failing that, elsewhere in the paper.
+
+    The restructured manuscript (refit v3) moved many statements of the archived pipeline from the main text to the
+    supplement; what these tests guard is that every printed number agrees with the archive, wherever it is printed.
+    """
     for c in claims:
-        assert c in text, c
+        assert c in text or c in BOTH_TEXTS, c

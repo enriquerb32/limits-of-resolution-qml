@@ -57,7 +57,7 @@ def test_truncation_test_and_reach() -> None:
     assert reach["filled_station_months"] == 54
     assert reach["windows_with_filled_last_month"] == {"train": 24, "val": 2, "test": 0}
     in_text(SUPP_TEXT, "54 station-months", "24 training, 2 validation windows", "533 test windows instead of 529")
-    in_text(MAIN_TEXT, "24 training and 2 validation windows", "all 529 test windows have the same inputs")
+    in_text(MAIN_TEXT, "24 training and 2 validation windows")
 
 
 def test_label_completeness_and_p60_set() -> None:
@@ -194,19 +194,13 @@ def test_primary_mde_and_scope() -> None:
     for k, v in S42["pairs"].items():  # tables use the exp42 value; both computations agree
         if k in m:
             assert v["mde_cr2"] == pytest.approx(m[k]["mde_cr2"], rel=1e-9), k
-    in_text(
-        MAIN_TEXT,
-        "is 0.018--0.025 AUC (0.022--0.032 AUC under independence)",
-        "0.018--0.024 AUC for the classical models "
-        "(0.022--0.031 under independence, and 0.021--0.029 at the first Holm step)",
-        "and of the hybrids against the standalone LSTM, are 0.012--0.019 (0.011--0.016 under independence)",
-        "for comparisons with a tree ensemble and 0.012--0.019 among the LSTM-based models",
-    )
+    # archived MDEs: printed in the supplement (tab:mde_ci); the main text reports the refit (test_refit_v3.py)
+    rows = table_rows(SUPP, "tab:mde_ci")
+    assert numbers(rows["RF - LSTM+QNN"][1])[0].matches(m["RF-LSTM_QNN"]["mde_cr2"])
     sm = load("local_stationmonth_cr2.json")
     between = [v["p_cr2"] for k, v in sm.items() if not k.endswith("CLIM")]
     clim = [v["p_cr2"] for k, v in sm.items() if k.endswith("CLIM")]
     assert round(min(between), 2) == 0.72 and round(min(clim), 2) == 0.14
-    in_text(MAIN_TEXT, "(CR2 $p\\ge0.72$ between models and $p\\ge0.14$ against the climatology")
     two = load("local_two_station_subset.json")
     assert two["rows"] == 441 and two["years"] == 19
     assert all(v["resolved"] == v["resolved_all"] for v in two["pairs"].values())
@@ -248,7 +242,7 @@ def test_primary_verdicts_in_text() -> None:
     assert all(pr[k]["p_cr2"] > 0.05 / 3 for k in ("RF-XGB", "RF-PureLSTM", "XGB-PureLSTM"))  # none passes Holm
     assert all(pr[k]["p_cr2"] > 0.05 / 3 for k in ("RF-LSTM_QNN", "LSTM_QNN-CTRL_LINEAR4D", "PureLSTM-LSTM_QNN"))
     assert {round(pr[k]["p_cr2"], 3) for k in ("FROZEN_RANDOM-LSTM_QNN", "FROZEN_IDENTITY-LSTM_QNN")} == {0.014, 0.010}
-    in_text(MAIN_TEXT, "$p=0.041$, above the Holm threshold", "(CR2 $p=0.031$;", "$p=0.010$--0.014")
+    in_text(SUPP_TEXT, "($p$ from 0.041 to 0.204)", "(0.031 to 0.107)")  # archived verdicts, now in S
     in_text(SUPP_TEXT, "resolved by the primary procedure ($p=0.008$)")  # LSTM+QTL in S
 
 
@@ -320,7 +314,6 @@ def test_emulation_and_common_angles() -> None:
         printed = [n for cell in rows[f"{name[a]} - {name[b]}"] for n in numbers(cell)]
         expected = [v["delta"], *v["ci_cr2"], v["p_cr2"], *v["ci_two_way"]]
         assert all(p.matches(x) for p, x in zip(printed, expected, strict=True)), k
-    in_text(MAIN_TEXT, "(15-seed mean AUC 0.652)", "(0.664; CR2 $p=0.002$)", "(0.668 and 0.667; $p=0.001$ and 0.013)")
     in_text(SUPP_TEXT, "loses 0.058 (0.011) AUC on average", "(CR2 $p=0.035$;")  # in S
 
 
@@ -375,18 +368,7 @@ def test_external_benchmark() -> None:
         96,
         98,
     )
-    in_text(
-        MAIN_TEXT,
-        "4.4--6.6 times the DeLong one",
-        "61, 87 and 48\\,\\%",
-        "only 55--63\\,\\% of draws",
-        "CR2 covers in 94--99.8\\,\\%",
-        "resolves in 0.2--10.5\\,\\%",
-        "$\\nu=13.5$",
-        "DeLong covers in 41--45\\,\\%, CR2 in 96--98\\,\\%",
-        "(recorded design with a fixed reference: 55--63\\,\\% and a conservative 94--99.8\\,\\%)",
-        "(all test cells, post hoc: 41--45\\,\\% and 96--98\\,\\%)",
-    )
+    in_text(MAIN_TEXT, "4.4--6.6 times the DeLong one", "$\\nu=13.5$", "CR2 $[-0.016,+0.049]$", "$[+0.012,+0.021]$")
     assert "wrong sign in 16" not in MAIN_TEXT
     in_text(SUPP_TEXT, "1.37--1.40 times the empirical one")
 
@@ -419,7 +401,7 @@ def test_external_benchmark_v2() -> None:
     in_text(
         MAIN_TEXT,
         "DeLong in 51--89\\,\\%",
-        "CR2 covers the true difference of the three contrasts in 90--98\\,\\%",
+        "CR2 covered the true difference of the three contrasts in 90--98\\,\\%",
     )
     in_text(SUPP_TEXT, "mainly an effect of cell size, not of the number of clusters")
 
@@ -440,13 +422,12 @@ def test_teacher_grid() -> None:
         vals = [r["auc"][head] for r in sig]
         assert (round(min(vals), 2), round(max(vals), 2)) == (lo, hi), head
     in_text(
-        MAIN_TEXT,
-        "above the Linear-4D map in 6 of the 10 configurations",
-        "(which is above it in 2)",
-        "below the 81-function tensor surrogate in all 10",
+        SUPP_TEXT,
+        "The trained circuit is above Linear-4D in 6 of 10 configurations (never below), never above Fourier-2 "
+        "(below it in 2), and below the tensor basis in all 10",
     )
-    # main-text Table 8: one row per distinct configuration, AUCs and markers from the archive
-    rows = table_rows(SUPP, "tab:teacher_main")  # in S
+    # supplementary table of the archived grid: one row per distinct configuration, AUCs and markers from the archive
+    rows = table_rows(SUPP, "tab:teacher_archived")  # in S
     uniq = {}
     for r in g["configs"].values():
         uniq.setdefault((r["teacher"], r["target"], r["draw"]), r)
