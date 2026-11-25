@@ -42,8 +42,10 @@ from qml_resolution.resampling import (
     cluster_bootstrap_delta,
     cluster_robust_brier_delta,
     cluster_robust_delta,
+    cluster_robust_within_delta,
     jackknife_delta,
     percentile_ci,
+    within_auc,
 )
 
 __version__ = "2.0.0"
@@ -59,6 +61,7 @@ __all__ = [
     "cluster_bootstrap_delta",
     "cluster_robust_brier_delta",
     "cluster_robust_delta",
+    "cluster_robust_within_delta",
     "delong_components",
     "delong_covariance",
     "hanley_mcneil_se",
@@ -70,4 +73,5 @@ __all__ = [
     "percentile_ci",
     "rank_auc",
     "seed_share",
+    "within_auc",
 ]

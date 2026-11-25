@@ -269,6 +269,69 @@ def cluster_robust_delta(
     return _cluster_robust(delta, psi, groups, float(np.sqrt(var_iid)))
 
 
+def _within_components(
+    labels: NDArray[np.bool_], mat: NDArray[np.float64], strata: NDArray[np.generic]
+) -> tuple[float, NDArray[np.float64], float]:
+    """Seed-mean within-stratum AUC, its per-row influence values and the number of within-stratum pairs.
+
+    The within-stratum AUC counts only positive-negative pairs of the same stratum,
+    ``W = sum_s n1_s n0_s AUC_s / M`` with ``M = sum_s n1_s n0_s``. Its influence value is
+    ``n0_s (v10_i - W) / M`` for a positive and ``n1_s (v01_j - W) / M`` for a negative of
+    stratum ``s``, where ``v10``/``v01`` are the DeLong components computed within the stratum;
+    with one stratum this reduces to the pooled DeLong influence values.
+    """
+    num, m_pairs = 0.0, 0.0
+    v = np.empty(labels.size)
+    w_row = np.empty(labels.size)
+    for s in np.unique(strata):
+        idx = np.flatnonzero(strata == s)
+        lab = labels[idx]
+        n1, n0 = int(lab.sum()), int((~lab).sum())
+        if n1 == 0 or n0 == 0:
+            raise ValueError(f"stratum {s!r} has a single class; it contributes no within-stratum pair")
+        comp = delong_components(lab, mat[:, idx]).seed_mean()
+        num += n1 * n0 * float(comp.auc[0])
+        m_pairs += n1 * n0
+        v[idx[lab]], v[idx[~lab]] = comp.v10[0], comp.v01[0]
+        w_row[idx[lab]], w_row[idx[~lab]] = n0, n1
+    w_auc = num / m_pairs
+    return w_auc, w_row * (v - w_auc) / m_pairs, m_pairs
+
+
+def within_auc(y: ArrayLike, scores: ArrayLike, strata: ArrayLike) -> NDArray[np.float64]:
+    """Within-stratum AUC of each row of ``scores``: positive-negative pairs of the same stratum only.
+
+    Equal to the average of the per-stratum AUCs weighted by ``n_pos x n_neg``. It removes the
+    discrimination that comes from separating strata with different base rates (e.g. stations).
+    """
+    labels = as_labels(y)
+    mat = as_score_matrix(scores, labels.size)
+    groups = as_clusters(strata, labels.size)
+    return np.array([_within_components(labels, row[None], groups)[0] for row in mat])
+
+
+def cluster_robust_within_delta(
+    y: ArrayLike, scores_a: ArrayLike, scores_b: ArrayLike, strata: ArrayLike, clusters: ArrayLike
+) -> ClusterRobustResult:
+    """CR1 and CR2 (Bell-McCaffrey) inference for the difference of seed-mean within-stratum AUCs, ``A - B``.
+
+    ``strata`` defines which pairs are counted (e.g. stations); ``clusters`` defines the
+    dependence (e.g. calendar years). The influence values (see :func:`within_auc`) are
+    summed within clusters as for :func:`cluster_robust_delta`, which this function equals
+    when there is a single stratum.
+    """
+    labels, mat_a, mat_b, groups = as_paired(y, scores_a, scores_b, clusters)
+    st = np.asarray(strata)
+    if st.shape != labels.shape:
+        raise ValueError(f"strata must have shape {labels.shape}, got {st.shape}")
+    wa, pa, _ = _within_components(labels, mat_a, st)
+    wb, pb, _ = _within_components(labels, mat_b, st)
+    psi = pa - pb
+    n_pos, n_neg = int(labels.sum()), int((~labels).sum())
+    var_iid = (psi[labels] ** 2).sum() * n_pos / (n_pos - 1) + (psi[~labels] ** 2).sum() * n_neg / (n_neg - 1)
+    return _cluster_robust(float(wa - wb), psi, groups, float(np.sqrt(var_iid)))
+
+
 def cluster_robust_brier_delta(
     y: ArrayLike, probs_a: ArrayLike, probs_b: ArrayLike, clusters: ArrayLike
 ) -> ClusterRobustResult:

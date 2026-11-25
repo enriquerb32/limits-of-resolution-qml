@@ -2,7 +2,7 @@
 """
 refit_v3_run.py - runs one phase of refit v3 in the clean worktree, then its date audit
 ======================================================================================
-  python code/local_experiments/refit_v3_run.py --phase trees|search|final|teacher [--workers 6]
+  python code/local_experiments/refit_v3_run.py --phase trees|search|final|teacher|analysis [--workers 6]
 Every job runs through audit_run.py (files opened are logged to logs_v2/open_<phase>.log), with LOR_DATASET=v2,
 V2_CAUSAL=1, PYTHONHASHSEED=0 and its own log in logs_v2/refit_<phase>_<job>.log. Jobs start when their dependencies
 have finished; a failed job stops further launches. After the last job, scripts/refit_audit.py checks the dates.
@@ -39,6 +39,8 @@ def jobs(phase):
         J = {f'teacher_{h}': ([E67, '--heads', h], [], 1) for h in heads}
         J['teacher_combine'] = ([E67, '--combine'], [f'teacher_{h}' for h in heads], 1)
         return J
+    if phase == 'analysis':
+        return {'analysis': ([os.path.join(L, 'exp68_refit_v3_analysis.py')], [], 1)}
     raise SystemExit(phase)
 
 

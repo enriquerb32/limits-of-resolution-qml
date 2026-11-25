@@ -152,6 +152,53 @@ def test_requires_two_clusters() -> None:
         jackknife_delta([0, 1, 0, 1], np.arange(4.0), np.arange(4.0), [0, 0, 0, 0])
 
 
+def test_within_auc_is_pair_weighted_mean_of_stratum_aucs(clustered: tuple[np.ndarray, ...]) -> None:
+    from qml_resolution import within_auc
+
+    y, a, _, g = clustered
+    strata = g % 4
+    w = within_auc(y, a, strata)
+    num = sum(rank_auc(y[strata == s], a[:, strata == s]) * (y[strata == s] == 1).sum() * (y[strata == s] == 0).sum()
+              for s in range(4))
+    den = sum((y[strata == s] == 1).sum() * (y[strata == s] == 0).sum() for s in range(4))
+    np.testing.assert_allclose(w, num / den, rtol=1e-12)
+
+
+def test_within_delta_with_one_stratum_equals_pooled(clustered: tuple[np.ndarray, ...]) -> None:
+    from qml_resolution import cluster_robust_within_delta
+
+    y, a, b, g = clustered
+    pooled = cluster_robust_delta(y, a, b, g)
+    within = cluster_robust_within_delta(y, a, b, np.zeros_like(g), g)
+    for f in ("delta", "se_iid", "se_cr1", "se_cr2", "df"):
+        assert getattr(within, f) == pytest.approx(getattr(pooled, f), rel=1e-12)
+
+
+def test_within_delta_se_agrees_with_cluster_bootstrap() -> None:
+    from qml_resolution import cluster_robust_within_delta, within_auc
+
+    rng = np.random.default_rng(11)
+    n_g, per = 30, 24
+    g = np.repeat(np.arange(n_g), per)
+    strata = np.tile(np.arange(4), n_g * per // 4)
+    base = np.array([-0.8, -0.2, 0.3, 0.9])[strata]          # strata with different base rates
+    y = (base + rng.normal(size=g.size) + 0.6 * rng.normal(size=n_g)[g] > 0).astype(int)
+    a = y + base + rng.normal(size=(3, g.size))
+    b = 0.7 * y + base + rng.normal(size=(3, g.size))
+    r = cluster_robust_within_delta(y, a, b, strata, g)
+    assert r.delta == pytest.approx(within_auc(y, a, strata).mean() - within_auc(y, b, strata).mean())
+    reps = []
+    for _ in range(400):
+        pick = np.concatenate([np.flatnonzero(g == c) for c in rng.integers(0, n_g, n_g)])
+        reps.append(within_auc(y[pick], a[:, pick], strata[pick]).mean()
+                    - within_auc(y[pick], b[:, pick], strata[pick]).mean())
+    assert r.se_cr1 == pytest.approx(np.std(reps, ddof=1), rel=0.2)
+    with pytest.raises(ValueError, match="single class"):
+        cluster_robust_within_delta(y, a, b, np.where(y == 1, 9, strata), g)
+    with pytest.raises(ValueError, match="strata must have shape"):
+        cluster_robust_within_delta(y, a, b, strata[:-1], g)
+
+
 def test_cluster_robust_brier_delta() -> None:
     from qml_resolution import cluster_robust_brier_delta
 
