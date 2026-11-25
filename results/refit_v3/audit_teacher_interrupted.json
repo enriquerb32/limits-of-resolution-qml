@@ -1,0 +1,34 @@
+{
+  "phase": "teacher_interrupted",
+  "run_start": "2026-11-23T14:49:15",
+  "phase_start": "2026-11-23T21:45:56",
+  "checked_at": "2026-11-24T01:39:59",
+  "files_checked": 122,
+  "files_before_run_start": [],
+  "written_this_phase": [
+    "logs_v2\\open_teacher.log",
+    "logs_v2\\phase_teacher.log",
+    "logs_v2\\refit_teacher_teacher_CIRCUIT.log",
+    "logs_v2\\refit_teacher_teacher_FOURIER2.log",
+    "logs_v2\\refit_teacher_teacher_FOURIER_FULL1.log",
+    "logs_v2\\refit_teacher_teacher_FOURIER_FULL4.log",
+    "logs_v2\\refit_teacher_teacher_LINEAR4D.log",
+    "results\\refit_v3\\teacher_FOURIER2.json",
+    "results\\refit_v3\\teacher_FOURIER2_probs.npz",
+    "results\\refit_v3\\teacher_FOURIER_FULL1.json",
+    "results\\refit_v3\\teacher_FOURIER_FULL1_probs.npz",
+    "results\\refit_v3\\teacher_FOURIER_FULL4.json",
+    "results\\refit_v3\\teacher_FOURIER_FULL4_probs.npz",
+    "results\\refit_v3\\teacher_LINEAR4D.json",
+    "results\\refit_v3\\teacher_LINEAR4D_probs.npz"
+  ],
+  "read_under_watched_dirs": [
+    "results\\refit_v3\\search_CTRL_LINEAR4D.json",
+    "results\\refit_v3\\search_FOURIER2.json",
+    "results\\refit_v3\\search_FOURIER_FULL1.json",
+    "results\\refit_v3\\search_FOURIER_FULL4.json",
+    "results\\refit_v3\\search_LSTM_QNN.json"
+  ],
+  "reads_of_files_older_than_run": [],
+  "passed": true
+}

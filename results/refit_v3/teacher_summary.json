@@ -1,0 +1,974 @@
+{
+  "plan_rule": "recovers if (mean test AUC - 0.5) >= 0.9 (oracle - 0.5); 5-seed means",
+  "settings": {
+    "CIRCUIT": {
+      "lr": 0.0035961974800567346,
+      "wd": 2.910131110576231e-05,
+      "epochs": 200,
+      "patience": 30,
+      "batch": 16
+    },
+    "LINEAR4D": {
+      "lr": 0.019614317549418024,
+      "wd": 0.006943030090707019,
+      "epochs": 200,
+      "patience": 6,
+      "batch": 16
+    },
+    "FOURIER2": {
+      "lr": 0.014187079131473247,
+      "wd": 0.0061360458022943105,
+      "epochs": 200,
+      "patience": 30,
+      "batch": 32
+    },
+    "FOURIER_FULL1": {
+      "lr": 0.00171324431304897,
+      "wd": 0.003335356162020039,
+      "epochs": 25,
+      "patience": 15,
+      "batch": 32
+    },
+    "FOURIER_FULL4": {
+      "lr": 0.004801321173110547,
+      "wd": 0.0005024986904444376,
+      "epochs": 25,
+      "patience": 30,
+      "batch": 16
+    }
+  },
+  "configs": {
+    "selected0_auc0.7_draw0": {
+      "name": "selected0_auc0.7_draw0",
+      "teacher": 0,
+      "target": 0.7,
+      "draw": 0,
+      "oracle_auc_test": 0.7005353955978584,
+      "auc": {
+        "CIRCUIT": 0.5878881618084473,
+        "LINEAR4D": 0.6162730517549079,
+        "FOURIER2": 0.6145240928019037,
+        "FOURIER_FULL1": 0.6584354550862581,
+        "FOURIER_FULL4": 0.619970255800119
+      },
+      "contrasts": {
+        "CIRCUIT-LINEAR4D": {
+          "delta": -0.02838488994646049,
+          "ci_cr2_bm": [
+            -0.06606881077019416,
+            0.009299030877273178
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.1297971365286693,
+          "p_delong": 0.14128988380782312,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER2": {
+          "delta": -0.026635930993456403,
+          "ci_cr2_bm": [
+            -0.051833410306901515,
+            -0.0014384516800112906
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.03957766478431235,
+          "p_delong": 0.06789203747204198,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL1": {
+          "delta": -0.07054729327781084,
+          "ci_cr2_bm": [
+            -0.10241499723156108,
+            -0.03867958932406059
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.00024775311369669954,
+          "p_delong": 4.772599851023487e-07,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL4": {
+          "delta": -0.03208209399167172,
+          "ci_cr2_bm": [
+            -0.07526630364061264,
+            0.011102115657269193
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.13476345800831752,
+          "p_delong": 0.06472223357065929,
+          "resolved": false
+        }
+      },
+      "recovers": {
+        "CIRCUIT": false,
+        "LINEAR4D": false,
+        "FOURIER2": false,
+        "FOURIER_FULL1": false,
+        "FOURIER_FULL4": false
+      }
+    },
+    "selected0_auc0.7_draw1": {
+      "name": "selected0_auc0.7_draw1",
+      "teacher": 0,
+      "target": 0.7,
+      "draw": 1,
+      "oracle_auc_test": 0.698585962574941,
+      "auc": {
+        "CIRCUIT": 0.5861503058196572,
+        "LINEAR4D": 0.5911796766184219,
+        "FOURIER2": 0.6343820020589839,
+        "FOURIER_FULL1": 0.6308363107854419,
+        "FOURIER_FULL4": 0.6172379337491674
+      },
+      "contrasts": {
+        "CIRCUIT-LINEAR4D": {
+          "delta": -0.005029370798764643,
+          "ci_cr2_bm": [
+            -0.057334020164843486,
+            0.0472752785673142
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.8409694680235928,
+          "p_delong": 0.8052138380073124,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER2": {
+          "delta": -0.04823169623932666,
+          "ci_cr2_bm": [
+            -0.07827390197210553,
+            -0.018189490506547796
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.003651052853304885,
+          "p_delong": 0.002559749259056005,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL1": {
+          "delta": -0.044686004965784676,
+          "ci_cr2_bm": [
+            -0.07274408402133627,
+            -0.01662792591023309
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.0038662706971529016,
+          "p_delong": 0.0027998701294079356,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL4": {
+          "delta": -0.031087627929510142,
+          "ci_cr2_bm": [
+            -0.07450363601110754,
+            0.012328380152087266
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.14844991808580277,
+          "p_delong": 0.08236643165500022,
+          "resolved": false
+        }
+      },
+      "recovers": {
+        "CIRCUIT": false,
+        "LINEAR4D": false,
+        "FOURIER2": false,
+        "FOURIER_FULL1": false,
+        "FOURIER_FULL4": false
+      }
+    },
+    "selected0_auc0.85_draw0": {
+      "name": "selected0_auc0.85_draw0",
+      "teacher": 0,
+      "target": 0.85,
+      "draw": 0,
+      "oracle_auc_test": 0.8520968281482834,
+      "auc": {
+        "CIRCUIT": 0.7106954961530274,
+        "LINEAR4D": 0.6704558586503665,
+        "FOURIER2": 0.7360520633762127,
+        "FOURIER_FULL1": 0.7855031475230363,
+        "FOURIER_FULL4": 0.7675789921844114
+      },
+      "contrasts": {
+        "CIRCUIT-LINEAR4D": {
+          "delta": 0.0402396375026608,
+          "ci_cr2_bm": [
+            -0.0012408919361928672,
+            0.08172016694151446
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.05641866796035692,
+          "p_delong": 0.04934174978288533,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER2": {
+          "delta": -0.025356567223185356,
+          "ci_cr2_bm": [
+            -0.05846642413516436,
+            0.007753289688793651
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.12394967508939568,
+          "p_delong": 0.1436709626755487,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER_FULL1": {
+          "delta": -0.074807651370009,
+          "ci_cr2_bm": [
+            -0.09764220846530856,
+            -0.05197309427470943
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 3.4162376703710683e-06,
+          "p_delong": 4.866517831837254e-07,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL4": {
+          "delta": -0.056883496031384095,
+          "ci_cr2_bm": [
+            -0.09793144585282623,
+            -0.01583554620994195
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.009677700330465123,
+          "p_delong": 0.0030614546197529164,
+          "resolved": true
+        }
+      },
+      "recovers": {
+        "CIRCUIT": false,
+        "LINEAR4D": false,
+        "FOURIER2": false,
+        "FOURIER_FULL1": false,
+        "FOURIER_FULL4": false
+      }
+    },
+    "selected0_auc0.85_draw1": {
+      "name": "selected0_auc0.85_draw1",
+      "teacher": 0,
+      "target": 0.85,
+      "draw": 1,
+      "oracle_auc_test": 0.8491056321005559,
+      "auc": {
+        "CIRCUIT": 0.6975284022238337,
+        "LINEAR4D": 0.6872794295383129,
+        "FOURIER2": 0.7312394247038917,
+        "FOURIER_FULL1": 0.755638143582306,
+        "FOURIER_FULL4": 0.7679205946337925
+      },
+      "contrasts": {
+        "CIRCUIT-LINEAR4D": {
+          "delta": 0.01024897268552094,
+          "ci_cr2_bm": [
+            -0.037395635801716204,
+            0.057893581172758085
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.6543495147621384,
+          "p_delong": 0.5637536375442926,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER2": {
+          "delta": -0.033711022480058084,
+          "ci_cr2_bm": [
+            -0.06718480688247355,
+            -0.00023723807764261529
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.048580908927536484,
+          "p_delong": 0.02369406224471984,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL1": {
+          "delta": -0.058109741358472244,
+          "ci_cr2_bm": [
+            -0.08780582220616846,
+            -0.02841366051077603
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.0007633520285543715,
+          "p_delong": 4.844533827613517e-05,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL4": {
+          "delta": -0.07039219240995886,
+          "ci_cr2_bm": [
+            -0.1150360454485124,
+            -0.02574833937140534
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.0041498798590069086,
+          "p_delong": 0.00026014645383824845,
+          "resolved": true
+        }
+      },
+      "recovers": {
+        "CIRCUIT": false,
+        "LINEAR4D": false,
+        "FOURIER2": false,
+        "FOURIER_FULL1": false,
+        "FOURIER_FULL4": false
+      }
+    },
+    "teacher0_auc0.7": {
+      "name": "teacher0_auc0.7",
+      "teacher": 0,
+      "target": 0.7,
+      "draw": 0,
+      "oracle_auc_test": 0.7005353955978584,
+      "auc": {
+        "CIRCUIT": 0.5878881618084473,
+        "LINEAR4D": 0.6162730517549079,
+        "FOURIER2": 0.6145240928019037,
+        "FOURIER_FULL1": 0.6584354550862581,
+        "FOURIER_FULL4": 0.619970255800119
+      },
+      "contrasts": {
+        "CIRCUIT-LINEAR4D": {
+          "delta": -0.02838488994646049,
+          "ci_cr2_bm": [
+            -0.06606881077019416,
+            0.009299030877273178
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.1297971365286693,
+          "p_delong": 0.14128988380782312,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER2": {
+          "delta": -0.026635930993456403,
+          "ci_cr2_bm": [
+            -0.051833410306901515,
+            -0.0014384516800112906
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.03957766478431235,
+          "p_delong": 0.06789203747204198,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL1": {
+          "delta": -0.07054729327781084,
+          "ci_cr2_bm": [
+            -0.10241499723156108,
+            -0.03867958932406059
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.00024775311369669954,
+          "p_delong": 4.772599851023487e-07,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL4": {
+          "delta": -0.03208209399167172,
+          "ci_cr2_bm": [
+            -0.07526630364061264,
+            0.011102115657269193
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.13476345800831752,
+          "p_delong": 0.06472223357065929,
+          "resolved": false
+        }
+      },
+      "recovers": {
+        "CIRCUIT": false,
+        "LINEAR4D": false,
+        "FOURIER2": false,
+        "FOURIER_FULL1": false,
+        "FOURIER_FULL4": false
+      }
+    },
+    "teacher0_auc0.85": {
+      "name": "teacher0_auc0.85",
+      "teacher": 0,
+      "target": 0.85,
+      "draw": 0,
+      "oracle_auc_test": 0.8520968281482834,
+      "auc": {
+        "CIRCUIT": 0.7106954961530274,
+        "LINEAR4D": 0.6704558586503665,
+        "FOURIER2": 0.7360520633762127,
+        "FOURIER_FULL1": 0.7855031475230363,
+        "FOURIER_FULL4": 0.7675789921844114
+      },
+      "contrasts": {
+        "CIRCUIT-LINEAR4D": {
+          "delta": 0.0402396375026608,
+          "ci_cr2_bm": [
+            -0.0012408919361928672,
+            0.08172016694151446
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.05641866796035692,
+          "p_delong": 0.04934174978288533,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER2": {
+          "delta": -0.025356567223185356,
+          "ci_cr2_bm": [
+            -0.05846642413516436,
+            0.007753289688793651
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.12394967508939568,
+          "p_delong": 0.1436709626755487,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER_FULL1": {
+          "delta": -0.074807651370009,
+          "ci_cr2_bm": [
+            -0.09764220846530856,
+            -0.05197309427470943
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 3.4162376703710683e-06,
+          "p_delong": 4.866517831837254e-07,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL4": {
+          "delta": -0.056883496031384095,
+          "ci_cr2_bm": [
+            -0.09793144585282623,
+            -0.01583554620994195
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.009677700330465123,
+          "p_delong": 0.0030614546197529164,
+          "resolved": true
+        }
+      },
+      "recovers": {
+        "CIRCUIT": false,
+        "LINEAR4D": false,
+        "FOURIER2": false,
+        "FOURIER_FULL1": false,
+        "FOURIER_FULL4": false
+      }
+    },
+    "teacher1_auc0.7": {
+      "name": "teacher1_auc0.7",
+      "teacher": 1,
+      "target": 0.7,
+      "draw": 0,
+      "oracle_auc_test": 0.6996969696969697,
+      "auc": {
+        "CIRCUIT": 0.5895295815295816,
+        "LINEAR4D": 0.5773535353535353,
+        "FOURIER2": 0.6157056277056278,
+        "FOURIER_FULL1": 0.6467590187590188,
+        "FOURIER_FULL4": 0.6123088023088022
+      },
+      "contrasts": {
+        "CIRCUIT-LINEAR4D": {
+          "delta": 0.012176046176046285,
+          "ci_cr2_bm": [
+            -0.022840364108202074,
+            0.04719245646029464
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.4715151665096648,
+          "p_delong": 0.48467216160934434,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER2": {
+          "delta": -0.026176046176046186,
+          "ci_cr2_bm": [
+            -0.06743910477724376,
+            0.015087012425151383
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.19731816455263826,
+          "p_delong": 0.10903789736480266,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER_FULL1": {
+          "delta": -0.057229437229437186,
+          "ci_cr2_bm": [
+            -0.08821382483362254,
+            -0.02624504962525183
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.001242536085059116,
+          "p_delong": 1.8518893065119257e-05,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL4": {
+          "delta": -0.022779220779220677,
+          "ci_cr2_bm": [
+            -0.06151048826980622,
+            0.015952046711364867
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.2302744762239858,
+          "p_delong": 0.17133837426910314,
+          "resolved": false
+        }
+      },
+      "recovers": {
+        "CIRCUIT": false,
+        "LINEAR4D": false,
+        "FOURIER2": false,
+        "FOURIER_FULL1": false,
+        "FOURIER_FULL4": false
+      }
+    },
+    "teacher1_auc0.85": {
+      "name": "teacher1_auc0.85",
+      "teacher": 1,
+      "target": 0.85,
+      "draw": 0,
+      "oracle_auc_test": 0.8478607224587933,
+      "auc": {
+        "CIRCUIT": 0.6788853161843516,
+        "LINEAR4D": 0.6643521334839664,
+        "FOURIER2": 0.7291300947249502,
+        "FOURIER_FULL1": 0.7625271573824628,
+        "FOURIER_FULL4": 0.7425769821268213
+      },
+      "contrasts": {
+        "CIRCUIT-LINEAR4D": {
+          "delta": 0.014533182700385172,
+          "ci_cr2_bm": [
+            -0.02980718909486299,
+            0.058873554495633335
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.4969388000202885,
+          "p_delong": 0.4910682655974744,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER2": {
+          "delta": -0.05024477854059839,
+          "ci_cr2_bm": [
+            -0.0696735830633485,
+            -0.030815974017848274
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 5.1213682438815296e-05,
+          "p_delong": 0.00040731658092727695,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL1": {
+          "delta": -0.08364184119811124,
+          "ci_cr2_bm": [
+            -0.10819689758706369,
+            -0.0590867848091588
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 2.1175342336324025e-06,
+          "p_delong": 1.102200282740473e-10,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL4": {
+          "delta": -0.06369166594246989,
+          "ci_cr2_bm": [
+            -0.09358975395675134,
+            -0.033793577928188434
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.0003560824139780966,
+          "p_delong": 3.314052102040595e-05,
+          "resolved": true
+        }
+      },
+      "recovers": {
+        "CIRCUIT": false,
+        "LINEAR4D": false,
+        "FOURIER2": false,
+        "FOURIER_FULL1": false,
+        "FOURIER_FULL4": false
+      }
+    },
+    "teacher2_auc0.7": {
+      "name": "teacher2_auc0.7",
+      "teacher": 2,
+      "target": 0.7,
+      "draw": 0,
+      "oracle_auc_test": 0.6992358078602618,
+      "auc": {
+        "CIRCUIT": 0.5958457825787176,
+        "LINEAR4D": 0.522233394621926,
+        "FOURIER2": 0.5827625833141807,
+        "FOURIER_FULL1": 0.6178752011031947,
+        "FOURIER_FULL4": 0.6158986439898874
+      },
+      "contrasts": {
+        "CIRCUIT-LINEAR4D": {
+          "delta": 0.07361238795679159,
+          "ci_cr2_bm": [
+            0.039353379359804395,
+            0.10787139655377878
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.0003286192070834065,
+          "p_delong": 0.0015918426565686003,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER2": {
+          "delta": 0.013083199264536938,
+          "ci_cr2_bm": [
+            -0.022912909219399258,
+            0.04907930774847313
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.45203502762552344,
+          "p_delong": 0.3562408653013822,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER_FULL1": {
+          "delta": -0.02202941852447715,
+          "ci_cr2_bm": [
+            -0.0423904860424848,
+            -0.0016683510064695005
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.03570379870879058,
+          "p_delong": 0.0797472656669229,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL4": {
+          "delta": -0.020052861411169798,
+          "ci_cr2_bm": [
+            -0.04862113887977684,
+            0.008515416057437247
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.15609279371239101,
+          "p_delong": 0.30735057282391764,
+          "resolved": false
+        }
+      },
+      "recovers": {
+        "CIRCUIT": false,
+        "LINEAR4D": false,
+        "FOURIER2": false,
+        "FOURIER_FULL1": false,
+        "FOURIER_FULL4": false
+      }
+    },
+    "teacher2_auc0.85": {
+      "name": "teacher2_auc0.85",
+      "teacher": 2,
+      "target": 0.85,
+      "draw": 0,
+      "oracle_auc_test": 0.8499141630901288,
+      "auc": {
+        "CIRCUIT": 0.7131502145922747,
+        "LINEAR4D": 0.599301859799714,
+        "FOURIER2": 0.71883547925608,
+        "FOURIER_FULL1": 0.7411616595135909,
+        "FOURIER_FULL4": 0.7574306151645208
+      },
+      "contrasts": {
+        "CIRCUIT-LINEAR4D": {
+          "delta": 0.11384835479256072,
+          "ci_cr2_bm": [
+            0.079323943497627,
+            0.14837276608749445
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 3.154060889529734e-06,
+          "p_delong": 4.198904178086245e-08,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER2": {
+          "delta": -0.005685264663805367,
+          "ci_cr2_bm": [
+            -0.03715987425307277,
+            0.025789344925462032
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.706682553595653,
+          "p_delong": 0.6240501414847414,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER_FULL1": {
+          "delta": -0.028011444921316242,
+          "ci_cr2_bm": [
+            -0.04816319337477219,
+            -0.007859696467860288
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.009498637024069442,
+          "p_delong": 0.013077390679131273,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL4": {
+          "delta": -0.044280400572246026,
+          "ci_cr2_bm": [
+            -0.07268537432057781,
+            -0.015875426823914244
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.004493561977922683,
+          "p_delong": 0.004280549256053915,
+          "resolved": true
+        }
+      },
+      "recovers": {
+        "CIRCUIT": false,
+        "LINEAR4D": false,
+        "FOURIER2": false,
+        "FOURIER_FULL1": false,
+        "FOURIER_FULL4": false
+      }
+    },
+    "teacher3_auc0.7": {
+      "name": "teacher3_auc0.7",
+      "teacher": 3,
+      "target": 0.7,
+      "draw": 0,
+      "oracle_auc_test": 0.6972475771917962,
+      "auc": {
+        "CIRCUIT": 0.6121872887085869,
+        "LINEAR4D": 0.557164187514086,
+        "FOURIER2": 0.624487266170836,
+        "FOURIER_FULL1": 0.6623675907144466,
+        "FOURIER_FULL4": 0.6291075050709939
+      },
+      "contrasts": {
+        "CIRCUIT-LINEAR4D": {
+          "delta": 0.05502310119450082,
+          "ci_cr2_bm": [
+            0.01784212025516279,
+            0.09220408213383885
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.006385419899105069,
+          "p_delong": 0.008735212898964088,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER2": {
+          "delta": -0.0122999774622492,
+          "ci_cr2_bm": [
+            -0.036484857379796676,
+            0.01188490245529827
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.2967840293566389,
+          "p_delong": 0.31515532170083727,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER_FULL1": {
+          "delta": -0.05018030200585977,
+          "ci_cr2_bm": [
+            -0.07359268549146278,
+            -0.026767918520256756
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.00033641146169181656,
+          "p_delong": 0.00014565800564506678,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL4": {
+          "delta": -0.016920216362407037,
+          "ci_cr2_bm": [
+            -0.04299909206714034,
+            0.009158659342326268
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.18783676476440442,
+          "p_delong": 0.26796060605261485,
+          "resolved": false
+        }
+      },
+      "recovers": {
+        "CIRCUIT": false,
+        "LINEAR4D": false,
+        "FOURIER2": false,
+        "FOURIER_FULL1": false,
+        "FOURIER_FULL4": false
+      }
+    },
+    "teacher3_auc0.85": {
+      "name": "teacher3_auc0.85",
+      "teacher": 3,
+      "target": 0.85,
+      "draw": 0,
+      "oracle_auc_test": 0.8492465849880299,
+      "auc": {
+        "CIRCUIT": 0.7523954372623576,
+        "LINEAR4D": 0.6133783974088157,
+        "FOURIER2": 0.7689508519926772,
+        "FOURIER_FULL1": 0.807449654978172,
+        "FOURIER_FULL4": 0.7847345444303621
+      },
+      "contrasts": {
+        "CIRCUIT-LINEAR4D": {
+          "delta": 0.13901703985354186,
+          "ci_cr2_bm": [
+            0.10351807218736361,
+            0.1745160075197201
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 3.586193505430345e-07,
+          "p_delong": 1.3652592135221302e-12,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER2": {
+          "delta": -0.016555414730319518,
+          "ci_cr2_bm": [
+            -0.030829059912882456,
+            -0.0022817695477565774
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.025736043527376073,
+          "p_delong": 0.12089607597568523,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL1": {
+          "delta": -0.055054217715814535,
+          "ci_cr2_bm": [
+            -0.07413635854701361,
+            -0.035972076884615456
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 1.5285691060024892e-05,
+          "p_delong": 2.4043869491718188e-08,
+          "resolved": true
+        },
+        "CIRCUIT-FOURIER_FULL4": {
+          "delta": -0.03233910716800448,
+          "ci_cr2_bm": [
+            -0.05665593322453494,
+            -0.00802228111147402
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.012364922587346137,
+          "p_delong": 0.00739634092278302,
+          "resolved": true
+        }
+      },
+      "recovers": {
+        "CIRCUIT": false,
+        "LINEAR4D": false,
+        "FOURIER2": false,
+        "FOURIER_FULL1": false,
+        "FOURIER_FULL4": false
+      }
+    },
+    "null_draw0": {
+      "name": "null_draw0",
+      "teacher": null,
+      "target": null,
+      "draw": 0,
+      "oracle_auc_test": NaN,
+      "auc": {
+        "CIRCUIT": 0.5051380455951426,
+        "LINEAR4D": 0.493223736968725,
+        "FOURIER2": 0.5334116164509106,
+        "FOURIER_FULL1": 0.5136556306564326,
+        "FOURIER_FULL4": 0.5183211135296139
+      },
+      "contrasts": {
+        "CIRCUIT-LINEAR4D": {
+          "delta": 0.01191430862641768,
+          "ci_cr2_bm": [
+            -0.054570210022693674,
+            0.07839882727552903
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.7088820739028507,
+          "p_delong": 0.6095405620138801,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER2": {
+          "delta": -0.028273570855767982,
+          "ci_cr2_bm": [
+            -0.08633568775143025,
+            0.02978854603989429
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.317107590003112,
+          "p_delong": 0.13236276531542565,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER_FULL1": {
+          "delta": -0.008517585061289967,
+          "ci_cr2_bm": [
+            -0.040321667514501426,
+            0.02328649739192149
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.5779147293651941,
+          "p_delong": 0.62287517537296,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER_FULL4": {
+          "delta": -0.013183067934471215,
+          "ci_cr2_bm": [
+            -0.06237085212557978,
+            0.03600471625663735
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.5776323585843993,
+          "p_delong": 0.4831136897694517,
+          "resolved": false
+        }
+      }
+    },
+    "null_draw1": {
+      "name": "null_draw1",
+      "teacher": null,
+      "target": null,
+      "draw": 1,
+      "oracle_auc_test": NaN,
+      "auc": {
+        "CIRCUIT": 0.4899471830985916,
+        "LINEAR4D": 0.4809947183098592,
+        "FOURIER2": 0.4937323943661972,
+        "FOURIER_FULL1": 0.49426643192488273,
+        "FOURIER_FULL4": 0.4902142018779343
+      },
+      "contrasts": {
+        "CIRCUIT-LINEAR4D": {
+          "delta": 0.008952464788732406,
+          "ci_cr2_bm": [
+            -0.02097956212736616,
+            0.03888449170483097
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.5348237214663851,
+          "p_delong": 0.5927380389573552,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER2": {
+          "delta": -0.003785211267605615,
+          "ci_cr2_bm": [
+            -0.05589385670353946,
+            0.04832343416832823
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.8794815245270198,
+          "p_delong": 0.8577760606189807,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER_FULL1": {
+          "delta": -0.004319248826291033,
+          "ci_cr2_bm": [
+            -0.044164541270536324,
+            0.03552604361795426
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.8210719302041655,
+          "p_delong": 0.8143051156575422,
+          "resolved": false
+        },
+        "CIRCUIT-FOURIER_FULL4": {
+          "delta": -0.00026701877934270923,
+          "ci_cr2_bm": [
+            -0.03023232067114903,
+            0.02969828311246361
+          ],
+          "df": 15.876929769400439,
+          "p_cr2": 0.9851546000234321,
+          "p_delong": 0.9873624231598114,
+          "resolved": false
+        }
+      }
+    }
+  },
+  "recovery_counts": {
+    "CIRCUIT": 0,
+    "LINEAR4D": 0,
+    "FOURIER2": 0,
+    "FOURIER_FULL1": 0,
+    "FOURIER_FULL4": 0
+  },
+  "n_signal_configs": 10
+}

@@ -13,7 +13,7 @@ input data; run in the clean worktree with LOR_DATASET=v2 V2_CAUSAL=1 (refit_v3_
     only: metric-dependent. Holm within each metric and family; resolved after Holm only if both metrics pass.
   * Families: classical (RF, XGBoost, LSTM), hybrid (LSTM+QNN against RF, Linear-4D, LSTM) and, for the claim of a
     quantum contribution (plan, section 4), the interface family: LSTM+QNN against Linear-4D, Fourier-1..4 and Full
-    Fourier-1, -2, -4 (Holm over these 7 contrasts, both metrics).
+    Fourier-1, -2, -4 (Holm over these 8 contrasts, both metrics).
   * TOST with CR2 and margin 0.01 on both metrics; equivalence only if both pass.
   * Sensitivity, as in v2: the CR2 standard error floored at the DeLong one when CR1/iid <= 0.71; clusters of two and
     three consecutive years. Years x seeds bootstrap (B = 2,000) for statements about the training procedure.
