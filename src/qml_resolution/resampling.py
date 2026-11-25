@@ -307,7 +307,16 @@ def within_auc(y: ArrayLike, scores: ArrayLike, strata: ArrayLike) -> NDArray[np
     labels = as_labels(y)
     mat = as_score_matrix(scores, labels.size)
     groups = as_clusters(strata, labels.size)
-    return np.array([_within_components(labels, row[None], groups)[0] for row in mat])
+    num, m_pairs = np.zeros(mat.shape[0]), 0.0
+    for s in np.unique(groups):
+        idx = np.flatnonzero(groups == s)
+        lab = labels[idx]
+        n1, n0 = int(lab.sum()), int((~lab).sum())
+        if n1 == 0 or n0 == 0:
+            raise ValueError(f"stratum {s!r} has a single class; it contributes no within-stratum pair")
+        num += n1 * n0 * _rank_auc_unchecked(lab, mat[:, idx])
+        m_pairs += n1 * n0
+    return num / m_pairs
 
 
 def cluster_robust_within_delta(

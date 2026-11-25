@@ -162,6 +162,8 @@ def test_within_auc_is_pair_weighted_mean_of_stratum_aucs(clustered: tuple[np.nd
               for s in range(4))
     den = sum((y[strata == s] == 1).sum() * (y[strata == s] == 0).sum() for s in range(4))
     np.testing.assert_allclose(w, num / den, rtol=1e-12)
+    with pytest.raises(ValueError, match="single class"):
+        within_auc(y, a, np.where(y == 1, 9, strata))
 
 
 def test_within_delta_with_one_stratum_equals_pooled(clustered: tuple[np.ndarray, ...]) -> None:
