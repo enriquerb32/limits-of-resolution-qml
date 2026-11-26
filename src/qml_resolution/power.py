@@ -68,6 +68,26 @@ def paired_mde_hanley_mcneil(
     return mde_factor(alpha, power) * se * float(np.sqrt(2.0 * (1.0 - rho)))
 
 
+def design_effect(cluster_sizes: ArrayLike, icc: float, unequal: bool = True) -> float:
+    """Variance inflation of a mean over clustered rows, for planning a test size.
+
+    With equal cluster sizes ``m`` this is Kish's ``1 + (m - 1) icc``. With unequal sizes and
+    ``unequal=True`` it uses the first-order correction of Eldridge, Ashby & Kerry (2006),
+    ``1 + ((1 + cv^2) m_bar - 1) icc``, where ``m_bar`` and ``cv`` are the mean and the
+    coefficient of variation (population SD / mean) of the sizes; ``unequal=False`` gives
+    ``1 + (m_bar - 1) icc``. Multiply a standard error, or an MDE, by the square root.
+    The result is floored at 0 (a negative ``icc`` estimate can push it below).
+    """
+    m = np.asarray(cluster_sizes, dtype=np.float64)
+    if m.ndim != 1 or m.size < 1 or np.any(m < 1):
+        raise ValueError("cluster_sizes must be a non-empty 1-D array of sizes >= 1")
+    if not -1.0 < icc < 1.0:
+        raise ValueError("icc must be in (-1, 1)")
+    m_bar = float(m.mean())
+    m_eff = m_bar * (1.0 + float(m.var()) / m_bar**2) if unequal else m_bar
+    return max(0.0, 1.0 + (m_eff - 1.0) * icc)
+
+
 def seed_share(sigma_seed: ArrayLike, se: ArrayLike) -> NDArray[np.float64] | float:
     """Descriptive ratio ``sigma_seed^2 / (sigma_seed^2 + se^2)``.
 

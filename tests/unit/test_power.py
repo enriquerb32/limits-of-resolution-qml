@@ -76,3 +76,30 @@ def test_seed_share_limits() -> None:
 def test_invalid_arguments(func, kwargs) -> None:  # type: ignore[no-untyped-def]
     with pytest.raises(ValueError):
         func(**kwargs)
+
+
+# ------------------------------------------------------------------ design effect
+def test_design_effect_equal_sizes_is_kish() -> None:
+    from qml_resolution import design_effect
+
+    assert design_effect([20] * 10, 0.05) == pytest.approx(1 + 19 * 0.05)
+    assert design_effect([20] * 10, 0.05, unequal=False) == pytest.approx(1 + 19 * 0.05)
+
+
+def test_design_effect_unequal_sizes_eldridge() -> None:
+    from qml_resolution import design_effect
+
+    m = np.array([10, 20, 30, 60])
+    cv2 = m.var() / m.mean() ** 2
+    assert design_effect(m, 0.1) == pytest.approx(1 + ((1 + cv2) * m.mean() - 1) * 0.1)
+    assert design_effect(m, 0.1) > design_effect(m, 0.1, unequal=False) == pytest.approx(1 + (m.mean() - 1) * 0.1)
+    assert design_effect(m, 0.0) == 1.0
+    assert design_effect([100], -0.5) == 0.0  # floored
+
+
+@pytest.mark.parametrize("sizes, icc", [([], 0.1), ([[2, 3]], 0.1), ([0, 3], 0.1), ([5, 5], 1.0), ([5, 5], -1.0)])
+def test_design_effect_rejects_bad_input(sizes: list, icc: float) -> None:
+    from qml_resolution import design_effect
+
+    with pytest.raises(ValueError):
+        design_effect(sizes, icc)

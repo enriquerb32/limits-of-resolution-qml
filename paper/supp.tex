@@ -1539,6 +1539,30 @@ S2 & C1 & $-0.039$ & 0.902 & 0.510 & 0.126 & 0.619 & 0.007 & 0.066 & 2.53 & 0.07
 
 \emph{v2 predictions.} P1 (true RF$-$LR difference above the margin in every scenario) held in S0 and S1 and failed in S2, where logistic regression is above Random Forest ($-0.039$). P2 (CR2 coverage 0.93--0.97 for every declared contrast and scenario) failed: 6 of 9 cases are in the band, one is above it (0.976) and two are below (0.902, XGBoost against Random Forest in S0 and Random Forest against logistic regression in S2); the Monte Carlo SE of each coverage is about 0.005, so 0.90 is a real shortfall of CR2 with 19 cells of unequal size. P3 (in S2 DeLong covers less often than CR2 for every contrast) held: 0.51--0.57 against 0.90--0.97. P4 is not evaluable (see (ii)); descriptively, C0 is resolved by CR2 in 6--8\,\% of draws and by DeLong in 15--59\,\%. P5 (CR2 resolves contrasts within the margin in at most 10\,\% of draws; wrong signs at most 2.5\,\%) held: at most 4.9\,\% and 1.9\,\%; DeLong reaches 42\,\% and 21.5\,\%. P6 (a priori MDE within a factor 0.7--1.4 of the empirical one) failed: the ratio is 0.51--0.93, within the range in 4 of 9 cases, and the a priori MDE underestimates in all of them, most where the intraclass correlation estimated on the 77 validation cells was small or negative (C2 in S0, design effect 0.61) and with strong cell effects (S2, 0.57--0.68). In the small tests the CR2/DeLong ratio is 1.1--2.7, below the 4.4--6.6 of v1 and the 6.26 of the calibration. This is mainly an effect of cell size, not of the number of clusters: the 39 blocks of 10--60 rows have a median of 27 rows, against about 56 per cell in the 182 test cells of the calibration, and the design effect grows with the rows per cell. S2 therefore matches the dependence of v1 on whole test cells, not the ratio of the small tests; the record required only that this ratio be reported.
 
+\textbf{Why the a priori MDE was optimistic} (\path{exp72_mde_unequal_clusters.py}; post hoc and exploratory, added in revision, not in the record). The recorded a priori MDE has two parts: the iid Hanley--McNeil MDE of a paired difference and the design effect $1+(m-1)\rho$ with $m$ the median cell size (27 rows) and $\rho$ estimated on the validation cells. Three causes of its shortfall can be separated (\Cref{tab:mde_decomp}). (a)~\emph{Unequal cell sizes.} The 39 cells have 10--60 rows (mean 30, squared coefficient of variation $\mathrm{CV}^2=0.26$), and with unequal sizes the first-order design effect is $1+((1+\mathrm{CV}^2)\bar m-1)\rho$ \citep{eldridge2006}, now \texttt{qml\_resolution.design\_effect}. With it the a priori MDE rises by 6--16\,\% wherever $\rho>0$ and the ratio to the empirical MDE becomes 0.65--1.01 there (0.44 in S0 for XGBoost against Random Forest, whose estimated $\rho$ is negative). (b)~\emph{The iid part.} Hanley--McNeil agrees with the median DeLong standard error of the small tests within 0.86--1.07 in S0 and S1, but is 0.70--0.94 of it in S2. (c)~\emph{The intraclass correlation.} The design effect that the small tests actually had, $(\text{empirical MDE}/\text{DeLong MDE})^2$, implies $\rho$ of 0.016--0.198 under the unequal-size formula, larger than the value estimated on the 77 validation cells in 7 of the 9 cases; a $\rho$ estimated on few cells, from validation predictions, is the largest source of the shortfall, and it can be negative when the true value is not. The $t$ quantiles of CR2 do not enter this comparison, since both MDEs use the normal multiplier 2.80; the MDE of a decision with CR2 is larger by $(t_{0.975,\nu}+t_{0.80,\nu})/2.80$, 1.07 at $\nu=15.9$. A planning formula with $\mathrm{CV}^2$ is therefore better but still optimistic; the conservative allowance of item 2 of the protocol remains needed, most of all for $\rho$.
+
+\begin{table}[htbp]
+\centering
+\caption{Decomposition of the a priori MDE of the external benchmark (\protect\path{exp72_mde_unequal_clusters.py}; post hoc). $\rho$ val.: intraclass correlation of the influence values on the validation cells (as recorded); $\rho$ implied: the value that the design effect of the small tests implies under the unequal-size formula. HM/DeLong: iid Hanley--McNeil MDE over the MDE from the median DeLong standard error of the small tests. Last two columns: a priori over empirical MDE, as recorded (median cell size) and with the unequal-size design effect.}
+\label{tab:mde_decomp}
+{\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Sc. & Contrast & $\rho$ val. & $\rho$ implied & HM/DeLong & Recorded & Unequal sizes \\
+\midrule
+S0 & RF $-$ LR & $+0.017$ & $+0.033$ & 1.02 & 0.82 & 0.87 \\
+S0 & XGB $-$ RF & $-0.015$ & $+0.046$ & 1.07 & 0.51 & 0.44 \\
+S0 & MLP $-$ RF & $+0.020$ & $+0.016$ & 0.96 & 0.93 & 1.00 \\
+S1 & RF $-$ LR & $+0.029$ & $+0.053$ & 1.06 & 0.82 & 0.89 \\
+S1 & XGB $-$ RF & $+0.040$ & $+0.061$ & 0.86 & 0.68 & 0.75 \\
+S1 & MLP $-$ RF & $+0.049$ & $+0.056$ & 1.06 & 0.91 & 1.01 \\
+S2 & RF $-$ LR & $+0.113$ & $+0.198$ & 0.83 & 0.57 & 0.65 \\
+S2 & XGB $-$ RF & $+0.225$ & $+0.179$ & 0.70 & 0.67 & 0.78 \\
+S2 & MLP $-$ RF & $+0.126$ & $+0.194$ & 0.94 & 0.68 & 0.78 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
 % ============================================================
 \section{The Resolution of Published QML Comparisons}
 \label{app:literature}
@@ -1656,6 +1680,9 @@ Bell, R. M., \& McCaffrey, D. F. (2002). Bias reduction in standard errors for l
 
 \bibitem[DeLong et al.(1988)]{delong1988}
 DeLong, E. R., DeLong, D. M., \& Clarke-Pearson, D. L. (1988). Comparing the areas under two or more correlated receiver operating characteristic curves: A nonparametric approach. \textit{Biometrics}, 44(3), 837--845. \url{https://doi.org/10.2307/2531595}
+
+\bibitem[Eldridge et al.(2006)]{eldridge2006}
+Eldridge, S. M., Ashby, D., \& Kerry, S. (2006). Sample size for cluster randomized trials: effect of coefficient of variation of cluster size and analysis method. \textit{International Journal of Epidemiology}, 35(5), 1292--1300. \url{https://doi.org/10.1093/ije/dyl129}
 
 \bibitem[Field \& Welsh(2007)]{field2007}
 Field, C. A., \& Welsh, A. H. (2007). Bootstrapping clustered data. \textit{Journal of the Royal Statistical Society: Series B (Statistical Methodology)}, 69(3), 369--390. \url{https://doi.org/10.1111/j.1467-9868.2007.00593.x}

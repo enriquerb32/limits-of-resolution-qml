@@ -28,6 +28,7 @@ from qml_resolution.auc import (
     rank_auc,
 )
 from qml_resolution.power import (
+    design_effect,
     hanley_mcneil_se,
     mde,
     mde_factor,
@@ -64,6 +65,7 @@ __all__ = [
     "cluster_robust_within_delta",
     "delong_components",
     "delong_covariance",
+    "design_effect",
     "hanley_mcneil_se",
     "jackknife_delta",
     "mde",
