@@ -121,7 +121,7 @@ def test_claim_wording() -> None:
         "Nothing in the protocol is specific to precipitation",
         "so it is a pre-registration of the new runs, not a blind confirmation",
         "\\emph{protocol plus software}",
-        "the co-primary decision rule of the case study rest on the same estimator but were not calibrated separately",
+        "and the within-station AUC and the co-primary decision rule of the case study on its own test mask",
     )
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0]
     assert "Validated" not in title and "A Protocol and Software for Clustered Test Sets" in title
