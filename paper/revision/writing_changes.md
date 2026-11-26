@@ -498,3 +498,16 @@ Definidos donde se usan por primera vez:
 14. **L389, equivalencia.** "Not resolved is not equal." → "A difference that is not resolved need not be zero, so equivalence needs its own test." Mismo sentido.
 15. **§5.7, orden de las frases sobre tasas base.** La frase "consistent with the models reproducing the seasonal and geographic base rates" pasa a ser la inicial. Su fuerza no cambia.
 16. **§5.2.** La salvedad de "What the circuit computes" se conserva como cláusula: "this checks the implementation and is not evidence for or against a quantum contribution".
+
+---
+
+## 5. Decisiones del autor sobre la sección 4 (26-11-2026)
+
+- **Aplicados con micro-matiz:**
+  - Punto 7: "stays at most 5 % on each metric".
+  - Punto 9: "decides wrongly far too often".
+  - Punto 10: "decide wrongly too often" y "can remain optimistic".
+- **Se mantienen tal como están:** los puntos 1–6, 8 y 11–16.
+- **Errata de sincronización corregida en la plantilla del plan de pre-análisis** (S10, punto 6 "Resolution"). La fórmula pasa a $\sqrt{1+((1+\mathrm{CV}^2)\bar m-1)\rho}$, la misma que `qml_resolution.design_effect`, con remisión a la Tabla S47.
+  - La expresión $1+(m-1)\rho$ se conserva donde describe lo que hizo el registro depositado del benchmark externo: aclaración (v) y descomposición de la Tabla S47.
+  - También se conserva en la derivación de la correlación intraclase implícita de S4.4.
