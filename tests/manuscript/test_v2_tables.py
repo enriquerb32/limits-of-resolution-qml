@@ -464,10 +464,10 @@ def test_auc_correlations_in_text() -> None:
         "0.91 for the two tree ensembles",
         "gives 0.045 and 0.036",
         "empirical MDEs of 0.046 and 0.035",
+        "just below the 0.78--0.91 measured on our panel",  # literature reanalysis, moved to S
     ):
         assert claim in supp, claim
     for claim in (
-        "just below the 0.78--0.91 measured on our panel",
         "on its 516 rows (36.6\\,\\% positive)",
         "about 0.025",
         "about 0.030--0.048 AUC",

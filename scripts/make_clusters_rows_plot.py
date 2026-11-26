@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """make_clusters_rows_plot.py - resolution against rows per cluster and number of clusters (exp54)
 ====================================================================================================
-One panel per dependence pattern; x: rows per cluster m, y: true 80 %-power MDE of the design,
+One panel per dependence pattern; x: rows per cluster m, y: normal-approximation 80 %-power MDE of the design based on the Monte Carlo SD,
 (z_0.975 + z_0.80) x SD of the estimated AUC difference over replications (at a true difference of 0.02);
 one line per number of independent clusters K. Dotted: what N^{-1/2} scaling from the smallest m would give, so the
 gap between a line and its dotted continuation is the resolution that added rows do not buy.
@@ -49,7 +49,7 @@ def main():
     for ax in axes[-1]:
         ax.set_xlabel('Rows per cluster m')
     for ax in axes[:, 0]:
-        ax.set_ylabel('True 80 %-power MDE')
+        ax.set_ylabel('MDE (normal approx., Monte Carlo SD)')
     h, lab = axes[0, 0].get_legend_handles_labels()
     h.append(plt.Line2D([], [], color=MUTED, lw=0.9, ls=(0, (1, 2)))); lab.append('$N^{-1/2}$ from m = 12')
     fig.legend(h, lab, loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=5, frameon=False, fontsize=8,

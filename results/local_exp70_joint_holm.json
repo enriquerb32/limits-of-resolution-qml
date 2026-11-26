@@ -1,0 +1,110 @@
+{
+  "alpha": 0.05,
+  "families": {
+    "classical": {
+      "RF-XGB": {
+        "p_joint": 0.019546595570619243,
+        "same_sign": true,
+        "resolved_joint_unadjusted": true,
+        "resolved_joint_holm": false,
+        "resolved_holm_deposited": false
+      },
+      "RF-PureLSTM": {
+        "p_joint": 0.17951647889854028,
+        "same_sign": true,
+        "resolved_joint_unadjusted": false,
+        "resolved_joint_holm": false,
+        "resolved_holm_deposited": false
+      },
+      "XGB-PureLSTM": {
+        "p_joint": 0.9063358564778359,
+        "same_sign": true,
+        "resolved_joint_unadjusted": false,
+        "resolved_joint_holm": false,
+        "resolved_holm_deposited": false
+      }
+    },
+    "hybrid": {
+      "RF-LSTM_QNN": {
+        "p_joint": 0.06300185581788928,
+        "same_sign": true,
+        "resolved_joint_unadjusted": false,
+        "resolved_joint_holm": false,
+        "resolved_holm_deposited": false
+      },
+      "CTRL_LINEAR4D-LSTM_QNN": {
+        "p_joint": 1.0,
+        "same_sign": false,
+        "resolved_joint_unadjusted": false,
+        "resolved_joint_holm": false,
+        "resolved_holm_deposited": false
+      },
+      "PureLSTM-LSTM_QNN": {
+        "p_joint": 0.39862640865975907,
+        "same_sign": true,
+        "resolved_joint_unadjusted": false,
+        "resolved_joint_holm": false,
+        "resolved_holm_deposited": false
+      }
+    },
+    "interface": {
+      "CTRL_LINEAR4D-LSTM_QNN": {
+        "p_joint": 1.0,
+        "same_sign": false,
+        "resolved_joint_unadjusted": false,
+        "resolved_joint_holm": false,
+        "resolved_holm_deposited": false
+      },
+      "FOURIER1-LSTM_QNN": {
+        "p_joint": 0.5107154759186316,
+        "same_sign": true,
+        "resolved_joint_unadjusted": false,
+        "resolved_joint_holm": false,
+        "resolved_holm_deposited": false
+      },
+      "FOURIER2-LSTM_QNN": {
+        "p_joint": 1.0,
+        "same_sign": false,
+        "resolved_joint_unadjusted": false,
+        "resolved_joint_holm": false,
+        "resolved_holm_deposited": false
+      },
+      "FOURIER3-LSTM_QNN": {
+        "p_joint": 0.8099957315140539,
+        "same_sign": true,
+        "resolved_joint_unadjusted": false,
+        "resolved_joint_holm": false,
+        "resolved_holm_deposited": false
+      },
+      "FOURIER4-LSTM_QNN": {
+        "p_joint": 0.3011078899993461,
+        "same_sign": true,
+        "resolved_joint_unadjusted": false,
+        "resolved_joint_holm": false,
+        "resolved_holm_deposited": false
+      },
+      "FOURIER_FULL1-LSTM_QNN": {
+        "p_joint": 0.11580367811043452,
+        "same_sign": true,
+        "resolved_joint_unadjusted": false,
+        "resolved_joint_holm": false,
+        "resolved_holm_deposited": false
+      },
+      "FOURIER_FULL2-LSTM_QNN": {
+        "p_joint": 0.9196668847342065,
+        "same_sign": true,
+        "resolved_joint_unadjusted": false,
+        "resolved_joint_holm": false,
+        "resolved_holm_deposited": false
+      },
+      "FOURIER_FULL4-LSTM_QNN": {
+        "p_joint": 0.4558073620730997,
+        "same_sign": true,
+        "resolved_joint_unadjusted": false,
+        "resolved_joint_holm": false,
+        "resolved_holm_deposited": false
+      }
+    }
+  },
+  "changed": []
+}

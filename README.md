@@ -181,6 +181,7 @@ Plan: `audit/refit_plan_v3.txt` (doi:10.5281/zenodo.24466944). The run used a cl
 | `tab:refit_search` | Selected settings and epochs run | `results/refit_v3/search_*.json`, `final_*.json` | `exp66_refit_v3.py --step search/final` |
 | `tab:refit_models`, `tab:refit_interface`, `tab:refit_secondary`, `tab:refit_clim`, `tab:refit_brier` | Full refit tables of the supplement | `results/refit_v3/analysis.json` | `exp68_refit_v3_analysis.py`; rows: `scripts/make_refit_tables.py` |
 | `tab:refit_vs_archived` | Archived pipeline against the refit on the 529 common windows | `results/local_exp69_archived_vs_refit_v3.json` | `exp69_archived_vs_refit_v3.py --v3 <refit results/>` |
+| §3.3, §5.4, S deviation (viii) | Joint-$p$ Holm sensitivity (max of the two co-primary $p$-values; not in the plan) | `results/local_exp70_joint_holm.json` | `exp70_joint_holm.py` (reads `results/refit_v3/analysis.json` only) |
 
 ### 6.2 Archived pipeline, design calibrations and external benchmark
 
@@ -196,7 +197,7 @@ Item numbers in this table refer to the manuscript before the restructuring of N
 | Earlier forest plot (archived pipeline; replaced by `fig:paired_ci`, see 6.1) | Forest plot of the archived paired tables | not in the paper | `scripts/make_forest_plot.py` | — |
 | **Figure 4** | Calibration of the candidate procedures | `paper/figs/fig_calibration.pdf` | `scripts/make_calibration_plot.py` | — |
 | **Figure S3** | Sensitivity of the resolved verdicts to the robustness checks | `paper/figs/fig_sensitivity.pdf` | `scripts/make_sensitivity_plot.py` | — |
-| **Figure 5**, §4.3 | Clusters against rows: true MDE by number of clusters and rows per cluster | `results/local_exp54_power_clusters_rows.json` | `exp54_power_clusters_rows.py`; figure: `scripts/make_clusters_rows_plot.py` | — |
+| **Figure 5**, §4.3 | Clusters against rows: normal-approximation MDE (Monte Carlo SD) by number of clusters and rows per cluster | `results/local_exp54_power_clusters_rows.json` | `exp54_power_clusters_rows.py`; figure: `scripts/make_clusters_rows_plot.py` | — |
 | **Tables S32**, **S34** | References under the primary procedure: models against the climatology (Table S32); SEAS5 at both leads, incremental and replacement combinations (Table S34) | `results/local_exp55_review_closing.json` (`seas5`), `local_exp42_v2_summary.json`, `local_exp49_review_minor.json` | `exp55_review_closing.py` | — |
 | **Table S36**, MDE CR2 column | CR2 resolution of the second panel against the scaled first-panel value | `results/local_exp55_review_closing.json` (`panel2_mde`) | `exp55_review_closing.py` | — |
 | **Table S3**, Linear-4D row of **Table S4** | Primary families on the causal refits (529 common and 533 own rows), Holm, 1–3-year clusters | `results/local_exp55_review_closing.json` (`causal`) | `exp55_review_closing.py` | `run_v2.ps1` steps `03b_core_causal`, `03c_linear4d_causal` |

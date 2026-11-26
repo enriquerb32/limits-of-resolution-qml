@@ -207,7 +207,7 @@ def test_literature_table() -> None:
     e60 = load("local_exp60_literature_reanalysis.json")
     printed = [
         r
-        for r in MAIN_TEXT.split("\\label{tab:literature}")[1].split("\\bottomrule")[0].splitlines()
+        for r in SUPP_TEXT.split("\\label{tab:literature}")[1].split("\\bottomrule")[0].splitlines()
         if r.startswith("\\citet")
     ]
     assert len(printed) == len(e60["contrasts"]) == 8
@@ -349,5 +349,5 @@ def test_protocol_as_main_contribution() -> None:
         "needs only test predictions, labels, cluster labels and seeds, and applies to any metric with per-case "
         "influence values",
     )
-    for label in ("tab:controls", "fig:architecture"):  # in S
+    for label in ("tab:controls", "fig:architecture", "tab:literature"):  # in S
         assert f"\\label{{{label}}}" in SUPP_TEXT and f"\\label{{{label}}}" not in MAIN_TEXT, label

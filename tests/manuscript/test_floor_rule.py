@@ -107,7 +107,7 @@ def test_section_openings_and_literature_table() -> None:
         "CR2 covered the true difference of the three contrasts in 90--98\\,\\% of draws and DeLong in 51--89\\,\\%",
         "CR2 with 19 clusters is thus much closer to nominal than iid inference, not exact",
     )
-    lit = MAIN_TEXT.split("\\label{tab:literature}")[1].split("\\end{table}")[0]
+    lit = SUPP_TEXT.split("\\label{tab:literature}")[1].split("\\end{table}")[0]
     assert "adjustbox" not in lit and "\\begin{tabularx}{\\textwidth}" in lit  # legible at text size, not scaled
 
 
@@ -120,8 +120,11 @@ def test_claim_wording() -> None:
         "In the published comparisons we reanalysed",
         "Nothing in the protocol is specific to precipitation",
         "so it is a pre-registration of the new runs, not a blind confirmation",
-        "\\emph{validated protocol plus software}",
+        "\\emph{protocol plus software}",
+        "the co-primary decision rule of the case study rest on the same estimator but were not calibrated separately",
     )
+    title = MAIN_TEXT.split("\\title{")[1].split("\n")[0]
+    assert "Validated" not in title and "A Protocol and Software for Clustered Test Sets" in title
     in_text(SUPP_TEXT, "it was not chosen from the equivalence results, but it was not blind to them")
     for marker in ("XXALL", "XXTRIG", "XXCR2", "XXBRIER"):
         assert marker not in MAIN_TEXT, marker
@@ -130,7 +133,12 @@ def test_claim_wording() -> None:
 def test_primary_floor_separation_and_scope() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     # the abstract cites the corrected design (deposited truth); the recorded v1 design stays in Sec. 4.3 and S
-    assert "DeLong covered the true difference in 51--89\\,\\% of small test sets and CR2 in 90--98\\,\\%" in abstract
+    assert (
+        "DeLong covered the true difference of the declared contrasts in 51--89\\,\\% of small test sets and CR2 in "
+        "90--98\\,\\%" in abstract
+    )
+    assert "semi-synthetic benchmark with spatial clusters and a deposited Monte Carlo reference" in abstract
+    assert "pre-deposited truth" not in MAIN_TEXT
     assert "94--99.8" not in abstract
     assert "41--63" not in MAIN_TEXT
     fig1 = MAIN_TEXT.split("\\node[prim=13.6cm, below=of holm] (dec)")[1].split("\\draw")[0]

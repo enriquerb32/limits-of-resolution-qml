@@ -367,3 +367,61 @@ def test_running_text_numbers() -> None:
     for phase in ("trees", "search", "final", "teacher", "teacher_interrupted", "analysis"):
         assert load(f"refit_v3/audit_{phase}.json")["passed"], phase
     in_text(SUPP_TEXT, "All six audits passed")
+
+
+# ------------------------------------------------------------------ joint-p Holm sensitivity (exp70) and wording
+def test_joint_holm_sensitivity() -> None:
+    """Holm on max(p_pooled, p_within) resolves nothing, like the deposited per-metric rule."""
+    e70 = load("local_exp70_joint_holm.json")
+    assert e70["changed"] == []
+    fam = e70["families"]
+    assert not any(v["resolved_joint_holm"] for f in fam.values() for v in f.values())
+    for f, rows in A3["families"].items():
+        for k, v in rows.items():
+            p, w = v["pooled"], v["within"]
+            same = (p["delta"] > 0) == (w["delta"] > 0)
+            assert fam[f][k]["p_joint"] == (max(p["p_cr2"], w["p_cr2"]) if same else 1.0), k
+    assert round(fam["classical"]["RF-XGB"]["p_joint"], 3) == 0.020 and round(0.05 / 3, 3) == 0.017
+    assert round(fam["hybrid"]["RF-LSTM_QNN"]["p_joint"], 3) == 0.063
+    assert round(fam["interface"]["FOURIER_FULL1-LSTM_QNN"]["p_joint"], 3) == 0.116 and round(0.05 / 8, 3) == 0.006
+    in_text(
+        MAIN_TEXT,
+        "($p_\\text{joint}=0.020$ against a first Holm threshold of 0.017)",
+        "bounds the family-wise error of these joint claims only by $2\\alpha$",
+    )
+    in_text(
+        SUPP_TEXT,
+        "the smallest joint $p$-values are 0.020 for Random Forest against XGBoost (first Holm "
+        "threshold 0.017), 0.063 for Random Forest against \\texttt{LSTM+QNN} and 0.116 for Full Fourier-1 "
+        "against the circuit (threshold 0.006)",
+    )
+
+
+def test_corrected_interpretations() -> None:
+    qnn, qtl = ROWS["RF-LSTM_QNN"], ROWS["RF-QTL_FIXED"]
+    assert qnn["within"]["delta"] > qnn["pooled"]["delta"] and qnn["within"]["se_cr2"] > qnn["pooled"]["se_cr2"]
+    assert round(qnn["within"]["delta"], 3) == 0.026
+    assert qtl["pooled"]["p_cr2"] < 0.05 and qtl["within"]["p_cr2"] < 0.05
+    assert (round(qtl["pooled"]["delta"], 3), round(qtl["pooled"]["p_cr2"], 3)) == (0.026, 0.002)
+    assert (round(qtl["within"]["delta"], 3), round(qtl["within"]["p_cr2"], 3)) == (0.029, 0.010)
+    in_text(MAIN_TEXT, "excludes zero on both metrics ($+0.026$, $p=0.002$; $+0.029$, $p=0.010$")
+    for gone in (
+        "behaves alike",
+        "rested on separating stations",
+        "harder to train to its own function class",
+        "the gap is one of optimisation rather than expressivity",
+        "while every null verdict held",
+        "Resolved for these models",
+        "resolve differences of 0.010--0.027",
+    ):
+        assert gone not in MAIN_TEXT, gone
+    in_text(
+        MAIN_TEXT,
+        "Under the tested training and model-selection procedures, the circuit recovered less of the "
+        "planted signal than the Fourier controls",
+        "Resolved before Holm; not after Holm (passes on the pooled AUC only)",
+    )
+    w = [v["within"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
+    assert (round(min(w), 3), round(max(w), 3)) == (0.016, 0.039)
+    abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
+    assert "the estimated MDE of 15-seed means is 0.010--0.027 AUC pooled and 0.016--0.039 within stations" in abstract
