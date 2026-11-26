@@ -27,7 +27,7 @@ def test_floor_trigger() -> None:
         "at or below the 5th percentile of its distribution simulated on this test design with independent cases "
         "(0.71)",
         "(here at or below its 5th percentile, 0.71)",
-        "decide with the standard error floored at the iid one",
+        "decide with the standard error floored at the independence-based one",
     )
     in_text(SUPP_TEXT, "0.708 in 20{,}000 replications (median 0.975; 1st and 10th percentiles 0.61 and 0.76)")
 
@@ -121,7 +121,7 @@ def test_claim_wording() -> None:
         "Nothing in the protocol is specific to precipitation",
         "so it is a pre-registration of the new runs, not a blind confirmation",
         "\\emph{protocol plus software}",
-        "and the within-station AUC and the co-primary decision rule of the case study on its own test mask",
+        "for both of its metrics and for its decision rule",
     )
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0]
     assert "Validated" not in title and "A Protocol and Software for Clustered Test Sets" in title
@@ -134,10 +134,9 @@ def test_primary_floor_separation_and_scope() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     # the abstract cites the corrected design (deposited truth); the recorded v1 design stays in Sec. 4.3 and S
     assert (
-        "DeLong covered the true difference of the declared contrasts in 51--89\\,\\% of small test sets and CR2 in "
-        "90--98\\,\\%" in abstract
+        "contained the true difference in as few as 51\\,\\% of test sets, against at least 90\\,\\%" in abstract
     )
-    assert "semi-synthetic benchmark with spatial clusters and a deposited Monte Carlo reference" in abstract
+    assert "semi-synthetic benchmark with grouped test cases" in abstract
     assert "pre-deposited truth" not in MAIN_TEXT
     assert "94--99.8" not in abstract
     assert "41--63" not in MAIN_TEXT

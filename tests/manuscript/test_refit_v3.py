@@ -424,4 +424,7 @@ def test_corrected_interpretations() -> None:
     w = [v["within"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
     assert (round(min(w), 3), round(max(w), 3)) == (0.016, 0.039)
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    assert "the estimated MDE of 15-seed means is 0.010--0.027 AUC pooled and 0.016--0.039 within stations" in abstract
+    p = [v["pooled"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
+    assert (round(min(p + w), 3), round(max(p + w), 3)) == (0.010, 0.039)  # abstract: 0.010--0.039 over both metrics
+    assert "the smallest differences detected reliably are 0.010--0.039 AUC" in abstract
+    in_text(MAIN_TEXT, "the MDE is 0.010--0.027 AUC on the pooled metric", "0.016--0.039 on the within-station AUC")

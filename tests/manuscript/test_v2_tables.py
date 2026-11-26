@@ -15,7 +15,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import pytest
-from _archive import MAIN_TEXT, RES, SUPP, SUPP_TEXT, TEX, load
+from _archive import MAIN_TEXT, RES, SUPP, SUPP_TEXT, TEX, in_text, load
 from _latex import Printed, numbers, table_rows
 
 from qml_resolution import paired_mde_hanley_mcneil
@@ -394,17 +394,13 @@ def test_abstract_claims() -> None:
     assert not any(v["verdict"] == "resolved" for v in fam["interface"].values())
     assert not any(v["verdict"] == "resolved" and v["pooled"]["delta"] > 0 for v in A3["vs_climatology"].values())
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    for claim in (
-        "533 test station-months in 19 years",
-        "about 0.024",
-        "0.010--0.027 AUC",
-        "4-qubit circuit",
-        "covers at 0.935--0.975",
-        "fall to 0.85",
-    ):
+    for claim in ("533 test months in 19 years", "0.010--0.039 AUC", "quantum--classical hybrid models"):
         assert claim in abstract, claim
+    # numbers moved from the abstract to the body in the readability pass
+    in_text(MAIN_TEXT, "about 0.024 for the 533 test cases", "4-qubit variational circuit", "covers at 0.935--0.975",
+            "DeLong falls to 0.85")
     words = re.sub(r"\$[^$]*\$", "X", abstract.split("\\bigskip")[0]).split()
-    assert len(words) <= 260, len(words)
+    assert len(words) <= 200, len(words)
 
 
 # ------------------------------------------------------------------ further numbers of the text

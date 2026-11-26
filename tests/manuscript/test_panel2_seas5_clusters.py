@@ -56,7 +56,8 @@ def test_p60_period() -> None:
     }
     in_text(
         MAIN_TEXT,
-        "the pooled 60th percentile of the 2{,}847 labelled station-months up to 1996",
+        "the 60th percentile of monthly precipitation over the 2{,}847 station-months up to 1996 that have a label, "
+        "pooled across the four stations",
     )
     in_text(
         SUPP_TEXT,
@@ -125,8 +126,9 @@ def test_seas5_text_claims() -> None:
     in_text(
         MAIN_TEXT,
         "SEAS5 is not distinguished from the climatology ($-0.010$, CR2 $[-0.038,+0.019]$)",
-        "(CR2 $p\\ge0.25$), where an increment of 0.010--0.019 would have been detected",
+        "changes the AUC by $-0.008$ to $-0.001$ (CR2 $p\\ge0.25$)",
     )
+    in_text(SUPP_TEXT, "At lead 2 an increment of 0.010--0.019 would have been detected with probability 0.8")
     in_text(SUPP_TEXT, "CR2 $p\\ge0.25$ at lead 2 and $p\\ge0.62$ at lead 1")  # in S
     assert "The statistical models add nothing to it" not in MAIN_TEXT
 
@@ -312,10 +314,10 @@ def test_clusters_rows_claims() -> None:
     assert _fit("iid")[1] <= 0 or _fit("iid")[0] / _fit("iid")[1] > 1000  # no cluster term with independent cases
     in_text(
         MAIN_TEXT,
-        "$a/b$, is about 110 with year$\\times$station effects and 290--460",
+        "the two terms are equal at $a/b$ rows per cluster: about 110 with year$\\times$station effects and 290--460",
         "CR2 covers at 0.930--0.967 and rejects a null difference in 3.3--7.0\\,\\% of replications in all 128 cells",
         "DeLong rejects it in up to 17.6\\,\\%",
-        "Independent information, not row count, sets the resolution.",
+        "independent information, not row count, sets the resolution",
     )
     assert "Clusters, not rows" not in MAIN_TEXT and "not of rows" not in MAIN_TEXT
 

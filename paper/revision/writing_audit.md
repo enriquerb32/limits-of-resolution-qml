@@ -1,11 +1,11 @@
-﻿# Diagnóstico de redacción de `main.tex` (tarea A, sin editar)
+# Diagnóstico de redacción de `main.tex` (tarea A, sin editar)
 
 Versión diagnosticada: commit `08b2293` (26-11-2026). `main.pdf`: **30 páginas** (objetivo ≤ 27); `supp.pdf`: 46.
 Números de línea de `paper/main.tex` en esa versión.
 
 ## Resumen
 
-El problema no está en las frases sueltas, sino en el **orden de las ideas**. Antes de la página 6 se usan veinte términos técnicos que no se definen hasta las §3–§5. El protocolo (§2, Tabla 1) emplea *cluster/iid*, *floor*, *MDE uncertainty*, *interface controls* y *Holm family* una sección antes de explicarlos. En 42 de unos 65 párrafos la frase inicial es un rótulo en negrita o en cursiva, no una afirmación, así que la lectura "de frase inicial en frase inicial" se corta en casi todas las secciones. Los resultados aparecen tres veces (abstract, §5, Conclusiones) con la misma densidad de cifras. El abstract (253 palabras) lleva 18 cifras.
+El problema no está en las frases sueltas, sino en el **orden de las ideas**. Antes de la página 6 se usan veinte términos técnicos que no se definen hasta las §3–§5. El protocolo (§2, Tabla 1) emplea *cluster/iid*, *floor*, *MDE uncertainty*, *interface controls* y *Holm family* una sección antes de explicarlos. En 37 de unos 65 párrafos la frase inicial es un rótulo en negrita o en cursiva, no una afirmación, así que la lectura "de frase inicial en frase inicial" se corta en casi todas las secciones. Los resultados aparecen tres veces (abstract, §5, Conclusiones) con la misma densidad de cifras. El abstract (253 palabras) lleva 18 cifras.
 
 Hay tres decisiones que no puedo tomar solo (§6 al final): la reformulación del ítem 7 del protocolo, las partes que pasarían al suplemento para bajar de 30 a 27 páginas y el resumen de los rangos de búsqueda del refit.
 
@@ -271,7 +271,7 @@ Salvedades de **contenido** que se mantienen siempre: "before Holm", "on the poo
 | 2 "hybrids" | Sigue: "hybrids built on a 4-qubit circuit" | L69 |
 | 3 "feeding" | Resuelto en el abstract ("built on") | L69 |
 | 4 abstract demasiado técnico | Sigue, y es peor: 18 cifras | L69 |
-| 5 los párrafos rompen el hilo | Sigue: 42 párrafos con rótulo | todo |
+| 5 los párrafos rompen el hilo | Sigue: 37 párrafos con rótulo | todo |
 | 6 "a difference" ¿entre qué? | Sigue | L82 |
 | 7 empezar frase nueva | Sigue (frase de L82 con ";") | L82 |
 | 8 nota sobre "noise" fuera de contexto | Sigue | L84 |

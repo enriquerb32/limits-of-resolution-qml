@@ -99,7 +99,7 @@ def test_moved_tables_and_summary() -> None:
     assert status["Random Forest above LSTM+QNN"] == "Metric-dependent, not resolved"
     in_text(
         MAIN_TEXT,
-        "Which interval decides which statement",
+        "Each interval decides a different kind of statement",
         "an interval that resamples both seeds and clusters excludes zero",
         "just below the 0.78--0.91 measured on our panel",
     )
@@ -320,7 +320,7 @@ def test_cancellation_simulation_claims() -> None:
     in_text(
         MAIN_TEXT,
         "with a ratio of 0.72 or less it covers at only 0.78--0.90",
-        "decide with the standard error floored at the iid one",
+        "decide with the standard error floored at the independence-based one",
     )
     in_text(
         SUPP_TEXT,
@@ -339,15 +339,13 @@ def test_cancellation_simulation_claims() -> None:
 
 def test_protocol_as_main_contribution() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    assert "The protocol needs only archived predictions and applies to any metric with per-case influence values" in (
-        abstract
-    )
+    assert "which answers that question from archived predictions alone" in abstract
     assert "the open-source package \\texttt{qml\\_resolution} that implements it" in abstract
     in_text(
         MAIN_TEXT,
-        "\\textbf{The package \\texttt{qml\\_resolution}}, which implements the inferential items",
-        "needs only test predictions, labels, cluster labels and seeds, and applies to any metric with per-case "
-        "influence values",
+        "\\textbf{The package \\texttt{qml\\_resolution}}, which implements the statistical items",
+        "It needs only test predictions, labels, cluster labels and seeds, and it applies to any metric that can be "
+        "written, to first order, as an average of per-case contributions",
     )
     for label in ("tab:controls", "fig:architecture", "tab:literature"):  # in S
         assert f"\\label{{{label}}}" in SUPP_TEXT and f"\\label{{{label}}}" not in MAIN_TEXT, label
