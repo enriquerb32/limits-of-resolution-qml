@@ -24,10 +24,11 @@ def test_floor_trigger() -> None:
     assert MAIN_TEXT.count("0.71") >= 2
     in_text(
         MAIN_TEXT,
-        "at or below the 5th percentile of its distribution simulated on this test design with independent cases "
-        "(0.71)",
-        "(here at or below its 5th percentile, 0.71)",
-        "decide with the standard error floored at the independence-based one",
+        "whenever the ratio is at or below 0.71 (the 5th percentile of the ratio simulated on this test design with "
+        "independent cases)",
+        "(here a ratio of 0.71 or less, the 5th percentile of the ratio in simulations of the same test set "
+        "with independent cases)",
+        "either show what causes it or decide with the larger of the two",
     )
     in_text(SUPP_TEXT, "0.708 in 20{,}000 replications (median 0.975; 1st and 10th percentiles 0.61 and 0.76)")
 
@@ -89,7 +90,7 @@ def test_floor_on_the_refit() -> None:
     in_text(SUPP_TEXT, "(ratio 0.70), which remains resolved with it ($p=0.040$)")
     # the ratio of RF - LSTM is no longer low in the refit
     assert round(A3["families"]["classical"]["RF-PureLSTM"]["pooled"]["ratio_cr1_iid"], 2) == 0.96
-    in_text(MAIN_TEXT, "its cluster/iid ratio is now 0.96 instead of 0.59")
+    in_text(MAIN_TEXT, "its cluster/iid ratio moving from an implausibly low 0.59 to 0.96")
 
 
 def test_floor_on_brier() -> None:
@@ -104,8 +105,9 @@ def test_floor_on_brier() -> None:
 def test_section_openings_and_literature_table() -> None:
     in_text(
         MAIN_TEXT,
-        "CR2 covered the true difference of the three contrasts in 90--98\\,\\% of draws and DeLong in 51--89\\,\\%",
-        "CR2 with 19 clusters is thus much closer to nominal than iid inference, not exact",
+        "CR2 covered the true difference across the three model comparisons in 90--98\\,\\% of test sets, whereas "
+        "DeLong covered it in only 51--89\\,\\%",
+        "while CR2 with 19 clusters is far more reliable than assuming independent rows, it is not exact",
     )
     lit = SUPP_TEXT.split("\\label{tab:literature}")[1].split("\\end{table}")[0]
     assert "adjustbox" not in lit and "\\begin{tabularx}{\\textwidth}" in lit  # legible at text size, not scaled
@@ -118,10 +120,10 @@ def test_claim_wording() -> None:
     in_text(
         MAIN_TEXT,
         "In the published comparisons we reanalysed",
-        "Nothing in the protocol is specific to precipitation",
+        "Nothing in our reporting protocol is specific to precipitation",
         "so it is a pre-registration of the new runs, not a blind confirmation",
         "\\emph{protocol plus software}",
-        "for both of its metrics and for its decision rule",
+        "for both metrics and for the joint decision rule",
     )
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0]
     assert "Validated" not in title and "A Protocol and Software for Clustered Test Sets" in title
@@ -133,9 +135,8 @@ def test_claim_wording() -> None:
 def test_primary_floor_separation_and_scope() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     # the abstract cites the corrected design (deposited truth); the recorded v1 design stays in Sec. 4.3 and S
-    assert (
-        "contained the true difference in as few as 51\\,\\% of test sets, against at least 90\\,\\%" in abstract
-    )
+    assert "contained the true difference in as few as 51\\,\\% of test sets" in abstract
+    assert "The cluster-robust intervals that the protocol selects reached at least 90\\,\\%" in abstract
     assert "semi-synthetic benchmark with grouped test cases" in abstract
     assert "pre-deposited truth" not in MAIN_TEXT
     assert "94--99.8" not in abstract
@@ -145,7 +146,7 @@ def test_primary_floor_separation_and_scope() -> None:
     assert "floored" not in dec and "CR2 floored at DeLong" in rob  # the floor is robustness, not the decision
     in_text(
         MAIN_TEXT,
-        "is a sensitivity check here; on another design the trigger has to be calibrated first",
+        "serves as a sensitivity check here; on another design the trigger has to be calibrated first",
     )
     assert "could have been detected" not in MAIN_TEXT
     in_text(SUPP_TEXT, "In this paper the unfloored CR2 interval, fixed before the rule existed, decides")

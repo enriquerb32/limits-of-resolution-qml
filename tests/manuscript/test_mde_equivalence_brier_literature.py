@@ -64,7 +64,7 @@ def test_mde_ci_and_tost_in_text() -> None:
     assert (round(min(boot), 2), round(max(boot), 2)) == (0.45, 1.44)
     pw = m["RF-LSTM_QNN"]["power_at_mde_if_se_at_chi2_bounds"]
     assert (round(pw[0], 2), round(pw[1], 2)) == (0.44, 0.96)
-    in_text(MAIN_TEXT, "between 0.44 and 0.96", "from 0.74 to 1.52 times its point value")
+    in_text(MAIN_TEXT, "between 0.44 and 0.96", "spans from $0.74\\times$ to $1.52\\times$ its point estimate")
     in_text(SUPP_TEXT, "0.74--1.52 times the point MDE", "0.45--1.44 times the point MDE", "would be 0.44 or 0.96")
     qnn = [v for k, v in E57["tost"].items() if k.endswith("LSTM_QNN")]
     assert (round(min(v["p_tost"] for v in qnn), 2), round(max(v["p_tost"] for v in qnn), 2)) == (0.11, 0.39)
@@ -94,18 +94,22 @@ def test_moved_tables_and_summary() -> None:
     assert len([k for k in rows if k != "Statement"]) == 12
     status = {k: v[-1] for k, v in rows.items() if k != "Statement"}
     assert not any("Exploratory" in s for s in status.values())
-    assert status["Training the circuit helps"] == "Not resolved"
-    assert status["A circuit contribution over interface controls"] == "Not claimed"
-    assert status["Random Forest above LSTM+QNN"] == "Metric-dependent, not resolved"
+    assert status["Training the quantum circuit weights improves skill"] == "Not resolved"
+    assert status["The quantum circuit contributes skill beyond classical interface controls"] == "Not claimed"
+    assert status["Random Forest outperforms LSTM+QNN"] == "Metric-dependent (not resolved)"
     in_text(
         MAIN_TEXT,
-        "Each interval decides a different kind of statement",
-        "an interval that resamples both seeds and clusters excludes zero",
+        "Different intervals support different kinds of statement",
+        "an interval that resamples both seeds and groups excludes zero",
         "just below the 0.78--0.91 measured on our panel",
     )
     in_text(SUPP_TEXT, "Pre-Analysis Plan Template")
     assert (ROOT / "docs" / "pre_analysis_plan_template.md").exists()
-    in_text(MAIN_TEXT, "not a new estimator", "so it is a re-test, not an independent replication")
+    in_text(
+        MAIN_TEXT,
+        "not a new statistical estimator",
+        "it serves as a multi-site re-test rather than a statistically independent replication",
+    )
 
 
 # ------------------------------------------------------------------ Brier score, interface Holm, OpenData, literature
@@ -183,7 +187,7 @@ def test_interface_holm() -> None:
         ps = sorted(v[metric]["p_cr2"] for v in inter.values())
         assert all(p >= 0.05 / (8 - i) for i, p in enumerate(ps[:1])), metric  # the first Holm step fails
         assert not any(v[metric]["resolved_holm"] for v in inter.values()), metric
-    in_text(MAIN_TEXT, "and neither passes the Holm step")
+    in_text(MAIN_TEXT, "and neither difference survives the Holm correction")
     in_text(SUPP_TEXT, "none passes on either metric")
 
 
@@ -200,7 +204,7 @@ def test_aemet_opendata_pressure_check() -> None:
     assert all(float(by[("San_Javier", y)]["pressure_days_opendata"]) == 0 for y in range(2011, 2026))
     assert all(float(by[("Valencia", y)]["pressure_days_opendata"]) == 0 for y in range(2013, 2026))
     assert float(by[("Valencia", 2012)]["pressure_days_opendata"]) == 60
-    in_text(MAIN_TEXT, "agree exactly with the AEMET OpenData service")
+    in_text(MAIN_TEXT, "pressure series agree exactly with the AEMET OpenData service")
 
 
 def test_literature_table() -> None:
@@ -319,8 +323,8 @@ def test_cancellation_simulation_claims() -> None:
     assert e62["FROZEN_RANDOM-LSTM_QNN"]["resolved_floor"] and e62["RF-QTL_FIXED"]["resolved_floor"]
     in_text(
         MAIN_TEXT,
-        "with a ratio of 0.72 or less it covers at only 0.78--0.90",
-        "decide with the standard error floored at the independence-based one",
+        "with a ratio of 0.72 or less, it covers the true difference in only 78--90\\,\\%",
+        "either show what causes it or decide with the larger of the two",
     )
     in_text(
         SUPP_TEXT,
@@ -339,13 +343,11 @@ def test_cancellation_simulation_claims() -> None:
 
 def test_protocol_as_main_contribution() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    assert "which answers that question from archived predictions alone" in abstract
-    assert "the open-source package \\texttt{qml\\_resolution} that implements it" in abstract
+    assert "that answer this question from archived predictions alone" in abstract
     in_text(
         MAIN_TEXT,
-        "\\textbf{The package \\texttt{qml\\_resolution}}, which implements the statistical items",
-        "It needs only test predictions, labels, cluster labels and seeds, and it applies to any metric that can be "
-        "written, to first order, as an average of per-case contributions",
+        "It requires only test predictions, labels, cluster identifiers and training seeds. It applies to any metric "
+        "that can be written, to first order, as an average of per-case contributions",
     )
     for label in ("tab:controls", "fig:architecture", "tab:literature"):  # in S
         assert f"\\label{{{label}}}" in SUPP_TEXT and f"\\label{{{label}}}" not in MAIN_TEXT, label

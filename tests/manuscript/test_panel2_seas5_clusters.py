@@ -56,8 +56,7 @@ def test_p60_period() -> None:
     }
     in_text(
         MAIN_TEXT,
-        "the 60th percentile of monthly precipitation over the 2{,}847 station-months up to 1996 that have a label, "
-        "pooled across the four stations",
+        "the 60th percentile of monthly precipitation pooled across the 2{,}847 labelled station-months up to 1996",
     )
     in_text(
         SUPP_TEXT,
@@ -91,7 +90,7 @@ def test_panel2_cr2_mde_claims() -> None:
     in_text(
         MAIN_TEXT,
         "overlapped the observed range (0.019--0.035)",
-        "underpredicted every CR2 MDE, by a factor of 1.36--1.67",
+        "the actual CR2 MDEs were 1.36--1.67 times larger",
     )
     in_text(SUPP_TEXT, "only that of \\texttt{Fourier-2} against the hybrid (0.006)")  # in S
 
@@ -314,9 +313,9 @@ def test_clusters_rows_claims() -> None:
     assert _fit("iid")[1] <= 0 or _fit("iid")[0] / _fit("iid")[1] > 1000  # no cluster term with independent cases
     in_text(
         MAIN_TEXT,
-        "the two terms are equal at $a/b$ rows per cluster: about 110 with year$\\times$station effects and 290--460",
-        "CR2 covers at 0.930--0.967 and rejects a null difference in 3.3--7.0\\,\\% of replications in all 128 cells",
-        "DeLong rejects it in up to 17.6\\,\\%",
+        "The fitted crossover is about 110 rows per group under year$\\times$station effects, and 290--460 rows",
+        "Across all 128 simulated designs, CR2 maintains 0.930--0.967 coverage and a 3.3--7.0\\,\\% false-positive rate",
+        "DeLong, by contrast, produces up to 17.6\\,\\% false positives",
         "independent information, not row count, sets the resolution",
     )
     assert "Clusters, not rows" not in MAIN_TEXT and "not of rows" not in MAIN_TEXT

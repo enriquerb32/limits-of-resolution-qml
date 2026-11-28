@@ -45,8 +45,11 @@ def test_text_ranges() -> None:
     assert (round(lo, 2), round(hi, 2)) == (0.65, 1.01)
     assert sum(r["icc_implied"] > r["icc"] for r in R["rows"]) == 7
     assert round(R["sizes"]["cv2"], 2) == 0.26 and R["sizes"]["mean"] == 30.0
-    in_text(MAIN_TEXT, "raises the a priori MDE by 6--16\\,\\% where $\\rho>0$, to 0.65--1.01 of the empirical one",
-            "in 7 of 9 cases")
+    in_text(
+        SUPP_TEXT,
+        "the a priori MDE rises by 6--16\\,\\% wherever $\\rho>0$ and the ratio to the empirical MDE becomes 0.65--1.01",
+        "in 7 of the 9 cases",
+    )
     in_text(SUPP_TEXT, "$\\mathrm{CV}^2=0.26$", "implies $\\rho$ of 0.016--0.198")
     imp = [r["icc_implied"] for r in R["rows"]]
     assert (round(min(imp), 3), round(max(imp), 3)) == (0.016, 0.198)

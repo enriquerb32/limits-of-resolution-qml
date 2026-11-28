@@ -193,7 +193,7 @@ def test_supplement_search_table() -> None:
     qnn = load("refit_v3/final_LSTM_QNN.json")
     ep = [f["starts"][f["start_chosen"]]["epochs_run"] for f in qnn["fits"]]
     assert (min(ep), max(ep), qnn["setting"]["epochs"]) == (36, 62, 200)
-    in_text(MAIN_TEXT, "its early stopping ended at 36--62 of the allowed 200 epochs")
+    in_text(MAIN_TEXT, "early stopping halted circuit training after 36--62 of the allowed 200 epochs")
 
 
 def test_supplement_brier_table() -> None:
@@ -228,7 +228,11 @@ def test_supplement_brier_table() -> None:
     assert (round(min(ps), 3), round(max(ps), 3)) == (0.002, 0.048)
     bss = [x["bss_vs_platt_clim"] for x in b["models"].values()]
     assert (round(max(bss), 3), round(min(bss), 3)) == (-0.006, -0.047)
-    in_text(MAIN_TEXT, "(skill $-0.006$ to $-0.047$)", "(CR2 $p=0.002$--0.048; secondary, unadjusted)")
+    in_text(
+        MAIN_TEXT,
+        "(negative Brier skill scores of $-0.006$ to $-0.047$)",
+        "(CR2 $p=0.002\\text{--}0.048$, secondary comparisons not corrected for multiplicity)",
+    )
 
 
 def test_supplement_archived_comparison() -> None:
@@ -258,7 +262,7 @@ def test_supplement_archived_comparison() -> None:
     assert (
         max(v for k, v in moved.items() if k != "FROZEN_RANDOM") < 0.006 and round(moved["FROZEN_RANDOM"], 3) == 0.015
     )
-    in_text(MAIN_TEXT, "moved by less than 0.006", "rose by 0.015")
+    in_text(MAIN_TEXT, "shifted by less than 0.006", "rose by 0.015")
     fam = {
         "RF - XGBoost": "RF-XGB",
         "RF - LSTM": "RF-PureLSTM",
@@ -305,9 +309,11 @@ def test_teacher_table() -> None:
     assert all(v == 0 for v in T3["recovery_counts"].values())
     in_text(
         MAIN_TEXT,
-        "The trained circuit is above the Linear-4D map in 4 of the 10 configurations and never below it",
-        "Fourier-2 is above it in 5 configurations, Full Fourier-4 in 5, and Full Fourier-1 in all 10",
-        "\\textbf{No head recovers any teacher}",
+        "the trained circuit resolvably beats \\texttt{Linear-4D} in 4 of the 10 configurations and is never resolvably "
+        "below it",
+        "\\texttt{Fourier-2} resolvably beats the circuit in 5 configurations, \\texttt{Full Fourier-4} beats it in 5, "
+        "and \\texttt{Full Fourier-1} beats it in all 10",
+        "\\textbf{no head reaches the 90\\,\\% recovery target for any teacher}",
     )
     in_text(SUPP_TEXT, "None of the 50 head--configuration pairs met the recovery criterion")
 
@@ -317,8 +323,11 @@ def test_running_text_numbers() -> None:
     nb = A3["noise_budget"]
     shares = [nb[m]["share_iid"] for m in ("XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
     shares += [nb[m]["share_block"] for m in ("XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
-    assert (round(100 * min(shares)), round(100 * max(shares))) == (10, 23)
-    in_text(MAIN_TEXT, "it accounts for 10--23\\,\\% of the variance")
+    assert (round(100 * min(shares)), round(100 * max(shares))) == (11, 23)
+    in_text(MAIN_TEXT, "it accounts for 11--23\\,\\% of the variance", "(11--23\\,\\% of total single-run variance)")
+    blk = [nb[m]["share_block"] for m in ("RF", "XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
+    assert (round(100 * min(blk), 1), round(100 * max(blk))) == (1.7, 19)
+    in_text(MAIN_TEXT, "1.7--19.0\\,\\% under year-block SEs")
     fam = A3["families"]
     lstm_based = [
         fam["hybrid"]["CTRL_LINEAR4D-LSTM_QNN"],
@@ -346,7 +355,7 @@ def test_running_text_numbers() -> None:
     assert eq_pooled == ["FOURIER3-LSTM_QNN", "FOURIER_FULL2-LSTM_QNN"] and not any(
         v["equivalent"] for v in inter.values()
     )
-    in_text(MAIN_TEXT, "(TOST $p=0.039$ and 0.025)", "the smallest margins the data would accept are 0.013--0.026")
+    in_text(MAIN_TEXT, "(TOST $p=0.039$ and $0.025$)", "the smallest margins the data would accept are 0.013--0.026")
     fr = A3["secondary"]["LSTM_QNN-FROZEN_RANDOM"]["pooled"]
     assert round(fr["p_tost"], 3) == 0.012 and round(fr["p_cr2"], 2) == 0.74
     clim = A3["vs_climatology"]
@@ -359,10 +368,10 @@ def test_running_text_numbers() -> None:
         round(-max(v["within"]["delta"] for v in others), 3),
         round(-min(v["within"]["delta"] for v in others), 3),
     ) == (0.026, 0.041)
-    in_text(MAIN_TEXT, "the other models 0.018--0.029 and 0.026--0.041 below")
+    in_text(MAIN_TEXT, "all other learned models trail by 0.018--0.029 pooled and 0.026--0.041 within")
     loss = [A3["auc"][m]["pooled"] - A3["auc"][m]["within"] for m in A3["auc"] if m != "CLIM"]
     assert (round(min(loss), 3), round(max(loss), 3)) == (0.020, 0.030)
-    in_text(MAIN_TEXT, "Every learned model loses 0.020--0.030 AUC")
+    in_text(MAIN_TEXT, "every learned model loses 0.020--0.030 AUC")
     assert json.loads((RES / "refit_v3" / "audit_analysis.json").read_text(encoding="utf-8"))["passed"]
     for phase in ("trees", "search", "final", "teacher", "teacher_interrupted", "analysis"):
         assert load(f"refit_v3/audit_{phase}.json")["passed"], phase
@@ -386,8 +395,8 @@ def test_joint_holm_sensitivity() -> None:
     assert round(fam["interface"]["FOURIER_FULL1-LSTM_QNN"]["p_joint"], 3) == 0.116 and round(0.05 / 8, 3) == 0.006
     in_text(
         MAIN_TEXT,
-        "($p_\\text{joint}=0.020$ against a first Holm threshold of 0.017)",
-        "bounds the family-wise error of these joint claims only by $2\\alpha$",
+        "its combined $p$-value of 0.020 exceeds the first Holm threshold of $0.05/3 = 0.017$",
+        "guarantees a family-wise error rate of at most $2\\alpha$",
     )
     in_text(
         SUPP_TEXT,
@@ -404,7 +413,7 @@ def test_corrected_interpretations() -> None:
     assert qtl["pooled"]["p_cr2"] < 0.05 and qtl["within"]["p_cr2"] < 0.05
     assert (round(qtl["pooled"]["delta"], 3), round(qtl["pooled"]["p_cr2"], 3)) == (0.026, 0.002)
     assert (round(qtl["within"]["delta"], 3), round(qtl["within"]["p_cr2"], 3)) == (0.029, 0.010)
-    in_text(MAIN_TEXT, "excludes zero on both metrics ($+0.026$, $p=0.002$; $+0.029$, $p=0.010$")
+    in_text(MAIN_TEXT, "on both metrics ($+0.026$ pooled, $p=0.002$, and $+0.029$ within stations, $p=0.010$")
     for gone in (
         "behaves alike",
         "rested on separating stations",
@@ -417,14 +426,29 @@ def test_corrected_interpretations() -> None:
         assert gone not in MAIN_TEXT, gone
     in_text(
         MAIN_TEXT,
-        "Under the tested training and model-selection procedures, the circuit recovered less of the "
-        "planted signal than the Fourier controls",
-        "Resolved before Holm; not after Holm (passes on the pooled AUC only)",
+        "Under our training and selection protocol, the variational circuit extracted less of the planted signal than "
+        "linear models built on explicit trigonometric features",
+        "Resolved before Holm, not after (passes Holm on pooled AUC only)",
     )
     w = [v["within"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
     assert (round(min(w), 3), round(max(w), 3)) == (0.016, 0.039)
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     p = [v["pooled"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
     assert (round(min(p + w), 3), round(max(p + w), 3)) == (0.010, 0.039)  # abstract: 0.010--0.039 over both metrics
-    assert "the smallest differences detected reliably are 0.010--0.039 AUC" in abstract
+    assert "The smallest reliably detectable differences are 0.010--0.039 AUC" in abstract
     in_text(MAIN_TEXT, "the MDE is 0.010--0.027 AUC on the pooled metric", "0.016--0.039 on the within-station AUC")
+
+
+# ------------------------------------------------------------------ archive integrity
+def test_refit_manifest_matches_files() -> None:
+    """Every file listed in results/refit_v3/MANIFEST.sha256 has the listed hash (written with CRLF on Windows)."""
+    import hashlib
+
+    root = RES / "refit_v3"
+    text = (root / "MANIFEST.sha256").read_text(encoding="utf-8-sig")
+    entries = [ln.split(None, 1) for ln in text.splitlines() if ln.strip() and not ln.startswith("run start ")]
+    assert len(entries) > 100
+    for digest, name in entries:
+        raw = (root / name.strip()).read_bytes()
+        crlf = raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        assert digest in {hashlib.sha256(raw).hexdigest(), hashlib.sha256(crlf).hexdigest()}, name

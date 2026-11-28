@@ -394,11 +394,11 @@ def test_abstract_claims() -> None:
     assert not any(v["verdict"] == "resolved" for v in fam["interface"].values())
     assert not any(v["verdict"] == "resolved" and v["pooled"]["delta"] > 0 for v in A3["vs_climatology"].values())
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    for claim in ("533 test months in 19 years", "0.010--0.039 AUC", "quantum--classical hybrid models"):
+    for claim in ("533 test months over 19 years", "0.010--0.039 AUC", "quantum--classical hybrid models"):
         assert claim in abstract, claim
     # numbers moved from the abstract to the body in the readability pass
-    in_text(MAIN_TEXT, "about 0.024 for the 533 test cases", "4-qubit variational circuit", "covers at 0.935--0.975",
-            "DeLong falls to 0.85")
+    in_text(MAIN_TEXT, "For the 533 test cases studied here, this error is about 0.024", "4-qubit variational circuit", "covers at 0.935--0.975",
+            "DeLong covers as little as 85\\,\\%")
     words = re.sub(r"\$[^$]*\$", "X", abstract.split("\\bigskip")[0]).split()
     assert len(words) <= 200, len(words)
 
@@ -464,9 +464,9 @@ def test_auc_correlations_in_text() -> None:
     ):
         assert claim in supp, claim
     for claim in (
-        "on its 516 rows (36.6\\,\\% positive)",
-        "about 0.025",
-        "about 0.030--0.048 AUC",
+        "On our 516 validation rows (36.6\\,\\% wet)",
+        "a standard error of about $\\pm 0.025$",
+        "at least 0.030--0.048 AUC",
     ):
         assert claim in text, claim
 
@@ -495,11 +495,15 @@ def test_first_panel_reproduces_partition_and_labels() -> None:
     assert panel["same_rows"] and panel["same_labels"]
     assert panel["n"] == [2332, 516, 529]  # archived panel; the causal panel of the refit has 533 test windows
     text = MAIN_TEXT
-    assert "training 1938--1996 (2{,}332 windows), validation 1997--2007 (516) and test 2008--2026 (533;" in text
+    assert (
+        "training spans 1938--1996 (2{,}332 windows), validation spans 1997--2007 (516 windows), and the test set "
+        "spans 2008--2026 (533 windows," in text
+    )
     assert "$P_{60}=\\qty{29.9}{\\milli\\meter}$" in text
     assert Printed(29.9, 1).matches(panel["p60"])
     assert Printed(40.6, 1).matches(100 * panel["prevalence"])
-    assert Printed(40.7, 1).matches(100 * A3["n_pos"] / A3["n_test"]) and "(533; 40.7\\,\\% positive)" in text
+    assert Printed(40.7, 1).matches(100 * A3["n_pos"] / A3["n_test"])
+    assert "(533 windows, of which 40.7\\,\\% are wet)" in text
     a_b = A3["stations"]["Alicante"]["n"] + A3["stations"]["Barcelona"]["n"]
     assert Printed(82.7, 1).matches(100 * a_b / A3["n_test"]) and "82.7\\,\\% of the test windows" in text
 
@@ -509,7 +513,7 @@ def test_second_panel_reproduces_partition_and_labels() -> None:
     assert panel["same_rows"] and panel["same_labels"]
     assert panel["n"][0] == 1694 and panel["n"][2] == PANEL2["n_test"] == 884
     assert "The test set has 884 windows (34.7\\,\\% positive under the pooled label)" in SUPP_TEXT
-    assert "884 test station-months, 19 years" in MAIN_TEXT
+    assert "884 test station-months across the same 19 years" in MAIN_TEXT
     assert Printed(34.7, 1).matches(100 * panel["prevalence"])
 
 
