@@ -36,7 +36,7 @@ test:
 
 # Figures of the v2 manuscript: forest plot from the v2 summary, known-truth simulation (data-independent, v1 archive)
 figs:
-	$(PY) scripts/make_forest_plot.py
+	$(PY) scripts/make_forest_v3.py
 	$(PY) scripts/make_resolution_plot.py
 	$(PY) scripts/make_paper_figs.py --results results_v1 --only sim
 

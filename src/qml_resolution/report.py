@@ -1,6 +1,6 @@
 """Protocol report for paired model comparisons on a small, clustered test set.
 
-Implements the inferential items of the reporting protocol of the paper (Table 14): from archived test
+Implements the inferential items of the reporting protocol of the paper: from archived test
 predictions, labels, cluster labels and seeds it returns, for each declared pair, the paired difference of
 seed-mean AUCs with
 

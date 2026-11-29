@@ -110,7 +110,7 @@ Step "a17i_external"        "$L\exp53_external_benchmark.py"                    
 Step "a18_summary"          "$L\exp42_v2_summary.py results"                                        # ~10 min; Tables 3, 5-7
 Step "a19_tables"           "$L\exp43_v2_tables.py results"                                         # ~1 min; Tables 2, 9-11, S10
 Step "a20_partition"        "scripts\make_partition_table.py"                                       # Table 1
-Step "a21_forest"           "scripts\make_forest_plot.py"                                           # Figure 1
+Step "a21_forest"           "scripts\make_forest_plot.py --out paper\figs\fig_forest_archived"       # archived forest plot (not in the paper)
 Step "a21b_resolution"      "scripts\make_resolution_plot.py"                                       # Figure 2
 Step "a21c_design"         "scripts\make_design_plot.py"                                           # study design figure
 Step "a21d_calibration"    "scripts\make_calibration_plot.py"                                      # calibration figure
