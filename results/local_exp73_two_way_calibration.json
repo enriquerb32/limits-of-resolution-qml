@@ -1,0 +1,1529 @@
+{
+  "config": {
+    "reps": 4000,
+    "B": 999,
+    "seed": 73,
+    "S": 15,
+    "r_common": 0.9
+  },
+  "scenarios": [
+    {
+      "name": "iid",
+      "tp": 0.0,
+      "ts": 0.0,
+      "tm": 0.0,
+      "tc": 0.0,
+      "phi": 0.0,
+      "rho": 0.85
+    },
+    {
+      "name": "specific",
+      "tp": 0.3,
+      "ts": 0.3,
+      "tm": 0.15,
+      "tc": 0.0,
+      "phi": 0.0,
+      "rho": 0.85
+    },
+    {
+      "name": "station_year",
+      "tp": 0.3,
+      "ts": 0.3,
+      "tm": 0.0,
+      "tc": 0.25,
+      "phi": 0.0,
+      "rho": 0.85
+    },
+    {
+      "name": "specific_ar1",
+      "tp": 0.3,
+      "ts": 0.3,
+      "tm": 0.15,
+      "tc": 0.0,
+      "phi": 0.5,
+      "rho": 0.85
+    },
+    {
+      "name": "station_year_specific_ar1",
+      "tp": 0.3,
+      "ts": 0.3,
+      "tm": 0.15,
+      "tc": 0.25,
+      "phi": 0.5,
+      "rho": 0.85
+    }
+  ],
+  "rows": [
+    {
+      "scenario": "iid",
+      "delta": 0.0,
+      "seed_sd_design": 0.0,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.0031071743680319086,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.928,
+          "years_only": 0.92425,
+          "cr2": 0.94925,
+          "cr2_plus_seeds": 0.95
+        },
+        "within": {
+          "years_seeds": 0.92775,
+          "years_only": 0.9245,
+          "cr2": 0.95375,
+          "cr2_plus_seeds": 0.95425
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.072,
+          "years_only": 0.07575,
+          "cr2": 0.05075,
+          "cr2_plus_seeds": 0.05
+        },
+        "within": {
+          "years_seeds": 0.07225,
+          "years_only": 0.0755,
+          "cr2": 0.04625,
+          "cr2_plus_seeds": 0.04575
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.04525,
+        "years_only": 0.04825,
+        "cr2": 0.02775,
+        "cr2_plus_seeds": 0.02725
+      },
+      "sd_estimate": {
+        "pooled": 0.012888054959478602,
+        "within": 0.01432813967554898
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "iid",
+      "delta": 0.02,
+      "seed_sd_design": 0.0,
+      "truth": 0.020000000000000018,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.0030466134081104075,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.928,
+          "years_only": 0.92675,
+          "cr2": 0.953,
+          "cr2_plus_seeds": 0.954
+        },
+        "within": {
+          "years_seeds": 0.93175,
+          "years_only": 0.929,
+          "cr2": 0.9565,
+          "cr2_plus_seeds": 0.9585
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.36125,
+          "years_only": 0.3665,
+          "cr2": 0.3025,
+          "cr2_plus_seeds": 0.2985
+        },
+        "within": {
+          "years_seeds": 0.31275,
+          "years_only": 0.31925,
+          "cr2": 0.24675,
+          "cr2_plus_seeds": 0.24375
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.2705,
+        "years_only": 0.27675,
+        "cr2": 0.206,
+        "cr2_plus_seeds": 0.20375
+      },
+      "sd_estimate": {
+        "pooled": 0.012883914437902313,
+        "within": 0.014180959582515317
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "iid",
+      "delta": 0.0,
+      "seed_sd_design": 0.01,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.010286673547790788,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.9365,
+          "years_only": 0.923,
+          "cr2": 0.948,
+          "cr2_plus_seeds": 0.95975
+        },
+        "within": {
+          "years_seeds": 0.935,
+          "years_only": 0.92025,
+          "cr2": 0.9495,
+          "cr2_plus_seeds": 0.9585
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.0635,
+          "years_only": 0.077,
+          "cr2": 0.052,
+          "cr2_plus_seeds": 0.04025
+        },
+        "within": {
+          "years_seeds": 0.065,
+          "years_only": 0.07975,
+          "cr2": 0.0505,
+          "cr2_plus_seeds": 0.0415
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.0395,
+        "years_only": 0.05,
+        "cr2": 0.02775,
+        "cr2_plus_seeds": 0.021
+      },
+      "sd_estimate": {
+        "pooled": 0.013370112213069984,
+        "within": 0.014665200861730964
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "iid",
+      "delta": 0.02,
+      "seed_sd_design": 0.01,
+      "truth": 0.020000000000000018,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.010046743250291514,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.9325,
+          "years_only": 0.91675,
+          "cr2": 0.94675,
+          "cr2_plus_seeds": 0.95725
+        },
+        "within": {
+          "years_seeds": 0.93425,
+          "years_only": 0.92225,
+          "cr2": 0.95075,
+          "cr2_plus_seeds": 0.95875
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.3435,
+          "years_only": 0.37325,
+          "cr2": 0.3065,
+          "cr2_plus_seeds": 0.27725
+        },
+        "within": {
+          "years_seeds": 0.2965,
+          "years_only": 0.32725,
+          "cr2": 0.25075,
+          "cr2_plus_seeds": 0.2285
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.25825,
+        "years_only": 0.28525,
+        "cr2": 0.21425,
+        "cr2_plus_seeds": 0.1905
+      },
+      "sd_estimate": {
+        "pooled": 0.013546922539333109,
+        "within": 0.014798711232586444
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "iid",
+      "delta": 0.0,
+      "seed_sd_design": 0.02,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.01983189906602933,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.93525,
+          "years_only": 0.8845,
+          "cr2": 0.92025,
+          "cr2_plus_seeds": 0.96025
+        },
+        "within": {
+          "years_seeds": 0.93475,
+          "years_only": 0.893,
+          "cr2": 0.9265,
+          "cr2_plus_seeds": 0.95925
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.06475,
+          "years_only": 0.1155,
+          "cr2": 0.07975,
+          "cr2_plus_seeds": 0.03975
+        },
+        "within": {
+          "years_seeds": 0.06525,
+          "years_only": 0.107,
+          "cr2": 0.0735,
+          "cr2_plus_seeds": 0.04075
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.0435,
+        "years_only": 0.0785,
+        "cr2": 0.05075,
+        "cr2_plus_seeds": 0.02625
+      },
+      "sd_estimate": {
+        "pooled": 0.014933782110612304,
+        "within": 0.01625236071566452
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "iid",
+      "delta": 0.02,
+      "seed_sd_design": 0.02,
+      "truth": 0.020000000000000018,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.019459739552740968,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.93525,
+          "years_only": 0.8855,
+          "cr2": 0.919,
+          "cr2_plus_seeds": 0.96125
+        },
+        "within": {
+          "years_seeds": 0.9365,
+          "years_only": 0.898,
+          "cr2": 0.9315,
+          "cr2_plus_seeds": 0.9615
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.29275,
+          "years_only": 0.3785,
+          "cr2": 0.31625,
+          "cr2_plus_seeds": 0.22575
+        },
+        "within": {
+          "years_seeds": 0.25675,
+          "years_only": 0.332,
+          "cr2": 0.26675,
+          "cr2_plus_seeds": 0.1915
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.22175,
+        "years_only": 0.297,
+        "cr2": 0.2285,
+        "cr2_plus_seeds": 0.158
+      },
+      "sd_estimate": {
+        "pooled": 0.01482176938520638,
+        "within": 0.01590348909367516
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "specific",
+      "delta": 0.0,
+      "seed_sd_design": 0.0,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.0029584913914795495,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.928,
+          "years_only": 0.92575,
+          "cr2": 0.94925,
+          "cr2_plus_seeds": 0.951
+        },
+        "within": {
+          "years_seeds": 0.932,
+          "years_only": 0.9305,
+          "cr2": 0.95225,
+          "cr2_plus_seeds": 0.9525
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.072,
+          "years_only": 0.07425,
+          "cr2": 0.05075,
+          "cr2_plus_seeds": 0.049
+        },
+        "within": {
+          "years_seeds": 0.068,
+          "years_only": 0.0695,
+          "cr2": 0.04775,
+          "cr2_plus_seeds": 0.0475
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.0475,
+        "years_only": 0.0485,
+        "cr2": 0.03075,
+        "cr2_plus_seeds": 0.03
+      },
+      "sd_estimate": {
+        "pooled": 0.013961520156167691,
+        "within": 0.015219183281634305
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "specific",
+      "delta": 0.02,
+      "seed_sd_design": 0.0,
+      "truth": 0.020000000000000018,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.002910306490865235,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.93225,
+          "years_only": 0.92825,
+          "cr2": 0.95025,
+          "cr2_plus_seeds": 0.95075
+        },
+        "within": {
+          "years_seeds": 0.9345,
+          "years_only": 0.934,
+          "cr2": 0.95575,
+          "cr2_plus_seeds": 0.95625
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.34775,
+          "years_only": 0.3535,
+          "cr2": 0.277,
+          "cr2_plus_seeds": 0.27475
+        },
+        "within": {
+          "years_seeds": 0.305,
+          "years_only": 0.31,
+          "cr2": 0.24225,
+          "cr2_plus_seeds": 0.24
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.26475,
+        "years_only": 0.26975,
+        "cr2": 0.19675,
+        "cr2_plus_seeds": 0.1955
+      },
+      "sd_estimate": {
+        "pooled": 0.013787168809158966,
+        "within": 0.014985391721139014
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "specific",
+      "delta": 0.0,
+      "seed_sd_design": 0.01,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.010264733720243611,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.938,
+          "years_only": 0.92475,
+          "cr2": 0.94625,
+          "cr2_plus_seeds": 0.95625
+        },
+        "within": {
+          "years_seeds": 0.94075,
+          "years_only": 0.93025,
+          "cr2": 0.95075,
+          "cr2_plus_seeds": 0.96025
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.062,
+          "years_only": 0.07525,
+          "cr2": 0.05375,
+          "cr2_plus_seeds": 0.04375
+        },
+        "within": {
+          "years_seeds": 0.05925,
+          "years_only": 0.06975,
+          "cr2": 0.04925,
+          "cr2_plus_seeds": 0.03975
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.04025,
+        "years_only": 0.04775,
+        "cr2": 0.03025,
+        "cr2_plus_seeds": 0.0245
+      },
+      "sd_estimate": {
+        "pooled": 0.014233778156272277,
+        "within": 0.015293523912008498
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "specific",
+      "delta": 0.02,
+      "seed_sd_design": 0.01,
+      "truth": 0.020000000000000018,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.010026564505449165,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.928,
+          "years_only": 0.91375,
+          "cr2": 0.94025,
+          "cr2_plus_seeds": 0.94975
+        },
+        "within": {
+          "years_seeds": 0.92825,
+          "years_only": 0.91775,
+          "cr2": 0.9445,
+          "cr2_plus_seeds": 0.95125
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.3305,
+          "years_only": 0.358,
+          "cr2": 0.286,
+          "cr2_plus_seeds": 0.26025
+        },
+        "within": {
+          "years_seeds": 0.28225,
+          "years_only": 0.304,
+          "cr2": 0.2435,
+          "cr2_plus_seeds": 0.22075
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.245,
+        "years_only": 0.26775,
+        "cr2": 0.20225,
+        "cr2_plus_seeds": 0.181
+      },
+      "sd_estimate": {
+        "pooled": 0.014413880033100958,
+        "within": 0.01567587402233451
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "specific",
+      "delta": 0.0,
+      "seed_sd_design": 0.02,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.019856455433148727,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.9345,
+          "years_only": 0.8905,
+          "cr2": 0.92475,
+          "cr2_plus_seeds": 0.9575
+        },
+        "within": {
+          "years_seeds": 0.93325,
+          "years_only": 0.90125,
+          "cr2": 0.9265,
+          "cr2_plus_seeds": 0.95675
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.0655,
+          "years_only": 0.1095,
+          "cr2": 0.07525,
+          "cr2_plus_seeds": 0.0425
+        },
+        "within": {
+          "years_seeds": 0.06675,
+          "years_only": 0.09875,
+          "cr2": 0.0735,
+          "cr2_plus_seeds": 0.04325
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.04425,
+        "years_only": 0.07275,
+        "cr2": 0.04775,
+        "cr2_plus_seeds": 0.0275
+      },
+      "sd_estimate": {
+        "pooled": 0.01565709217420442,
+        "within": 0.016743673111958436
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "specific",
+      "delta": 0.02,
+      "seed_sd_design": 0.02,
+      "truth": 0.020000000000000018,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.019414751647856124,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.93225,
+          "years_only": 0.892,
+          "cr2": 0.92,
+          "cr2_plus_seeds": 0.95575
+        },
+        "within": {
+          "years_seeds": 0.93175,
+          "years_only": 0.89775,
+          "cr2": 0.93075,
+          "cr2_plus_seeds": 0.954
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.2875,
+          "years_only": 0.37775,
+          "cr2": 0.30525,
+          "cr2_plus_seeds": 0.225
+        },
+        "within": {
+          "years_seeds": 0.267,
+          "years_only": 0.3355,
+          "cr2": 0.2655,
+          "cr2_plus_seeds": 0.19825
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.2225,
+        "years_only": 0.29425,
+        "cr2": 0.224,
+        "cr2_plus_seeds": 0.16425
+      },
+      "sd_estimate": {
+        "pooled": 0.015698457111668524,
+        "within": 0.016809578783496138
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "station_year",
+      "delta": 0.0,
+      "seed_sd_design": 0.0,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.0029036360598413127,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.92225,
+          "years_only": 0.92025,
+          "cr2": 0.9535,
+          "cr2_plus_seeds": 0.95375
+        },
+        "within": {
+          "years_seeds": 0.9335,
+          "years_only": 0.932,
+          "cr2": 0.95525,
+          "cr2_plus_seeds": 0.956
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.07775,
+          "years_only": 0.07975,
+          "cr2": 0.0465,
+          "cr2_plus_seeds": 0.04625
+        },
+        "within": {
+          "years_seeds": 0.0665,
+          "years_only": 0.068,
+          "cr2": 0.04475,
+          "cr2_plus_seeds": 0.044
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.03,
+        "years_only": 0.03075,
+        "cr2": 0.016,
+        "cr2_plus_seeds": 0.0155
+      },
+      "sd_estimate": {
+        "pooled": 0.017671028302104645,
+        "within": 0.016093464830706023
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "station_year",
+      "delta": 0.02,
+      "seed_sd_design": 0.0,
+      "truth": 0.020000000000000018,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.0028444675750998127,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.92975,
+          "years_only": 0.93,
+          "cr2": 0.95775,
+          "cr2_plus_seeds": 0.95825
+        },
+        "within": {
+          "years_seeds": 0.943,
+          "years_only": 0.94225,
+          "cr2": 0.9615,
+          "cr2_plus_seeds": 0.962
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.261,
+          "years_only": 0.26225,
+          "cr2": 0.1895,
+          "cr2_plus_seeds": 0.18725
+        },
+        "within": {
+          "years_seeds": 0.29,
+          "years_only": 0.29425,
+          "cr2": 0.21425,
+          "cr2_plus_seeds": 0.2125
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.17575,
+        "years_only": 0.17775,
+        "cr2": 0.117,
+        "cr2_plus_seeds": 0.11625
+      },
+      "sd_estimate": {
+        "pooled": 0.017186548260024068,
+        "within": 0.015637022830543395
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "station_year",
+      "delta": 0.0,
+      "seed_sd_design": 0.01,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.010242837927451315,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.92475,
+          "years_only": 0.91375,
+          "cr2": 0.9495,
+          "cr2_plus_seeds": 0.9575
+        },
+        "within": {
+          "years_seeds": 0.9305,
+          "years_only": 0.92175,
+          "cr2": 0.94825,
+          "cr2_plus_seeds": 0.95775
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.07525,
+          "years_only": 0.08625,
+          "cr2": 0.0505,
+          "cr2_plus_seeds": 0.0425
+        },
+        "within": {
+          "years_seeds": 0.0695,
+          "years_only": 0.07825,
+          "cr2": 0.05175,
+          "cr2_plus_seeds": 0.04225
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.03,
+        "years_only": 0.0345,
+        "cr2": 0.0175,
+        "cr2_plus_seeds": 0.0125
+      },
+      "sd_estimate": {
+        "pooled": 0.01792547705319257,
+        "within": 0.016482200190437935
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "station_year",
+      "delta": 0.02,
+      "seed_sd_design": 0.01,
+      "truth": 0.019999999999999907,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.009967876443260483,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.92575,
+          "years_only": 0.91775,
+          "cr2": 0.94775,
+          "cr2_plus_seeds": 0.95275
+        },
+        "within": {
+          "years_seeds": 0.93,
+          "years_only": 0.9175,
+          "cr2": 0.947,
+          "cr2_plus_seeds": 0.953
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.24225,
+          "years_only": 0.2575,
+          "cr2": 0.1995,
+          "cr2_plus_seeds": 0.1795
+        },
+        "within": {
+          "years_seeds": 0.271,
+          "years_only": 0.29425,
+          "cr2": 0.219,
+          "cr2_plus_seeds": 0.1995
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.16825,
+        "years_only": 0.1835,
+        "cr2": 0.1295,
+        "cr2_plus_seeds": 0.11375
+      },
+      "sd_estimate": {
+        "pooled": 0.017578442068586806,
+        "within": 0.01652852995063259
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "station_year",
+      "delta": 0.0,
+      "seed_sd_design": 0.02,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.019957556342326287,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.93025,
+          "years_only": 0.90225,
+          "cr2": 0.93225,
+          "cr2_plus_seeds": 0.95525
+        },
+        "within": {
+          "years_seeds": 0.93125,
+          "years_only": 0.89825,
+          "cr2": 0.92875,
+          "cr2_plus_seeds": 0.955
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.06975,
+          "years_only": 0.09775,
+          "cr2": 0.06775,
+          "cr2_plus_seeds": 0.04475
+        },
+        "within": {
+          "years_seeds": 0.06875,
+          "years_only": 0.10175,
+          "cr2": 0.07125,
+          "cr2_plus_seeds": 0.045
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.03225,
+        "years_only": 0.04975,
+        "cr2": 0.02975,
+        "cr2_plus_seeds": 0.0175
+      },
+      "sd_estimate": {
+        "pooled": 0.01895916163532365,
+        "within": 0.017760841985526972
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "station_year",
+      "delta": 0.02,
+      "seed_sd_design": 0.02,
+      "truth": 0.020000000000000018,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.019467643467543688,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.935,
+          "years_only": 0.90575,
+          "cr2": 0.9375,
+          "cr2_plus_seeds": 0.96
+        },
+        "within": {
+          "years_seeds": 0.94225,
+          "years_only": 0.90125,
+          "cr2": 0.93625,
+          "cr2_plus_seeds": 0.96375
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.22825,
+          "years_only": 0.28275,
+          "cr2": 0.22275,
+          "cr2_plus_seeds": 0.17425
+        },
+        "within": {
+          "years_seeds": 0.25175,
+          "years_only": 0.31325,
+          "cr2": 0.247,
+          "cr2_plus_seeds": 0.191
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.1635,
+        "years_only": 0.21025,
+        "cr2": 0.15225,
+        "cr2_plus_seeds": 0.11375
+      },
+      "sd_estimate": {
+        "pooled": 0.01880833575853071,
+        "within": 0.017468080282653682
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "specific_ar1",
+      "delta": 0.0,
+      "seed_sd_design": 0.0,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.002961785675972276,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.926,
+          "years_only": 0.925,
+          "cr2": 0.9445,
+          "cr2_plus_seeds": 0.94625
+        },
+        "within": {
+          "years_seeds": 0.933,
+          "years_only": 0.93125,
+          "cr2": 0.954,
+          "cr2_plus_seeds": 0.955
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.074,
+          "years_only": 0.075,
+          "cr2": 0.0555,
+          "cr2_plus_seeds": 0.05375
+        },
+        "within": {
+          "years_seeds": 0.067,
+          "years_only": 0.06875,
+          "cr2": 0.046,
+          "cr2_plus_seeds": 0.045
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.0445,
+        "years_only": 0.045,
+        "cr2": 0.032,
+        "cr2_plus_seeds": 0.031
+      },
+      "sd_estimate": {
+        "pooled": 0.014068232811652481,
+        "within": 0.015001268600870723
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "specific_ar1",
+      "delta": 0.02,
+      "seed_sd_design": 0.0,
+      "truth": 0.020000000000000018,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.0029167459144376433,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.92825,
+          "years_only": 0.9235,
+          "cr2": 0.9535,
+          "cr2_plus_seeds": 0.954
+        },
+        "within": {
+          "years_seeds": 0.929,
+          "years_only": 0.9265,
+          "cr2": 0.949,
+          "cr2_plus_seeds": 0.94925
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.36,
+          "years_only": 0.364,
+          "cr2": 0.296,
+          "cr2_plus_seeds": 0.29325
+        },
+        "within": {
+          "years_seeds": 0.31525,
+          "years_only": 0.31775,
+          "cr2": 0.24875,
+          "cr2_plus_seeds": 0.2465
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.27525,
+        "years_only": 0.27675,
+        "cr2": 0.209,
+        "cr2_plus_seeds": 0.20675
+      },
+      "sd_estimate": {
+        "pooled": 0.014092345453413934,
+        "within": 0.01534303658492866
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "specific_ar1",
+      "delta": 0.0,
+      "seed_sd_design": 0.01,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.01033391089587631,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.928,
+          "years_only": 0.917,
+          "cr2": 0.94175,
+          "cr2_plus_seeds": 0.94825
+        },
+        "within": {
+          "years_seeds": 0.934,
+          "years_only": 0.9225,
+          "cr2": 0.94725,
+          "cr2_plus_seeds": 0.9545
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.072,
+          "years_only": 0.083,
+          "cr2": 0.05825,
+          "cr2_plus_seeds": 0.05175
+        },
+        "within": {
+          "years_seeds": 0.066,
+          "years_only": 0.0775,
+          "cr2": 0.05275,
+          "cr2_plus_seeds": 0.0455
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.0445,
+        "years_only": 0.05275,
+        "cr2": 0.03475,
+        "cr2_plus_seeds": 0.0295
+      },
+      "sd_estimate": {
+        "pooled": 0.01441323109278492,
+        "within": 0.015613573619702231
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "specific_ar1",
+      "delta": 0.02,
+      "seed_sd_design": 0.01,
+      "truth": 0.020000000000000018,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.010076876960866987,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.92275,
+          "years_only": 0.90825,
+          "cr2": 0.93675,
+          "cr2_plus_seeds": 0.9475
+        },
+        "within": {
+          "years_seeds": 0.92875,
+          "years_only": 0.915,
+          "cr2": 0.94225,
+          "cr2_plus_seeds": 0.952
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.33475,
+          "years_only": 0.3655,
+          "cr2": 0.29425,
+          "cr2_plus_seeds": 0.26625
+        },
+        "within": {
+          "years_seeds": 0.2895,
+          "years_only": 0.315,
+          "cr2": 0.25,
+          "cr2_plus_seeds": 0.2305
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.25075,
+        "years_only": 0.2765,
+        "cr2": 0.2125,
+        "cr2_plus_seeds": 0.1915
+      },
+      "sd_estimate": {
+        "pooled": 0.014520465250889063,
+        "within": 0.015727382764616524
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "specific_ar1",
+      "delta": 0.0,
+      "seed_sd_design": 0.02,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.01995287419257744,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.93325,
+          "years_only": 0.883,
+          "cr2": 0.9175,
+          "cr2_plus_seeds": 0.9585
+        },
+        "within": {
+          "years_seeds": 0.936,
+          "years_only": 0.895,
+          "cr2": 0.92725,
+          "cr2_plus_seeds": 0.95825
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.06675,
+          "years_only": 0.117,
+          "cr2": 0.0825,
+          "cr2_plus_seeds": 0.0415
+        },
+        "within": {
+          "years_seeds": 0.064,
+          "years_only": 0.105,
+          "cr2": 0.07275,
+          "cr2_plus_seeds": 0.04175
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.04325,
+        "years_only": 0.07825,
+        "cr2": 0.0495,
+        "cr2_plus_seeds": 0.02525
+      },
+      "sd_estimate": {
+        "pooled": 0.01579619145006532,
+        "within": 0.01693456002664193
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "specific_ar1",
+      "delta": 0.02,
+      "seed_sd_design": 0.02,
+      "truth": 0.020000000000000018,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.01942626493548165,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.93025,
+          "years_only": 0.88825,
+          "cr2": 0.92,
+          "cr2_plus_seeds": 0.95625
+        },
+        "within": {
+          "years_seeds": 0.93075,
+          "years_only": 0.8995,
+          "cr2": 0.9275,
+          "cr2_plus_seeds": 0.95675
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.30625,
+          "years_only": 0.39275,
+          "cr2": 0.32875,
+          "cr2_plus_seeds": 0.24
+        },
+        "within": {
+          "years_seeds": 0.26725,
+          "years_only": 0.33975,
+          "cr2": 0.2685,
+          "cr2_plus_seeds": 0.19925
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.23225,
+        "years_only": 0.30625,
+        "cr2": 0.2335,
+        "cr2_plus_seeds": 0.16725
+      },
+      "sd_estimate": {
+        "pooled": 0.015754458777014826,
+        "within": 0.016718945602507525
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "station_year_specific_ar1",
+      "delta": 0.0,
+      "seed_sd_design": 0.0,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.0028901108814048965,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.84625,
+          "years_only": 0.84375,
+          "cr2": 0.88575,
+          "cr2_plus_seeds": 0.8865
+        },
+        "within": {
+          "years_seeds": 0.92325,
+          "years_only": 0.92275,
+          "cr2": 0.95125,
+          "cr2_plus_seeds": 0.95175
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.15375,
+          "years_only": 0.15625,
+          "cr2": 0.11425,
+          "cr2_plus_seeds": 0.1135
+        },
+        "within": {
+          "years_seeds": 0.07675,
+          "years_only": 0.07725,
+          "cr2": 0.04875,
+          "cr2_plus_seeds": 0.04825
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.0385,
+        "years_only": 0.03875,
+        "cr2": 0.0225,
+        "cr2_plus_seeds": 0.02225
+      },
+      "sd_estimate": {
+        "pooled": 0.022901968379715757,
+        "within": 0.017399165714292467
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "station_year_specific_ar1",
+      "delta": 0.02,
+      "seed_sd_design": 0.0,
+      "truth": 0.020000000000000018,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.002843787932178999,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.8655,
+          "years_only": 0.86475,
+          "cr2": 0.905,
+          "cr2_plus_seeds": 0.90575
+        },
+        "within": {
+          "years_seeds": 0.925,
+          "years_only": 0.92325,
+          "cr2": 0.947,
+          "cr2_plus_seeds": 0.94725
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.29525,
+          "years_only": 0.2955,
+          "cr2": 0.2365,
+          "cr2_plus_seeds": 0.23525
+        },
+        "within": {
+          "years_seeds": 0.26225,
+          "years_only": 0.2645,
+          "cr2": 0.20725,
+          "cr2_plus_seeds": 0.2055
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.1645,
+        "years_only": 0.16575,
+        "cr2": 0.11875,
+        "cr2_plus_seeds": 0.118
+      },
+      "sd_estimate": {
+        "pooled": 0.02196486028991767,
+        "within": 0.017267835791474524
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "station_year_specific_ar1",
+      "delta": 0.0,
+      "seed_sd_design": 0.01,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.010309568683889625,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.8625,
+          "years_only": 0.84975,
+          "cr2": 0.88975,
+          "cr2_plus_seeds": 0.901
+        },
+        "within": {
+          "years_seeds": 0.92175,
+          "years_only": 0.912,
+          "cr2": 0.9355,
+          "cr2_plus_seeds": 0.946
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.1375,
+          "years_only": 0.15025,
+          "cr2": 0.11025,
+          "cr2_plus_seeds": 0.099
+        },
+        "within": {
+          "years_seeds": 0.07825,
+          "years_only": 0.088,
+          "cr2": 0.0645,
+          "cr2_plus_seeds": 0.054
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.037,
+        "years_only": 0.04325,
+        "cr2": 0.029,
+        "cr2_plus_seeds": 0.02375
+      },
+      "sd_estimate": {
+        "pooled": 0.02246177249458889,
+        "within": 0.0178253590356298
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "station_year_specific_ar1",
+      "delta": 0.02,
+      "seed_sd_design": 0.01,
+      "truth": 0.020000000000000018,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.010044450449293836,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.8585,
+          "years_only": 0.84825,
+          "cr2": 0.89175,
+          "cr2_plus_seeds": 0.902
+        },
+        "within": {
+          "years_seeds": 0.931,
+          "years_only": 0.92075,
+          "cr2": 0.9445,
+          "cr2_plus_seeds": 0.95125
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.29175,
+          "years_only": 0.306,
+          "cr2": 0.2475,
+          "cr2_plus_seeds": 0.2325
+        },
+        "within": {
+          "years_seeds": 0.2675,
+          "years_only": 0.28625,
+          "cr2": 0.221,
+          "cr2_plus_seeds": 0.20225
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.1675,
+        "years_only": 0.18,
+        "cr2": 0.1315,
+        "cr2_plus_seeds": 0.12
+      },
+      "sd_estimate": {
+        "pooled": 0.022529965997661886,
+        "within": 0.017319554346511546
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "station_year_specific_ar1",
+      "delta": 0.0,
+      "seed_sd_design": 0.02,
+      "truth": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.01999371792466899,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.87525,
+          "years_only": 0.84,
+          "cr2": 0.8855,
+          "cr2_plus_seeds": 0.91525
+        },
+        "within": {
+          "years_seeds": 0.9395,
+          "years_only": 0.9045,
+          "cr2": 0.934,
+          "cr2_plus_seeds": 0.9565
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.12475,
+          "years_only": 0.16,
+          "cr2": 0.1145,
+          "cr2_plus_seeds": 0.08475
+        },
+        "within": {
+          "years_seeds": 0.0605,
+          "years_only": 0.0955,
+          "cr2": 0.066,
+          "cr2_plus_seeds": 0.0435
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.031,
+        "years_only": 0.0495,
+        "cr2": 0.032,
+        "cr2_plus_seeds": 0.01975
+      },
+      "sd_estimate": {
+        "pooled": 0.023364029767705498,
+        "within": 0.018525364443933566
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    },
+    {
+      "scenario": "station_year_specific_ar1",
+      "delta": 0.02,
+      "seed_sd_design": 0.02,
+      "truth": 0.019999999999999907,
+      "reps": 4000,
+      "used": 4000,
+      "B": 999,
+      "seed_sd_observed": 0.019538350833143994,
+      "coverage": {
+        "pooled": {
+          "years_seeds": 0.86125,
+          "years_only": 0.8265,
+          "cr2": 0.86875,
+          "cr2_plus_seeds": 0.89925
+        },
+        "within": {
+          "years_seeds": 0.92925,
+          "years_only": 0.89375,
+          "cr2": 0.924,
+          "cr2_plus_seeds": 0.95375
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "years_seeds": 0.264,
+          "years_only": 0.30875,
+          "cr2": 0.25325,
+          "cr2_plus_seeds": 0.2115
+        },
+        "within": {
+          "years_seeds": 0.23175,
+          "years_only": 0.28875,
+          "cr2": 0.22625,
+          "cr2_plus_seeds": 0.17725
+        }
+      },
+      "rejection_both": {
+        "years_seeds": 0.14475,
+        "years_only": 0.183,
+        "cr2": 0.1385,
+        "cr2_plus_seeds": 0.1065
+      },
+      "sd_estimate": {
+        "pooled": 0.023768481368901036,
+        "within": 0.018438430969468858
+      },
+      "mc_se_coverage": 0.0034460121880225555
+    }
+  ],
+  "minutes": 28.927429950237276
+}

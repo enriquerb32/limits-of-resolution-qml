@@ -105,8 +105,8 @@ def test_floor_on_brier() -> None:
 def test_section_openings_and_literature_table() -> None:
     in_text(
         MAIN_TEXT,
-        "CR2 covered the true difference across the three model comparisons in 90--98\\,\\% of test sets, whereas "
-        "DeLong covered it in only 51--89\\,\\%",
+        "CR2 covered the true difference across the three model comparisons at 0.90--0.98, whereas "
+        "DeLong covered it at only 0.51--0.89",
         "while CR2 with 19 clusters is far more reliable than assuming independent rows, it is not exact",
     )
     lit = SUPP_TEXT.split("\\label{tab:literature}")[1].split("\\end{table}")[0]

@@ -288,6 +288,9 @@ def test_causal_primary_families() -> None:
         "its causal $p$-values are 0.020 and 0.076 on the common rows",
     )
     in_text(SUPP_TEXT, "\\label{tab:causal}")
+    rx = f["causal_own_533"]["classical"]["RF-XGB"]
+    assert (round(rx["delta"], 3), round(rx["p_cr2"], 3)) == (0.009, 0.159)
+    in_text(MAIN_TEXT, "the difference was $+0.009$ and not resolved ($p=0.159$;")
 
 
 # ------------------------------------------------------------------ exp54: clusters against rows

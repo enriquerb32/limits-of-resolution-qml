@@ -141,6 +141,12 @@ def test_primary_calibration_claims() -> None:
         round(min(r["coverage"]["delong"] for r in indep), 2) == 0.85
         or round(min(r["coverage"]["delong"] for r in indep), 3) == 0.845
     )
+    dl = {
+        n: [r["coverage"]["delong"] for r in C48["rows"] if r["scenario"] == n] for n in ("station_year", "dipole")
+    }
+    assert (round(100 * min(dl["station_year"])), round(100 * max(dl["station_year"]))) == (87, 92)
+    assert min(dl["dipole"]) == pytest.approx(0.845, abs=5e-4)
+    in_text(MAIN_TEXT, "DeLong covers at 0.87--0.92 when weather affects stations differently")
     null_rej = [r["rejection"]["block_pct"] for r in C48["rows"] if r["delta"] == 0 and r["delta_true_mcse"] == 0]
     assert (round(100 * min(null_rej)), round(100 * max(null_rej))) == (6, 13)  # "6--13 %"
     in_text(MAIN_TEXT, "declares a difference in 6--13\\,\\% of simulated test sets in which there is none")
@@ -255,7 +261,9 @@ def test_seas5_primary() -> None:
     assert s["stationmonth:SEAS5_QM_L2-CLIM"][:2] == (-0.029, 0.123)
     assert round(S5["stationmonth:SEAS5_QM_L1-CLIM"]["delta"], 3) == 0.159
     assert round(S5["stationmonth:SEAS5_QM_L2-CLIM"]["delta"], 3) == 0.047
-    in_text(MAIN_TEXT, "when the forecast starts in the target month ($+0.159$)", "($+0.047$, CR2 $[-0.029,+0.123]$")
+    assert round(S5["orig:SEAS5_QM_L1-CLIM"]["delta"], 3) == 0.043
+    in_text(MAIN_TEXT, "its gain ($+0.043$, CR2 $[-0.008,+0.095]$) is not resolved either")
+    in_text(MAIN_TEXT, "at lead 1 ($+0.159$, CR2 $[+0.081,+0.237]$)", "($+0.047$, CR2 $[-0.029,+0.123]$")
     in_text(
         SUPP_TEXT, "CR2 $[-0.008,+0.095]$, $p=0.093$", "CR2 $[-0.102,+0.002]$, $p=0.056$", "CR2 $[+0.081,+0.237]$"
     )  # lead 1 in S
@@ -409,8 +417,8 @@ def test_external_benchmark_v2() -> None:
         in_text(text, "0.51--0.93", "doi:10.5281/zenodo.24461908")
     in_text(
         MAIN_TEXT,
-        "DeLong covered it in only 51--89\\,\\%",
-        "CR2 covered the true difference across the three model comparisons in 90--98\\,\\%",
+        "DeLong covered it at only 0.51--0.89",
+        "CR2 covered the true difference across the three model comparisons at 0.90--0.98",
     )
     in_text(SUPP_TEXT, "mainly an effect of cell size, not of the number of clusters")
 

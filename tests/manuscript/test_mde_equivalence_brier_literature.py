@@ -96,11 +96,11 @@ def test_moved_tables_and_summary() -> None:
     assert not any("Exploratory" in s for s in status.values())
     assert status["Training the quantum circuit weights improves skill"] == "Not resolved"
     assert status["The quantum circuit contributes skill beyond classical interface controls"] == "Not claimed"
-    assert status["Random Forest outperforms LSTM+QNN"] == "Metric-dependent (not resolved)"
+    assert status["Random Forest above LSTM+QNN"] == "Metric-dependent (not resolved)"
     in_text(
         MAIN_TEXT,
         "Different intervals support different kinds of statement",
-        "an interval that resamples both seeds and groups excludes zero",
+        "an interval that includes both seed and test-sampling variance excludes zero",
         "just below the 0.78--0.91 measured on our panel",
     )
     in_text(SUPP_TEXT, "Pre-Analysis Plan Template")
@@ -323,7 +323,7 @@ def test_cancellation_simulation_claims() -> None:
     assert e62["FROZEN_RANDOM-LSTM_QNN"]["resolved_floor"] and e62["RF-QTL_FIXED"]["resolved_floor"]
     in_text(
         MAIN_TEXT,
-        "with a ratio of 0.72 or less, it covers the true difference in only 78--90\\,\\%",
+        "with a ratio of 0.72 or less, it covers the true difference at only 0.78--0.90",
         "either show what causes it or decide with the larger of the two",
     )
     in_text(
@@ -343,11 +343,11 @@ def test_cancellation_simulation_claims() -> None:
 
 def test_protocol_as_main_contribution() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    assert "that answer this question from archived predictions alone" in abstract
+    assert "From archived predictions, labels and groups, the package separates" in abstract
     in_text(
         MAIN_TEXT,
-        "It requires only test predictions, labels, cluster identifiers and training seeds. It applies to any metric "
-        "that can be written, to first order, as an average of per-case contributions",
+        "Its statistical items require test predictions, labels, cluster identifiers and training seeds",
+        "It applies to any metric that can be written, to first order, as an average of per-case contributions",
     )
     for label in ("tab:controls", "fig:architecture", "tab:literature"):  # in S
         assert f"\\label{{{label}}}" in SUPP_TEXT and f"\\label{{{label}}}" not in MAIN_TEXT, label

@@ -394,11 +394,11 @@ def test_abstract_claims() -> None:
     assert not any(v["verdict"] == "resolved" for v in fam["interface"].values())
     assert not any(v["verdict"] == "resolved" and v["pooled"]["delta"] > 0 for v in A3["vs_climatology"].values())
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    for claim in ("533 test months over 19 years", "0.010--0.039 AUC", "quantum--classical hybrid models"):
+    for claim in ("533 test station-months over 19 years", "0.010--0.039 AUC", "quantum--classical hybrid models"):
         assert claim in abstract, claim
     # numbers moved from the abstract to the body in the readability pass
     in_text(MAIN_TEXT, "For the 533 test cases studied here, this error is about 0.024", "4-qubit variational circuit", "covers at 0.935--0.975",
-            "DeLong covers as little as 85\\,\\%")
+            "as little as 0.85 with a prevalence dipole between stations")
     words = re.sub(r"\$[^$]*\$", "X", abstract.split("\\bigskip")[0]).split()
     assert len(words) <= 200, len(words)
 

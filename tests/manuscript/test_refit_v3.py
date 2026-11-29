@@ -324,7 +324,10 @@ def test_running_text_numbers() -> None:
     shares = [nb[m]["share_iid"] for m in ("XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
     shares += [nb[m]["share_block"] for m in ("XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
     assert (round(100 * min(shares)), round(100 * max(shares))) == (11, 23)
-    in_text(MAIN_TEXT, "it accounts for 11--23\\,\\% of the variance", "(11--23\\,\\% of total single-run variance)")
+    in_text(MAIN_TEXT, "it accounts for 10.8--22.8\\,\\% of the variance")
+    both = [nb[m][s] for m in ("XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED") for s in ("share_iid", "share_block")]
+    assert (round(100 * min(both), 1), round(100 * max(both), 1)) == (10.8, 22.8)
+    in_text(MAIN_TEXT, "of a single run (block to DeLong standard errors)")
     blk = [nb[m]["share_block"] for m in ("RF", "XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
     assert (round(100 * min(blk), 1), round(100 * max(blk))) == (1.7, 19)
     in_text(MAIN_TEXT, "1.7--19.0\\,\\% under year-block SEs")
@@ -435,8 +438,25 @@ def test_corrected_interpretations() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     p = [v["pooled"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
     assert (round(min(p + w), 3), round(max(p + w), 3)) == (0.010, 0.039)  # abstract: 0.010--0.039 over both metrics
-    assert "The smallest reliably detectable differences are 0.010--0.039 AUC" in abstract
+    assert "The estimated detectable differences, per metric and unadjusted, are 0.010--0.039 AUC between" in abstract
+    vc = {k: [v[k]["mde_cr2"] for v in A3["vs_climatology"].values()] for k in ("pooled", "within")}
+    ranges = [round(f(vc[k]), 3) for k in ("pooled", "within") for f in (min, max)]
+    assert ranges == [0.032, 0.043, 0.038, 0.059]
+    assert "0.032--0.059 against a climatological reference" in abstract
+    in_text(MAIN_TEXT, "0.032--0.043 AUC pooled and 0.038--0.059 within stations")
+    adv = {k: -min(v[k]["ci_cr2"][0] for v in A3["families"]["interface"].values()) for k in ("pooled", "within")}
+    assert (round(adv["pooled"], 3), round(adv["within"], 3)) == (0.015, 0.021)
+    in_text(MAIN_TEXT, "of at most 0.015 AUC on the pooled metric and 0.021 within stations")
     in_text(MAIN_TEXT, "the MDE is 0.010--0.027 AUC on the pooled metric", "0.016--0.039 on the within-station AUC")
+
+
+# ------------------------------------------------------------------ pilot quoted as a diagnostic
+def test_pilot_diagnostic() -> None:
+    q = json.loads((RES / "json" / "results_exp64_circuit_budget_pilot.json").read_text(encoding="utf-8"))["summary"]
+    assert round(q["CIRCUIT|warm"]["auc_mean"], 3) == 0.847
+    ff1 = [round(q[f"FOURIER_FULL1|{b}"]["auc_mean"], 3) for b in ("base", "long")]
+    assert ff1 == [0.775, 0.777]
+    in_text(MAIN_TEXT, "reached a mean test AUC of 0.847, against 0.775--0.777 for Full Fourier-1")
 
 
 # ------------------------------------------------------------------ archive integrity

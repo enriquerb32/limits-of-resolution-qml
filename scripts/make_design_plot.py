@@ -2,7 +2,7 @@
 """make_design_plot.py - study design: eligible windows per station and year, by partition
 =========================================================================================
 One row per station; one bar per calendar year, height = number of eligible windows (target months, 0-12) in the
-archived monthly panel (results/panel_v2_monthly.csv, column win_ok), coloured by partition and labelled directly.
+causal pipeline of the refit (results/panel_causal_windows.csv), coloured by partition and labelled directly.
 Shows why 83 % of the test windows come from two stations: the covariate records of Valencia and San Javier stop.
 
   python scripts/make_design_plot.py      # -> paper/figs/fig_design.pdf and .png
@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, 'results', 'panel_v2_monthly.csv')
+SRC = os.path.join(ROOT, 'results', 'panel_causal_windows.csv')
 OUT = os.path.join(ROOT, 'paper', 'figs', 'fig_design')
 STATIONS = [('Barcelona', 'Barcelona'), ('Valencia', 'Valencia'), ('Alicante', 'Alicante'), ('San_Javier', 'San Javier')]
 PART = [('train', 'training\n1938–1996', 1938, 1996, '#2a78d6'), ('val', 'validation\n1997–2007', 1997, 2007, '#1baf7a'),
@@ -26,7 +26,6 @@ INK, MUTED, GRID = '#0b0b0b', '#52514e', '#e4e3df'
 
 def main():
     p = pd.read_csv(SRC, parse_dates=['fecha'])
-    p = p[p['win_ok'].astype(str).str.lower() == 'true']
     p['year'] = p['fecha'].dt.year
     counts = p.groupby(['ciudad', 'year']).size()
     n_test = {c: int(counts.loc[c].loc[2008:].sum()) if c in counts.index.get_level_values(0) else 0 for c, _ in STATIONS}
@@ -34,6 +33,7 @@ def main():
     all4 = sorted(test_years[test_years == len(STATIONS)].index)
     assert (all4[0], all4[-1], len(all4)) == (ALL4[0], ALL4[1], ALL4[1] - ALL4[0] + 1), all4
     assert len(test_years) == 19, len(test_years)
+    assert sum(n_test.values()) == 533, n_test
     plt.rcParams.update({'font.size': 8.5, 'font.family': 'DejaVu Sans', 'axes.edgecolor': MUTED,
                          'xtick.color': MUTED, 'ytick.color': MUTED, 'pdf.fonttype': 42})
     fig, axes = plt.subplots(len(STATIONS), 1, figsize=(6.8, 3.6), sharex=True)
