@@ -323,7 +323,8 @@ def test_cancellation_simulation_claims() -> None:
     assert e62["FROZEN_RANDOM-LSTM_QNN"]["resolved_floor"] and e62["RF-QTL_FIXED"]["resolved_floor"]
     in_text(
         MAIN_TEXT,
-        "with a ratio of 0.72 or less, it covers the true difference at only 0.78--0.90",
+        "with a ratio of 0.72 or less (the larger of the two low ratios observed in the archived analysis), it covers the "
+        "true difference at only 0.78--0.90",
         "either show what causes it or decide with the larger of the two",
     )
     in_text(

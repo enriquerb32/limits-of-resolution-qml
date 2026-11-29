@@ -309,10 +309,9 @@ def test_teacher_table() -> None:
     assert all(v == 0 for v in T3["recovery_counts"].values())
     in_text(
         MAIN_TEXT,
-        "the trained circuit resolvably beats \\texttt{Linear-4D} in 4 of the 10 configurations and is never resolvably "
-        "below it",
-        "\\texttt{Fourier-2} resolvably beats the circuit in 5 configurations, \\texttt{Full Fourier-4} beats it in 5, "
-        "and \\texttt{Full Fourier-1} beats it in all 10",
+        "the trained circuit is resolved above \\texttt{Linear-4D} in 4 of the 10 configurations and never below it",
+        "\\texttt{Fourier-2} is resolved above the circuit in 5 configurations, \\texttt{Full Fourier-4} in 5, and "
+        "\\texttt{Full Fourier-1} in all 10",
         "\\textbf{no head reaches the 90\\,\\% recovery target for any teacher}",
     )
     in_text(SUPP_TEXT, "None of the 50 head--configuration pairs met the recovery criterion")

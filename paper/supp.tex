@@ -726,6 +726,31 @@ AR(1), year$\times$station & 0.902 / 0.893 & 0.947 / 0.943 & 0.941 / 0.935 & 0.0
 \end{tabular}}}
 \end{table}
 
+\textbf{Highly correlated models} (\path{exp74_high_correlation_calibration.py}, not in the deposited plan; 4{,}000 replications per cell). The scorers above have a paired standard error on the pooled AUC of 0.013--0.018, whereas the fitted models of the refit have 0.003--0.009, because they are much more correlated. The calibration of the within-station AUC and of the decision rule was therefore repeated on the same 533-window mask with the correlation of the two scorers raised from 0.85 to 0.93, 0.97 and 0.99. Every effect that differs between the scorers is scaled by $\{(1-\rho)/(1-0.85)\}^{1/2}$, so that the balance of dependent and independent noise in the difference is unchanged; the true differences are 0 and 0.01. \Cref{tab:hc_cal} gives the results. With independent years CR2 covers at 0.946--0.959 on the pooled and 0.952--0.966 on the within-station AUC, and the decision rule resolves a difference that is zero on one metric in 1.6--3.0\,\% of replications. The exception is the same as before: with AR(1) years and year$\times$station effects the pooled interval covers at 0.898--0.912. These checks show that the result does not depend on the size of the paired standard error, not that the dependence of the real models has the simulated form.
+
+\begin{table}[htbp]
+\centering
+\caption{Calibration with highly correlated scorers (533-window mask; minimum--maximum over the scenarios and the true differences 0 and 0.01). SE: mean CR2 standard error of the pooled difference. Coverage of the 95\,\% interval for CR2 on both metrics and for DeLong on the pooled AUC. IU false: as in \Cref{tab:within_cal}.}
+\label{tab:hc_cal}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Scenarios & SE & CR2, pooled & CR2, within & DeLong, pooled & IU false \\
+\midrule
+Independent years, $\rho=0.93$ & 0.0090--0.0122 & 0.946--0.955 & 0.953--0.959 & 0.877--0.954 & 0.019--0.030 \\
+Independent years, $\rho=0.97$ & 0.0060--0.0082 & 0.949--0.956 & 0.952--0.960 & 0.885--0.956 & 0.016--0.028 \\
+Independent years, $\rho=0.99$ & 0.0035--0.0048 & 0.948--0.959 & 0.955--0.966 & 0.891--0.962 & 0.017--0.025 \\
+AR(1), scorer-specific, $\rho=0.93$ & 0.0097--0.0097 & 0.946--0.950 & 0.959--0.959 & 0.939--0.942 & 0.025--0.025 \\
+AR(1), scorer-specific, $\rho=0.97$ & 0.0064--0.0065 & 0.949--0.951 & 0.953--0.957 & 0.939--0.948 & 0.025--0.025 \\
+AR(1), scorer-specific, $\rho=0.99$ & 0.0038--0.0038 & 0.951--0.952 & 0.958--0.965 & 0.944--0.946 & 0.022--0.022 \\
+AR(1), year$\times$station, $\rho=0.93$ & 0.0125--0.0127 & 0.903--0.905 & 0.945--0.957 & 0.839--0.842 & 0.018--0.018 \\
+AR(1), year$\times$station, $\rho=0.97$ & 0.0084--0.0084 & 0.898--0.912 & 0.949--0.958 & 0.831--0.847 & 0.018--0.018 \\
+AR(1), year$\times$station, $\rho=0.99$ & 0.0050--0.0050 & 0.905--0.908 & 0.954--0.955 & 0.848--0.849 & 0.016--0.016 \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
 \textbf{Years$\times$seeds bootstrap} (\path{exp73_two_way_calibration.py}, not in the deposited plan; 4{,}000 replications per cell, $B=999$). The calibrations above condition on the fitted models. Here each of the two procedures has 15 seeds that differ in skill, so that the AUC of one seed varies by 0.003, 0.010 or 0.020 (standard deviation), and the truth is the difference averaged over all seeds for new years, which is analytic. The design is the 529-window test set, and the scenarios are five of those above. \Cref{tab:two_way_cal} gives the coverage. With independent years the years$\times$seeds percentile interval covers at 0.922--0.943 on the two metrics and rejects a null difference in 6--8\,\% of replications: it is somewhat too narrow, like the year-block percentile bootstrap on which it builds. Adding the seed variance of the two means, $s_A^2/S+s_B^2/S$, to the CR2 variance, with the same $t$ reference, covers at 0.950--0.964. With AR(1) years and year$\times$station effects no procedure is calibrated on the pooled AUC. In this paper the interval only adds a requirement to the CR2 decision; because it is too narrow, an interval that includes zero would also do so at its nominal width.
 
 \begin{table}[htbp]

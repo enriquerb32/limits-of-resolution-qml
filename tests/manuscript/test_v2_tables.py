@@ -398,7 +398,7 @@ def test_abstract_claims() -> None:
         assert claim in abstract, claim
     # numbers moved from the abstract to the body in the readability pass
     in_text(MAIN_TEXT, "For the 533 test cases studied here, this error is about 0.024", "4-qubit variational circuit", "covers at 0.935--0.975",
-            "as little as 0.85 with a prevalence dipole between stations")
+            "as little as 0.845 with a prevalence dipole between stations")
     words = re.sub(r"\$[^$]*\$", "X", abstract.split("\\bigskip")[0]).split()
     assert len(words) <= 200, len(words)
 

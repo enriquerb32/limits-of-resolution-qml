@@ -1,0 +1,2144 @@
+{
+  "config": {
+    "reps": 4000,
+    "seed": 74,
+    "rho": [
+      0.93,
+      0.97,
+      0.99
+    ],
+    "rho_ref": 0.85,
+    "delta": 0.01
+  },
+  "design": {
+    "rows": 533
+  },
+  "scenarios": [
+    {
+      "name": "iid",
+      "tp": 0.0,
+      "ts": 0.0,
+      "tm": 0.0,
+      "tc": 0.0,
+      "phi": 0.0,
+      "rho": 0.85
+    },
+    {
+      "name": "shared",
+      "tp": 0.3,
+      "ts": 0.3,
+      "tm": 0.0,
+      "tc": 0.0,
+      "phi": 0.0,
+      "rho": 0.85
+    },
+    {
+      "name": "specific",
+      "tp": 0.3,
+      "ts": 0.3,
+      "tm": 0.15,
+      "tc": 0.0,
+      "phi": 0.0,
+      "rho": 0.85
+    },
+    {
+      "name": "station_year",
+      "tp": 0.3,
+      "ts": 0.3,
+      "tm": 0.0,
+      "tc": 0.25,
+      "phi": 0.0,
+      "rho": 0.85
+    },
+    {
+      "name": "dipole",
+      "tp": 0.3,
+      "ts": 0.3,
+      "tm": 0.0,
+      "tc": 0.0,
+      "phi": 0.0,
+      "rho": 0.85,
+      "td": 1.0,
+      "beta": 0.5
+    },
+    {
+      "name": "specific_ar1",
+      "tp": 0.3,
+      "ts": 0.3,
+      "tm": 0.15,
+      "tc": 0.0,
+      "phi": 0.5,
+      "rho": 0.85
+    },
+    {
+      "name": "station_year_specific_ar1",
+      "tp": 0.3,
+      "ts": 0.3,
+      "tm": 0.15,
+      "tc": 0.25,
+      "phi": 0.5,
+      "rho": 0.85
+    }
+  ],
+  "rows": [
+    {
+      "scenario": "iid",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.946,
+          "delong": 0.942
+        },
+        "within": {
+          "cr2_bm": 0.9535,
+          "delong": 0.9525
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.054,
+          "delong": 0.058
+        },
+        "within": {
+          "cr2_bm": 0.0465,
+          "delong": 0.0475
+        }
+      },
+      "iu_resolved": 0.0305,
+      "iu_resolved_wrong_or_null": 0.0305,
+      "metric_dependent": 0.0395,
+      "sd_estimate": {
+        "pooled": 0.00966689214585975,
+        "within": 0.010584851022579979
+      },
+      "mean_se_cr2": {
+        "pooled": 0.009417966966790675,
+        "within": 0.010576659668919014
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.93
+    },
+    {
+      "scenario": "iid",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.9545,
+          "delong": 0.95425
+        },
+        "within": {
+          "cr2_bm": 0.957,
+          "delong": 0.9545
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.16975,
+          "delong": 0.17975
+        },
+        "within": {
+          "cr2_bm": 0.14125,
+          "delong": 0.14775
+        }
+      },
+      "iu_resolved": 0.10825,
+      "iu_resolved_wrong_or_null": 0.00075,
+      "metric_dependent": 0.0945,
+      "sd_estimate": {
+        "pooled": 0.009437592397178124,
+        "within": 0.010388564164247792
+      },
+      "mean_se_cr2": {
+        "pooled": 0.00931265840679079,
+        "within": 0.01047299157484836
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.93
+    },
+    {
+      "scenario": "iid",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.9485,
+          "delong": 0.9475
+        },
+        "within": {
+          "cr2_bm": 0.953,
+          "delong": 0.95225
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.0515,
+          "delong": 0.0525
+        },
+        "within": {
+          "cr2_bm": 0.047,
+          "delong": 0.04775
+        }
+      },
+      "iu_resolved": 0.02775,
+      "iu_resolved_wrong_or_null": 0.02775,
+      "metric_dependent": 0.043,
+      "sd_estimate": {
+        "pooled": 0.006388506625114019,
+        "within": 0.007058124076231164
+      },
+      "mean_se_cr2": {
+        "pooled": 0.006234280695639027,
+        "within": 0.007088519930735295
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.97
+    },
+    {
+      "scenario": "iid",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.954,
+          "delong": 0.95625
+        },
+        "within": {
+          "cr2_bm": 0.956,
+          "delong": 0.9565
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.32675,
+          "delong": 0.3595
+        },
+        "within": {
+          "cr2_bm": 0.26025,
+          "delong": 0.29625
+        }
+      },
+      "iu_resolved": 0.22125,
+      "iu_resolved_wrong_or_null": 0.0,
+      "metric_dependent": 0.1445,
+      "sd_estimate": {
+        "pooled": 0.006172763664474699,
+        "within": 0.006952255256850981
+      },
+      "mean_se_cr2": {
+        "pooled": 0.006178234917590274,
+        "within": 0.007047044969605796
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.97
+    },
+    {
+      "scenario": "iid",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.959,
+          "delong": 0.96175
+        },
+        "within": {
+          "cr2_bm": 0.96625,
+          "delong": 0.9645
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.041,
+          "delong": 0.03825
+        },
+        "within": {
+          "cr2_bm": 0.03375,
+          "delong": 0.0355
+        }
+      },
+      "iu_resolved": 0.01675,
+      "iu_resolved_wrong_or_null": 0.01675,
+      "metric_dependent": 0.04125,
+      "sd_estimate": {
+        "pooled": 0.003555855675895926,
+        "within": 0.004049624399892319
+      },
+      "mean_se_cr2": {
+        "pooled": 0.0036515507410935662,
+        "within": 0.00426214709363793
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.99
+    },
+    {
+      "scenario": "iid",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.958,
+          "delong": 0.95625
+        },
+        "within": {
+          "cr2_bm": 0.9615,
+          "delong": 0.962
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.732,
+          "delong": 0.78425
+        },
+        "within": {
+          "cr2_bm": 0.60025,
+          "delong": 0.65575
+        }
+      },
+      "iu_resolved": 0.57025,
+      "iu_resolved_wrong_or_null": 0.0,
+      "metric_dependent": 0.19175,
+      "sd_estimate": {
+        "pooled": 0.003664001096205816,
+        "within": 0.004173004119598669
+      },
+      "mean_se_cr2": {
+        "pooled": 0.0036730018275868046,
+        "within": 0.004290007190695298
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.99
+    },
+    {
+      "scenario": "shared",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.95475,
+          "delong": 0.9475
+        },
+        "within": {
+          "cr2_bm": 0.9565,
+          "delong": 0.9535
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.04525,
+          "delong": 0.0525
+        },
+        "within": {
+          "cr2_bm": 0.0435,
+          "delong": 0.0465
+        }
+      },
+      "iu_resolved": 0.02475,
+      "iu_resolved_wrong_or_null": 0.02475,
+      "metric_dependent": 0.03925,
+      "sd_estimate": {
+        "pooled": 0.009017200836105946,
+        "within": 0.010037770679662088
+      },
+      "mean_se_cr2": {
+        "pooled": 0.009046540259171794,
+        "within": 0.01012948126248236
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.93
+    },
+    {
+      "scenario": "shared",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.9545,
+          "delong": 0.9525
+        },
+        "within": {
+          "cr2_bm": 0.95525,
+          "delong": 0.9545
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.17775,
+          "delong": 0.1945
+        },
+        "within": {
+          "cr2_bm": 0.152,
+          "delong": 0.163
+        }
+      },
+      "iu_resolved": 0.11775,
+      "iu_resolved_wrong_or_null": 0.0005,
+      "metric_dependent": 0.09425,
+      "sd_estimate": {
+        "pooled": 0.009199991860710157,
+        "within": 0.010193102780698203
+      },
+      "mean_se_cr2": {
+        "pooled": 0.00900384202887904,
+        "within": 0.01010820863883455
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.93
+    },
+    {
+      "scenario": "shared",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.95375,
+          "delong": 0.9525
+        },
+        "within": {
+          "cr2_bm": 0.95625,
+          "delong": 0.95525
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.04625,
+          "delong": 0.0475
+        },
+        "within": {
+          "cr2_bm": 0.04375,
+          "delong": 0.04475
+        }
+      },
+      "iu_resolved": 0.02475,
+      "iu_resolved_wrong_or_null": 0.02475,
+      "metric_dependent": 0.0405,
+      "sd_estimate": {
+        "pooled": 0.006032247125178781,
+        "within": 0.0067114184310164944
+      },
+      "mean_se_cr2": {
+        "pooled": 0.005970394034397147,
+        "within": 0.006801636260249463
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.97
+    },
+    {
+      "scenario": "shared",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.95575,
+          "delong": 0.95325
+        },
+        "within": {
+          "cr2_bm": 0.95925,
+          "delong": 0.95425
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.33625,
+          "delong": 0.37575
+        },
+        "within": {
+          "cr2_bm": 0.265,
+          "delong": 0.30125
+        }
+      },
+      "iu_resolved": 0.2235,
+      "iu_resolved_wrong_or_null": 0.0,
+      "metric_dependent": 0.15425,
+      "sd_estimate": {
+        "pooled": 0.005930906441785101,
+        "within": 0.0066156486582841945
+      },
+      "mean_se_cr2": {
+        "pooled": 0.005982106852926871,
+        "within": 0.006804516440644264
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.97
+    },
+    {
+      "scenario": "shared",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.9515,
+          "delong": 0.95425
+        },
+        "within": {
+          "cr2_bm": 0.96025,
+          "delong": 0.96125
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.0485,
+          "delong": 0.04575
+        },
+        "within": {
+          "cr2_bm": 0.03975,
+          "delong": 0.03875
+        }
+      },
+      "iu_resolved": 0.02475,
+      "iu_resolved_wrong_or_null": 0.02475,
+      "metric_dependent": 0.03875,
+      "sd_estimate": {
+        "pooled": 0.0034991344573144477,
+        "within": 0.003997230849046319
+      },
+      "mean_se_cr2": {
+        "pooled": 0.0035127105260251775,
+        "within": 0.00410342648850994
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.99
+    },
+    {
+      "scenario": "shared",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.95175,
+          "delong": 0.95525
+        },
+        "within": {
+          "cr2_bm": 0.9595,
+          "delong": 0.95775
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.75375,
+          "delong": 0.806
+        },
+        "within": {
+          "cr2_bm": 0.613,
+          "delong": 0.68125
+        }
+      },
+      "iu_resolved": 0.58525,
+      "iu_resolved_wrong_or_null": 0.0,
+      "metric_dependent": 0.19625,
+      "sd_estimate": {
+        "pooled": 0.003498590354304289,
+        "within": 0.003932737298733726
+      },
+      "mean_se_cr2": {
+        "pooled": 0.003536246176852127,
+        "within": 0.0041233953386299715
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.99
+    },
+    {
+      "scenario": "specific",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.95225,
+          "delong": 0.9455
+        },
+        "within": {
+          "cr2_bm": 0.9575,
+          "delong": 0.9465
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.04775,
+          "delong": 0.0545
+        },
+        "within": {
+          "cr2_bm": 0.0425,
+          "delong": 0.0535
+        }
+      },
+      "iu_resolved": 0.02525,
+      "iu_resolved_wrong_or_null": 0.02525,
+      "metric_dependent": 0.03975,
+      "sd_estimate": {
+        "pooled": 0.009889957296833967,
+        "within": 0.010938721297326814
+      },
+      "mean_se_cr2": {
+        "pooled": 0.009817681145818349,
+        "within": 0.010970263735650071
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.93
+    },
+    {
+      "scenario": "specific",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.95325,
+          "delong": 0.95
+        },
+        "within": {
+          "cr2_bm": 0.95875,
+          "delong": 0.95125
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.1495,
+          "delong": 0.17925
+        },
+        "within": {
+          "cr2_bm": 0.126,
+          "delong": 0.15325
+        }
+      },
+      "iu_resolved": 0.0965,
+      "iu_resolved_wrong_or_null": 0.00025,
+      "metric_dependent": 0.0825,
+      "sd_estimate": {
+        "pooled": 0.009811309332164266,
+        "within": 0.010836656120561299
+      },
+      "mean_se_cr2": {
+        "pooled": 0.009863302038423356,
+        "within": 0.010981450251331999
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.93
+    },
+    {
+      "scenario": "specific",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.9485,
+          "delong": 0.94025
+        },
+        "within": {
+          "cr2_bm": 0.9575,
+          "delong": 0.9505
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.0515,
+          "delong": 0.05975
+        },
+        "within": {
+          "cr2_bm": 0.0425,
+          "delong": 0.0495
+        }
+      },
+      "iu_resolved": 0.02475,
+      "iu_resolved_wrong_or_null": 0.02475,
+      "metric_dependent": 0.0445,
+      "sd_estimate": {
+        "pooled": 0.006663844298165347,
+        "within": 0.007272396805744265
+      },
+      "mean_se_cr2": {
+        "pooled": 0.006535210402070474,
+        "within": 0.007362301144882195
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.97
+    },
+    {
+      "scenario": "specific",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.95125,
+          "delong": 0.93875
+        },
+        "within": {
+          "cr2_bm": 0.952,
+          "delong": 0.95
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.28275,
+          "delong": 0.34075
+        },
+        "within": {
+          "cr2_bm": 0.2325,
+          "delong": 0.28075
+        }
+      },
+      "iu_resolved": 0.18875,
+      "iu_resolved_wrong_or_null": 0.0,
+      "metric_dependent": 0.13775,
+      "sd_estimate": {
+        "pooled": 0.006657269716456519,
+        "within": 0.007320478595641356
+      },
+      "mean_se_cr2": {
+        "pooled": 0.006548718713060133,
+        "within": 0.007363729925538007
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.97
+    },
+    {
+      "scenario": "specific",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.95425,
+          "delong": 0.94275
+        },
+        "within": {
+          "cr2_bm": 0.961,
+          "delong": 0.95225
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.04575,
+          "delong": 0.05725
+        },
+        "within": {
+          "cr2_bm": 0.039,
+          "delong": 0.04775
+        }
+      },
+      "iu_resolved": 0.02075,
+      "iu_resolved_wrong_or_null": 0.02075,
+      "metric_dependent": 0.04325,
+      "sd_estimate": {
+        "pooled": 0.003874545388635224,
+        "within": 0.0043401577624411014
+      },
+      "mean_se_cr2": {
+        "pooled": 0.003853286170002348,
+        "within": 0.004456625189910866
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.99
+    },
+    {
+      "scenario": "specific",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.948,
+          "delong": 0.938
+        },
+        "within": {
+          "cr2_bm": 0.9585,
+          "delong": 0.94975
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.6875,
+          "delong": 0.75075
+        },
+        "within": {
+          "cr2_bm": 0.564,
+          "delong": 0.63225
+        }
+      },
+      "iu_resolved": 0.53275,
+      "iu_resolved_wrong_or_null": 0.0,
+      "metric_dependent": 0.186,
+      "sd_estimate": {
+        "pooled": 0.003974776995857472,
+        "within": 0.004414048458456083
+      },
+      "mean_se_cr2": {
+        "pooled": 0.0038432917434215396,
+        "within": 0.004439733710100194
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.99
+    },
+    {
+      "scenario": "station_year",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.946,
+          "delong": 0.90875
+        },
+        "within": {
+          "cr2_bm": 0.95925,
+          "delong": 0.955
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.054,
+          "delong": 0.09125
+        },
+        "within": {
+          "cr2_bm": 0.04075,
+          "delong": 0.045
+        }
+      },
+      "iu_resolved": 0.01925,
+      "iu_resolved_wrong_or_null": 0.01925,
+      "metric_dependent": 0.05625,
+      "sd_estimate": {
+        "pooled": 0.012436325378167296,
+        "within": 0.011630145841919298
+      },
+      "mean_se_cr2": {
+        "pooled": 0.012179776054954036,
+        "within": 0.011571675245105901
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.93
+    },
+    {
+      "scenario": "station_year",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.9525,
+          "delong": 0.908
+        },
+        "within": {
+          "cr2_bm": 0.9525,
+          "delong": 0.9515
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.11575,
+          "delong": 0.19375
+        },
+        "within": {
+          "cr2_bm": 0.11425,
+          "delong": 0.127
+        }
+      },
+      "iu_resolved": 0.05975,
+      "iu_resolved_wrong_or_null": 0.00075,
+      "metric_dependent": 0.1105,
+      "sd_estimate": {
+        "pooled": 0.012441877984216476,
+        "within": 0.011690760885206963
+      },
+      "mean_se_cr2": {
+        "pooled": 0.012249213669320613,
+        "within": 0.011575754186681863
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.93
+    },
+    {
+      "scenario": "station_year",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.953,
+          "delong": 0.905
+        },
+        "within": {
+          "cr2_bm": 0.95925,
+          "delong": 0.95925
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.047,
+          "delong": 0.095
+        },
+        "within": {
+          "cr2_bm": 0.04075,
+          "delong": 0.04075
+        }
+      },
+      "iu_resolved": 0.01625,
+      "iu_resolved_wrong_or_null": 0.01625,
+      "metric_dependent": 0.05525,
+      "sd_estimate": {
+        "pooled": 0.008352140684534437,
+        "within": 0.007856288334992438
+      },
+      "mean_se_cr2": {
+        "pooled": 0.008167196325159772,
+        "within": 0.00782590470309337
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.97
+    },
+    {
+      "scenario": "station_year",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.95,
+          "delong": 0.9105
+        },
+        "within": {
+          "cr2_bm": 0.95925,
+          "delong": 0.96125
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.221,
+          "delong": 0.33525
+        },
+        "within": {
+          "cr2_bm": 0.218,
+          "delong": 0.23725
+        }
+      },
+      "iu_resolved": 0.12825,
+      "iu_resolved_wrong_or_null": 0.0,
+      "metric_dependent": 0.1825,
+      "sd_estimate": {
+        "pooled": 0.008247202674576477,
+        "within": 0.007788842133036687
+      },
+      "mean_se_cr2": {
+        "pooled": 0.008113990337346114,
+        "within": 0.007786202987147077
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.97
+    },
+    {
+      "scenario": "station_year",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.9535,
+          "delong": 0.91425
+        },
+        "within": {
+          "cr2_bm": 0.95575,
+          "delong": 0.95725
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.0465,
+          "delong": 0.08575
+        },
+        "within": {
+          "cr2_bm": 0.04425,
+          "delong": 0.04275
+        }
+      },
+      "iu_resolved": 0.01775,
+      "iu_resolved_wrong_or_null": 0.01775,
+      "metric_dependent": 0.05525,
+      "sd_estimate": {
+        "pooled": 0.0048233471923089305,
+        "within": 0.004627754293337184
+      },
+      "mean_se_cr2": {
+        "pooled": 0.004767771650772598,
+        "within": 0.004715255121064768
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.99
+    },
+    {
+      "scenario": "station_year",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.9525,
+          "delong": 0.91275
+        },
+        "within": {
+          "cr2_bm": 0.9595,
+          "delong": 0.9545
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.502,
+          "delong": 0.64675
+        },
+        "within": {
+          "cr2_bm": 0.493,
+          "delong": 0.55575
+        }
+      },
+      "iu_resolved": 0.3725,
+      "iu_resolved_wrong_or_null": 0.0,
+      "metric_dependent": 0.25,
+      "sd_estimate": {
+        "pooled": 0.0048418157750048305,
+        "within": 0.004627660358325147
+      },
+      "mean_se_cr2": {
+        "pooled": 0.004814696939976126,
+        "within": 0.004740354583249297
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.99
+    },
+    {
+      "scenario": "dipole",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.014386553924426004,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0004088965459857214,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.9455,
+          "delong": 0.88225
+        },
+        "within": {
+          "cr2_bm": 0.95775,
+          "delong": 0.95975
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.215,
+          "delong": 0.3695
+        },
+        "within": {
+          "cr2_bm": 0.04225,
+          "delong": 0.04025
+        }
+      },
+      "iu_resolved": 0.0205,
+      "iu_resolved_wrong_or_null": 0.0205,
+      "metric_dependent": 0.21625,
+      "sd_estimate": {
+        "pooled": 0.012378954147181634,
+        "within": 0.009797590088669365
+      },
+      "mean_se_cr2": {
+        "pooled": 0.012234119178367319,
+        "within": 0.009944597162243959
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.93
+    },
+    {
+      "scenario": "dipole",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.025016739645149944,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 9.42812156070668e-05,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.949,
+          "delong": 0.877
+        },
+        "within": {
+          "cr2_bm": 0.954,
+          "delong": 0.95175
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.475,
+          "delong": 0.67725
+        },
+        "within": {
+          "cr2_bm": 0.15,
+          "delong": 0.16825
+        }
+      },
+      "iu_resolved": 0.1265,
+      "iu_resolved_wrong_or_null": 0.0,
+      "metric_dependent": 0.371,
+      "sd_estimate": {
+        "pooled": 0.012392700409990298,
+        "within": 0.00996182622555903
+      },
+      "mean_se_cr2": {
+        "pooled": 0.012153080764216475,
+        "within": 0.009905345804224483
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.93
+    },
+    {
+      "scenario": "dipole",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.010552365741441416,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.00032043686628176107,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.9525,
+          "delong": 0.89075
+        },
+        "within": {
+          "cr2_bm": 0.95975,
+          "delong": 0.96125
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.2315,
+          "delong": 0.396
+        },
+        "within": {
+          "cr2_bm": 0.04025,
+          "delong": 0.03875
+        }
+      },
+      "iu_resolved": 0.01725,
+      "iu_resolved_wrong_or_null": 0.01725,
+      "metric_dependent": 0.23625,
+      "sd_estimate": {
+        "pooled": 0.008029506843778155,
+        "within": 0.006544721050511728
+      },
+      "mean_se_cr2": {
+        "pooled": 0.008132076108170804,
+        "within": 0.006705656677942831
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.97
+    },
+    {
+      "scenario": "dipole",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.020153470710446625,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0001633774289640417,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.954,
+          "delong": 0.88525
+        },
+        "within": {
+          "cr2_bm": 0.9595,
+          "delong": 0.95725
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.65725,
+          "delong": 0.837
+        },
+        "within": {
+          "cr2_bm": 0.27675,
+          "delong": 0.30875
+        }
+      },
+      "iu_resolved": 0.24975,
+      "iu_resolved_wrong_or_null": 0.0,
+      "metric_dependent": 0.434,
+      "sd_estimate": {
+        "pooled": 0.008148352084653419,
+        "within": 0.006567899056614727
+      },
+      "mean_se_cr2": {
+        "pooled": 0.008059569190509406,
+        "within": 0.0066569565440201236
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.97
+    },
+    {
+      "scenario": "dipole",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0064334042918046674,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 4.626748453309786e-05,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.9555,
+          "delong": 0.89675
+        },
+        "within": {
+          "cr2_bm": 0.95525,
+          "delong": 0.95575
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.23175,
+          "delong": 0.39175
+        },
+        "within": {
+          "cr2_bm": 0.04475,
+          "delong": 0.04425
+        }
+      },
+      "iu_resolved": 0.01925,
+      "iu_resolved_wrong_or_null": 0.01925,
+      "metric_dependent": 0.2375,
+      "sd_estimate": {
+        "pooled": 0.004679658920073838,
+        "within": 0.003980241885026358
+      },
+      "mean_se_cr2": {
+        "pooled": 0.004752353078291566,
+        "within": 0.004056379693421366
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.99
+    },
+    {
+      "scenario": "dipole",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.0165318789435403,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.00013138188101583927,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.9515,
+          "delong": 0.891
+        },
+        "within": {
+          "cr2_bm": 0.95675,
+          "delong": 0.96025
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.877,
+          "delong": 0.96275
+        },
+        "within": {
+          "cr2_bm": 0.644,
+          "delong": 0.697
+        }
+      },
+      "iu_resolved": 0.61425,
+      "iu_resolved_wrong_or_null": 0.0,
+      "metric_dependent": 0.2925,
+      "sd_estimate": {
+        "pooled": 0.00485555574937065,
+        "within": 0.003972892598608013
+      },
+      "mean_se_cr2": {
+        "pooled": 0.004779430608290236,
+        "within": 0.004046619646032291
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.99
+    },
+    {
+      "scenario": "specific_ar1",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.94625,
+          "delong": 0.93875
+        },
+        "within": {
+          "cr2_bm": 0.959,
+          "delong": 0.94825
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.05375,
+          "delong": 0.06125
+        },
+        "within": {
+          "cr2_bm": 0.041,
+          "delong": 0.05175
+        }
+      },
+      "iu_resolved": 0.02475,
+      "iu_resolved_wrong_or_null": 0.02475,
+      "metric_dependent": 0.04525,
+      "sd_estimate": {
+        "pooled": 0.009985317565828766,
+        "within": 0.010792603715277621
+      },
+      "mean_se_cr2": {
+        "pooled": 0.009744937652415147,
+        "within": 0.010873105451512323
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.93
+    },
+    {
+      "scenario": "specific_ar1",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.94975,
+          "delong": 0.94175
+        },
+        "within": {
+          "cr2_bm": 0.9585,
+          "delong": 0.948
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.15275,
+          "delong": 0.184
+        },
+        "within": {
+          "cr2_bm": 0.1355,
+          "delong": 0.158
+        }
+      },
+      "iu_resolved": 0.1035,
+      "iu_resolved_wrong_or_null": 0.0005,
+      "metric_dependent": 0.08125,
+      "sd_estimate": {
+        "pooled": 0.009908461233021698,
+        "within": 0.010911403505568391
+      },
+      "mean_se_cr2": {
+        "pooled": 0.00974647208386896,
+        "within": 0.010900453040114883
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.93
+    },
+    {
+      "scenario": "specific_ar1",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.949,
+          "delong": 0.939
+        },
+        "within": {
+          "cr2_bm": 0.953,
+          "delong": 0.948
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.051,
+          "delong": 0.061
+        },
+        "within": {
+          "cr2_bm": 0.047,
+          "delong": 0.052
+        }
+      },
+      "iu_resolved": 0.025,
+      "iu_resolved_wrong_or_null": 0.025,
+      "metric_dependent": 0.048,
+      "sd_estimate": {
+        "pooled": 0.006723211688347722,
+        "within": 0.007399362363882768
+      },
+      "mean_se_cr2": {
+        "pooled": 0.006476297064524857,
+        "within": 0.007289275635437739
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.97
+    },
+    {
+      "scenario": "specific_ar1",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.951,
+          "delong": 0.9475
+        },
+        "within": {
+          "cr2_bm": 0.95725,
+          "delong": 0.95075
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.2855,
+          "delong": 0.335
+        },
+        "within": {
+          "cr2_bm": 0.23575,
+          "delong": 0.27025
+        }
+      },
+      "iu_resolved": 0.194,
+      "iu_resolved_wrong_or_null": 0.0,
+      "metric_dependent": 0.13325,
+      "sd_estimate": {
+        "pooled": 0.006574990479744345,
+        "within": 0.0072722732897891424
+      },
+      "mean_se_cr2": {
+        "pooled": 0.006448032793734846,
+        "within": 0.007275560605860381
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.97
+    },
+    {
+      "scenario": "specific_ar1",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.95225,
+          "delong": 0.94575
+        },
+        "within": {
+          "cr2_bm": 0.9645,
+          "delong": 0.95575
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.04775,
+          "delong": 0.05425
+        },
+        "within": {
+          "cr2_bm": 0.0355,
+          "delong": 0.04425
+        }
+      },
+      "iu_resolved": 0.0225,
+      "iu_resolved_wrong_or_null": 0.0225,
+      "metric_dependent": 0.03825,
+      "sd_estimate": {
+        "pooled": 0.0038709524363303898,
+        "within": 0.0042818540021285715
+      },
+      "mean_se_cr2": {
+        "pooled": 0.0038141147909833556,
+        "within": 0.004413788468374227
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.99
+    },
+    {
+      "scenario": "specific_ar1",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.95125,
+          "delong": 0.944
+        },
+        "within": {
+          "cr2_bm": 0.95825,
+          "delong": 0.9565
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.69175,
+          "delong": 0.75475
+        },
+        "within": {
+          "cr2_bm": 0.571,
+          "delong": 0.636
+        }
+      },
+      "iu_resolved": 0.54025,
+      "iu_resolved_wrong_or_null": 0.0,
+      "metric_dependent": 0.18225,
+      "sd_estimate": {
+        "pooled": 0.0039053818034586966,
+        "within": 0.0043426147955752436
+      },
+      "mean_se_cr2": {
+        "pooled": 0.0038242772733200142,
+        "within": 0.004423226710154322
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.99
+    },
+    {
+      "scenario": "station_year_specific_ar1",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.90525,
+          "delong": 0.8385
+        },
+        "within": {
+          "cr2_bm": 0.9565,
+          "delong": 0.9495
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.09475,
+          "delong": 0.1615
+        },
+        "within": {
+          "cr2_bm": 0.0435,
+          "delong": 0.0505
+        }
+      },
+      "iu_resolved": 0.0185,
+      "iu_resolved_wrong_or_null": 0.0185,
+      "metric_dependent": 0.10125,
+      "sd_estimate": {
+        "pooled": 0.015606677936102244,
+        "within": 0.012155681608054204
+      },
+      "mean_se_cr2": {
+        "pooled": 0.012660639207800386,
+        "within": 0.012162408303826304
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.93
+    },
+    {
+      "scenario": "station_year_specific_ar1",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.009999999999999898,
+        "within": 0.009999999999999898
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.90325,
+          "delong": 0.8415
+        },
+        "within": {
+          "cr2_bm": 0.945,
+          "delong": 0.944
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.16875,
+          "delong": 0.2545
+        },
+        "within": {
+          "cr2_bm": 0.123,
+          "delong": 0.14425
+        }
+      },
+      "iu_resolved": 0.06575,
+      "iu_resolved_wrong_or_null": 0.0005,
+      "metric_dependent": 0.16025,
+      "sd_estimate": {
+        "pooled": 0.015810760572470578,
+        "within": 0.012397252942231603
+      },
+      "mean_se_cr2": {
+        "pooled": 0.012533488921669264,
+        "within": 0.012069285203927332
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.93
+    },
+    {
+      "scenario": "station_year_specific_ar1",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.912,
+          "delong": 0.84725
+        },
+        "within": {
+          "cr2_bm": 0.958,
+          "delong": 0.95
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.088,
+          "delong": 0.15275
+        },
+        "within": {
+          "cr2_bm": 0.042,
+          "delong": 0.05
+        }
+      },
+      "iu_resolved": 0.0175,
+      "iu_resolved_wrong_or_null": 0.0175,
+      "metric_dependent": 0.095,
+      "sd_estimate": {
+        "pooled": 0.010321418898730563,
+        "within": 0.008283841765529534
+      },
+      "mean_se_cr2": {
+        "pooled": 0.008437554395914773,
+        "within": 0.008209308840462441
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.97
+    },
+    {
+      "scenario": "station_year_specific_ar1",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.89775,
+          "delong": 0.83125
+        },
+        "within": {
+          "cr2_bm": 0.94875,
+          "delong": 0.94625
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.25725,
+          "delong": 0.35425
+        },
+        "within": {
+          "cr2_bm": 0.2135,
+          "delong": 0.243
+        }
+      },
+      "iu_resolved": 0.1335,
+      "iu_resolved_wrong_or_null": 0.0005,
+      "metric_dependent": 0.20375,
+      "sd_estimate": {
+        "pooled": 0.010637494398660388,
+        "within": 0.00834087554181856
+      },
+      "mean_se_cr2": {
+        "pooled": 0.008374893691961153,
+        "within": 0.008177942099045548
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.97
+    },
+    {
+      "scenario": "station_year_specific_ar1",
+      "delta_design": 0.0,
+      "truth": {
+        "pooled": 0.0,
+        "within": 0.0
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.90775,
+          "delong": 0.849
+        },
+        "within": {
+          "cr2_bm": 0.954,
+          "delong": 0.95025
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.09225,
+          "delong": 0.151
+        },
+        "within": {
+          "cr2_bm": 0.046,
+          "delong": 0.04975
+        }
+      },
+      "iu_resolved": 0.016,
+      "iu_resolved_wrong_or_null": 0.016,
+      "metric_dependent": 0.10575,
+      "sd_estimate": {
+        "pooled": 0.006023716456708688,
+        "within": 0.004955991202637449
+      },
+      "mean_se_cr2": {
+        "pooled": 0.004959271485201351,
+        "within": 0.004927057922373571
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.99
+    },
+    {
+      "scenario": "station_year_specific_ar1",
+      "delta_design": 0.01,
+      "truth": {
+        "pooled": 0.010000000000000009,
+        "within": 0.010000000000000009
+      },
+      "pooled_truth_mcse": 0.0,
+      "reps": 4000,
+      "used": 4000,
+      "skipped_single_class": 0,
+      "coverage": {
+        "pooled": {
+          "cr2_bm": 0.90475,
+          "delong": 0.84825
+        },
+        "within": {
+          "cr2_bm": 0.95525,
+          "delong": 0.951
+        }
+      },
+      "rejection": {
+        "pooled": {
+          "cr2_bm": 0.48625,
+          "delong": 0.606
+        },
+        "within": {
+          "cr2_bm": 0.46,
+          "delong": 0.5165
+        }
+      },
+      "iu_resolved": 0.33175,
+      "iu_resolved_wrong_or_null": 0.0,
+      "metric_dependent": 0.28275,
+      "sd_estimate": {
+        "pooled": 0.006158464496940305,
+        "within": 0.005010063280270001
+      },
+      "mean_se_cr2": {
+        "pooled": 0.004969400276952389,
+        "within": 0.004957147644113542
+      },
+      "mean_df_bm": {
+        "pooled": 15.876929769400444,
+        "within": 15.876929769400444
+      },
+      "mc_se_coverage": 0.0034460121880225555,
+      "rho": 0.99
+    }
+  ],
+  "minutes": 4.015517028172811
+}
