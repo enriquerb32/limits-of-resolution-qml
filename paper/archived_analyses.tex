@@ -1,0 +1,1029 @@
+\documentclass[11pt,a4paper]{article}
+
+% Essential Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{microtype}
+\usepackage{siunitx}
+\usepackage{adjustbox}
+\usepackage[authoryear,round]{natbib}
+\usepackage{parskip}
+\usepackage{setspace}
+\usepackage{tabularx}
+\usepackage{lineno}
+\onehalfspacing
+
+\IfFileExists{newtxtext.sty}{\usepackage{newtxtext, newtxmath}}{\usepackage{mathptmx}}
+\usepackage[font=small, labelfont=bf, margin=1cm]{caption}
+\usepackage{authblk}
+\usepackage{xurl}
+% file paths break only after / and _ (xurl would break them at any letter)
+\DeclareUrlCommand\path{\urlstyle{tt}\Urlmuskip=0mu\relax\def\UrlBreaks{\do\/\do\_\do\-\do\.}\def\UrlBigBreaks{}}
+\usepackage{xr}% xr, not xr-hyper: xr-hyper with cleveref printed the file name after every cross-document reference
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{cleveref}
+\externaldocument[M-]{main}
+\externaldocument[S-]{supp}
+\usepackage{tikz}
+\emergencystretch=2em
+\usepackage{quantikz}
+\usetikzlibrary{shapes.geometric, arrows, arrows.meta, positioning, fit, backgrounds, calc}
+\definecolor{primaryblue}{HTML}{2A78D6}
+\definecolor{inkgray}{HTML}{52514E}
+\definecolor{paleblue}{HTML}{EAF2FC}
+\definecolor{palegray}{HTML}{F2F1EE}
+
+\usepackage{xcolor}
+
+
+% Fail compilation if a figure is missing (prevent silent placeholder boxes)
+\graphicspath{{figs/}{./}}
+\newcommand{\safefig}[2]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}{\IfFileExists{figs/#1}{\includegraphics[width=#2]{figs/#1}}{\PackageError{safefig}{figure file \detokenize{#1} not found. Run scripts/make_paper_figs.py first.}{}}}}
+
+% Page Geometry
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+
+\title{\textbf{Record of Archived Analyses for:\\ When Can a Small Benchmark Tell Two Models Apart?\\ A Protocol and Software for Clustered Test Sets}}
+
+\author[1,*]{Enrique Real}
+\affil[1]{Independent Researcher, Alicante, Spain. ORCID: \href{https://orcid.org/0009-0006-3862-9797}{0009-0006-3862-9797}}
+\affil[*]{\textit{Corresponding author: enriquerb32@gmail.com}}
+\renewcommand\Affilfont{\itshape\small}
+
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\renewcommand{\thesection}{A\arabic{section}}
+\setcounter{section}{0}
+\renewcommand{\thetable}{A\arabic{table}}
+\renewcommand{\thefigure}{A\arabic{figure}}
+\renewcommand{\theequation}{A\arabic{equation}}
+
+\noindent\textbf{What this document is.} This record is deposited with the code and is not part of the supplement. It keeps the analyses that the refit of the paper replaced or did not repeat: the archived pipeline (529 test cases, two-sided imputation), the earlier simulations, the empirical resolution curve, the further quantum analyses, the tables of SEAS5 and of the second panel, the first external design with its failed predictions, the search behind the published comparisons, and the changes from the first version of the analysis. The primary results are in the main text and in the supplement; sections, tables and figures numbered S are in the supplement. The tests of the paper (\path{tests/manuscript/}) also check the tables of this record.
+
+% ============================================================
+\section{Partial Causal Refits of the Archived Pipeline}
+\label{app:causal_archived}
+
+\Cref{tab:lookahead} compares models retrained on the two panels on the 529 common test cases: the differences are an order of magnitude below the standard error of one AUC (0.024) and below every minimum detectable difference between complete models. Small as they are, these changes act on differences that lie near the resolution limit. \Cref{tab:causal} repeats the two primary families on the causal refits: every comparison that is not resolved on the archived pipeline stays unresolved, but Random Forest against the LSTM is no longer resolved, and Random Forest against \texttt{LSTM+QNN} becomes resolved after the Holm correction. With clusters of two and three consecutive years its causal $p$-values are 0.020 and 0.076 on the common rows (archived 0.051 and 0.131), and those of Random Forest against the LSTM 0.058 and 0.143. Both verdicts therefore depended on the fitting pipeline as well as on the cluster definition, which is why the earlier analysis treated them as exploratory. These partial causal refits motivated the refit plan: in the refit (\Cref{S-app:refit}) the causal pipeline is primary for every model, with one declared search for every neural model, and the archived pipeline is a sensitivity analysis. \Cref{tab:causal,tab:lookahead} are kept as the record of that first step.
+
+\begin{table}[htbp]
+\centering
+\caption{The two primary families on the archived and on the causal pipeline (15-seed means; RF, XGBoost, LSTM, \texttt{LSTM+QNN} and Linear-4D all refitted with \texttt{V2\_CAUSAL=1}; \protect\path{exp55_review_closing.py}). $\hat\Delta$ with the CR2 $p$-value (Bell--McCaffrey degrees of freedom, calendar-year clusters). $^{*}$: resolved (CR2 interval excludes zero); $^{**}$: resolved after Holm within the family of three.}
+\label{tab:causal}
+{\small
+\begin{tabular}{lccc}
+\toprule
+Comparison & Archived (529) & Causal, common (529) & Causal, own (533) \\
+\midrule
+RF $-$ XGBoost & $+0.0100$ (0.110) & $+0.0090$ (0.158) & $+0.0088$ (0.159) \\
+RF $-$ LSTM & $+0.0146$ (0.041)$^{*}$ & $+0.0163$ (0.070) & $+0.0169$ (0.058) \\
+XGBoost $-$ LSTM & $+0.0046$ (0.580) & $+0.0073$ (0.355) & $+0.0080$ (0.293) \\
+\midrule
+RF $-$ LSTM+QNN & $+0.0197$ (0.031)$^{*}$ & $+0.0218$ (0.009)$^{**}$ & $+0.0220$ (0.008)$^{**}$ \\
+LSTM+QNN $-$ Linear-4D & $+0.0034$ (0.608) & $+0.0022$ (0.800) & $+0.0027$ (0.762) \\
+LSTM $-$ LSTM+QNN & $+0.0051$ (0.324) & $+0.0055$ (0.263) & $+0.0051$ (0.294) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Test AUC (15-seed mean) of models retrained on the archived and on the causal panel, on the 529 common test cases (Linear-4D: \protect\path{exp55_review_closing.py}). Interval: calendar-year block bootstrap ($B=2{,}000$) of the archived $-$ causal difference.}
+\label{tab:lookahead}
+{\small
+\begin{tabular}{lcccc}
+\toprule
+Model & Archived & Causal & Archived $-$ causal & 95\,\% interval \\
+\midrule
+Random Forest & 0.6784 & 0.6797 & $-0.0013$ & $[-0.003,+0.000]$ \\
+XGBoost & 0.6684 & 0.6707 & $-0.0023$ & $[-0.009,+0.004]$ \\
+LSTM & 0.6638 & 0.6634 & $+0.0004$ & $[-0.006,+0.006]$ \\
+LSTM+QNN & 0.6587 & 0.6579 & $+0.0008$ & $[-0.006,+0.006]$ \\
+Linear-4D control & 0.6553 & 0.6558 & $-0.0004$ & $[-0.003,+0.002]$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ============================================================
+\section{Tuning of the Tree Ensembles in the Archived Pipeline}
+\label{app:tuning_archived}
+
+With the selected configurations (\Cref{S-tab:core_spec}) the 15-seed test AUCs are 0.6784 (SD 0.0011) for Random Forest and 0.6684 (0.0081) for XGBoost, against 0.6773 (0.0037; 300 trees of depth 8) and 0.6531 (0.0054; 500 trees of depth 4, learning rate 0.05, no early stopping) for the untuned configurations of the earlier version; the differences, $+0.001$ (DeLong $p=0.69$) and $+0.015$ ($p=0.27$), are not resolved. In the search the validation AUC of XGBoost peaked after very few boosting rounds. The neural models were not tuned automatically; their configuration is that of the earlier version.
+
+% ============================================================
+\section{Software Environment}
+\label{app:software_archived}
+
+\begin{table}[htbp]
+\centering
+\caption{Software environment of all results (Python 3.12.0, Windows, CPU only, 4 threads; complete list with hashes in \protect\path{requirements-v2.lock}). Simulator: PennyLane \texttt{default.qubit}, \texttt{diff\_method='backprop'}. XGBoost 2.0.3 is older than the rest of the environment; it is the version pinned in the lock file, and it imports and fits with numpy 2.5.4 in this environment.}
+\label{tab:software_env}
+{\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Package} & \textbf{Version} \\
+\midrule
+torch & 2.15.0+cpu \\
+pennylane & 0.45.1 \\
+pennylane-lightning & 0.45.0 \\
+scikit-learn & 1.9.1 \\
+xgboost & 2.0.3 \\
+optuna & 5.0.0 \\
+numpy & 2.5.4 \\
+pandas & 3.1.1 \\
+scipy & 1.18.1 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ============================================================
+\section{Inference on the Archived Pipeline}
+\label{app:robust_archived}
+
+\subsection{Single-Seed Pairings}
+\label{app:single_seed}
+
+For one seed per model, the paired DeLong standard error and MDE are averaged over the $15\times15$ seed pairings, and the last column gives the share of pairings in which Random Forest is declared better at $\alpha=0.05$ (\Cref{tab:single_seed}). A verdict about one pair of runs depends largely on which seeds are compared.
+
+\begin{table}[htbp]
+\centering
+\caption{Single-seed comparisons (529 test rows; $15\times15$ pairings).}
+\label{tab:single_seed}
+{\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Pair} & \textbf{Mean SE (DeLong)} & \textbf{MDE} & \textbf{Declared RF $>$ B} \\
+\midrule
+RF $-$ XGBoost & 0.0109 & 0.031 & 6.7\,\% \\
+RF $-$ LSTM & 0.0127 & 0.036 & 0.0\,\% \\
+RF $-$ LSTM+QNN & 0.0158 & 0.044 & 8.9\,\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Cross-Station Structure of the Cluster Variance}
+\label{app:cancellation}
+
+\Cref{tab:cancellation} decomposes the calendar-year cluster variance of four paired differences (\path{exp37_cancellation.py}). The cross-station term is the sum over years of the products of the contributions of different stations; it is negative when, within a year, a model gains at one station and loses at another. The permutation null permutes the years independently within each station (2{,}000 permutations), which removes the co-movement of stations and keeps the within-station structure. The last two columns recompute the ratio after removing, from the influence values, the mean of each station (and class) or of each station$\times$calendar month$\times$class cell.
+
+A cluster standard error below the DeLong one means that the advantage of one model is steadier from year to year than independent months would suggest. In the years in which Random Forest gains on the LSTM at one station, it tends to lose at another, so the station contributions partly cancel within each year. Shuffling the years independently within each station, which breaks that link, brings the ratio back towards 0.75--0.87, and the observed values lie in the lower tail of that distribution ($p=0.07$ and 0.12; \Cref{tab:cancellation}). The cancellation comes from seasonal patterns that differ between stations and between the two model families, and it did not appear on the second panel (\Cref{M-sec:replication}).
+
+\textbf{The cancellation by period} (\path{exp45_cluster_periods.py}). Restricted to 2008--2012, the only five years with more than two stations (all four in 2008--2011), the cross-station term is $-88$\,\% and $-99$\,\% of the within-station one for RF $-$ LSTM and RF $-$ \texttt{LSTM+QNN}, and Random Forest has no advantage (gaps $-0.004$ and $-0.0005$); in 2013--2026, with two stations, the terms are $-25$\,\% and $-3$\,\%, the cluster/iid ratios 0.65 and 0.87, and the gaps $+0.023$ and $+0.030$. Because the composition of the test set changes with the period, a difference in the relative behavior of the models between the two periods is an alternative reading of the same pattern, and the two cannot be separated with five years of more than two stations. Removing a constant per station changes nothing, whereas removing the mean of each station, calendar month and class brings the ratio to 1.0--1.06. Removing the partial year 2026 (nine rows, January--May) leaves the ratios unchanged (0.60 and 0.73). The effect was stronger in the earlier version of the analysis, whose labels were partly wrong (\Cref{app:v1}).
+
+\begin{table}[htbp]
+\centering
+\caption{Cluster-robust/DeLong ratio and its decomposition. Cross/within: cross-station term over within-station term. Corr.: mean correlation over station pairs of the yearly sums. Null: median [5\,\%, 95\,\%] of the ratio under the within-station permutation, and lower-tail $p$. Demeaned: ratio after removing station or station$\times$month means.}
+\label{tab:cancellation}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Pair} & $\hat\Delta$ & \textbf{Ratio} & \textbf{Cross/within} & \textbf{Corr.} & \textbf{Null ratio} & $p$ & \textbf{Station} & \textbf{Station$\times$month} \\
+\midrule
+RF $-$ LSTM+QNN & $+0.0197$ & 0.72 & $-35$\,\% & $-0.11$ & 0.87 [0.67, 1.09] & 0.116 & 0.69 & 1.06 \\
+RF $-$ LSTM & $+0.0146$ & 0.59 & $-42$\,\% & $-0.15$ & 0.75 [0.58, 0.94] & 0.074 & 0.62 & 1.00 \\
+LSTM $-$ LSTM+QNN & $+0.0051$ & 0.88 & $-12$\,\% & $-0.03$ & 0.92 [0.72, 1.12] & 0.398 & 0.90 & 1.10 \\
+RF $-$ Linear-4D & $+0.0230$ & 0.75 & $-36$\,\% & $-0.12$ & 0.90 [0.68, 1.12] & 0.141 & 0.79 & 1.11 \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\subsection{Consecutive Years, Influential Years and Few-Cluster Corrections}
+
+\textbf{Clusters of consecutive years.} On the panel (\path{local_cr2_block_sensitivity.json}), the differences that the primary procedure resolves for Random Forest against the LSTM and \texttt{LSTM+QNN} ($p=0.041$ and 0.031) are not resolved with two-year clusters ($p=0.061$ and 0.051) or three-year clusters ($p=0.13$ for both); Random Forest against \texttt{LSTM+QTL} holds with two-year clusters ($p=0.027$) but not three ($p=0.064$); the effect of freezing the circuit holds with every block length ($p\le0.018$). As a check of the cluster definition itself, the CR1 interval is also computed with 12-month clusters starting in each of the 12 calendar months (``phases''); the number of phases for which it excludes zero is reported in \Cref{S-tab:panel2} and for SEAS5.
+
+\textbf{Influential years} (\path{local_cr2_leave_one_year.json}). Leaving out one test year at a time changes the primary verdict on Random Forest against the LSTM for 9 of the 19 years ($p$ from 0.013 to 0.079), and on Random Forest against \texttt{LSTM+QNN} for 2 (2020 and 2023; $p$ from 0.021 to 0.054). Random Forest against XGBoost, not resolved on all years, becomes resolved without 2020 or 2022 ($p$ from 0.032 to 0.232). Random Forest against \texttt{LSTM+QTL} ($p\le0.017$) and the two frozen circuits ($p\le0.037$) keep their verdicts for every omitted year, and \texttt{LSTM+QNN} against Linear-4D stays unresolved ($p\ge0.34$). \Cref{fig:sensitivity} collects these checks for the resolved differences: the two exploratory verdicts fail with two- and three-year clusters, change with single omitted years, move under the causal refit and do not recur on the second panel, whereas the effect of freezing the circuit survives every check of that analysis. It did not survive the refit, where the classical layers of the frozen circuits were trained with the searched budget (\Cref{M-sec:robustness}): these checks vary the test sample and the clusters, not the training budget of the models compared.
+
+\textbf{Station mix.} The nominal verdicts do not depend on the changing station mix: on Alicante and Barcelona alone, present in every test year (441 rows), Random Forest is 0.019 above the LSTM and 0.027 above \texttt{LSTM+QNN} (CR2 $p=0.026$ and 0.014), and no nominal verdict of these pairs changes; the second $p$-value would also pass the first Holm step, which it does not on the full panel, an exploratory sensitivity rather than a confirmation.
+
+\begin{figure}[htbp]
+    \centering
+    \safefig{figs/fig_sensitivity.pdf}{0.95\textwidth}
+    \caption{Sensitivity of the resolved differences of 15-seed means to the robustness checks (\protect\path{scripts/make_sensitivity_plot.py}; archived results only). Each dot is the CR2 $p$-value of one check (blue: the primary analysis); filled dots exclude zero at 0.05. Leave one year out: 19 dots, one per omitted test year. Causal refit: models refitted with causal imputation, on the 529 test rows shared with the archived pipeline (\Cref{tab:causal}). Second panel: a different test set (\Cref{S-app:panel2}), with its difference; the contrasts of the bottom row were not part of it, nor of the causal refit. $^{\dagger}$Verdicts flagged as exploratory in that analysis; in the refit the first is not resolved and the second is metric-dependent (\Cref{M-sec:robustness}).}
+    \label{fig:sensitivity}
+\end{figure}
+
+With 19 clusters, the CR1 estimator can be biased downward. \Cref{tab:fewclusters} adds the Bell--McCaffrey CR2 estimator with a $t_{18}$ reference (the primary procedure of the main text uses the Bell--McCaffrey degrees of freedom, $\nu=15.9$) \citep{bell2002} and a studentized wild cluster bootstrap with Webb six-point weights ($B=9{,}999$; \citealp{webb2023}). The last column is the smallest margin $m$ such that the 90\,\% CR2 interval lies within $[-m,m]$, a descriptive bound since no margin was fixed in advance \citep{schuirmann1987,lakens2017}.
+
+\begin{table}[htbp]
+\centering
+\caption{Few-cluster inference (529 test rows, 19 years; \protect\path{exp35_equivalence_fewclusters.py}).}
+\label{tab:fewclusters}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Pair} & $\hat\Delta$ & \textbf{SE iid} & \textbf{SE CR1} & \textbf{SE CR2} & $p$ \textbf{DeLong} & $p$ \textbf{CR2} & $p$ \textbf{wild} & \textbf{90\,\% bound} \\
+\midrule
+RF $-$ LSTM & $+0.0146$ & 0.0110 & 0.0065 & 0.0066 & 0.185 & 0.040 & 0.041 & 0.026 \\
+RF $-$ LSTM+QNN & $+0.0197$ & 0.0115 & 0.0083 & 0.0083 & 0.087 & 0.029 & 0.022 & 0.034 \\
+LSTM $-$ LSTM+QNN & $+0.0051$ & 0.0056 & 0.0050 & 0.0050 & 0.367 & 0.322 & 0.312 & 0.014 \\
+Linear-4D $-$ LSTM+QNN & $-0.0034$ & 0.0059 & 0.0064 & 0.0065 & 0.564 & 0.607 & 0.604 & 0.015 \\
+Fourier-1 $-$ LSTM+QNN & $+0.0051$ & 0.0045 & 0.0052 & 0.0052 & 0.261 & 0.347 & 0.360 & 0.014 \\
+Fourier-2 $-$ LSTM+QNN & $+0.0041$ & 0.0046 & 0.0052 & 0.0053 & 0.380 & 0.449 & 0.453 & 0.013 \\
+Full Fourier-2 $-$ LSTM+QNN & $+0.0026$ & 0.0048 & 0.0058 & 0.0058 & 0.596 & 0.665 & 0.652 & 0.013 \\
+Full Fourier-1 $-$ LSTM+QNN & $+0.0084$ & 0.0045 & 0.0056 & 0.0056 & 0.063 & 0.156 & 0.153 & 0.018 \\
+Fourier-3 $-$ LSTM+QNN & $+0.0040$ & 0.0048 & 0.0057 & 0.0058 & 0.399 & 0.494 & 0.493 & 0.014 \\
+Fourier-4 $-$ LSTM+QNN & $+0.0032$ & 0.0050 & 0.0070 & 0.0071 & 0.525 & 0.663 & 0.660 & 0.015 \\
+QTL-classical $-$ LSTM+QTL & $+0.0027$ & 0.0041 & 0.0041 & 0.0041 & 0.505 & 0.514 & 0.509 & 0.010 \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\subsection{MDE Intervals and Equivalence Tests}
+
+\begin{table}[htbp]
+\centering
+\caption{80\,\%-power MDE of the primary procedure (CR2, $\nu=15.9$) with two 95\,\% intervals: $\chi^2_\nu$ approximation and year bootstrap ($B=2{,}000$). 15-seed means, 529 test rows. The first six rows are the two Holm families. For RF $-$ LSTM, whose cluster/iid ratio (0.59) is below the floor trigger of 0.71 (\Cref{S-app:cancellation_sim}), the floored CR2 interval of the sensitivity check has MDE 0.033 (DeLong 0.031); RF $-$ LSTM+QNN (0.72) lies just above the trigger, and floored its MDE would be 0.034.}
+\label{tab:mde_ci}
+{\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Difference} & $\hat\Delta$ & \textbf{MDE (CR2)} & \textbf{95\,\% CI, $\chi^2_\nu$} & \textbf{95\,\% CI, year bootstrap} \\
+\midrule
+RF $-$ XGBoost & $+0.0100$ & 0.018 & $[0.013,0.027]$ & $[0.011,0.024]$ \\
+RF $-$ LSTM & $+0.0146$ & 0.020 & $[0.015,0.030]$ & $[0.013,0.026]$ \\
+XGBoost $-$ LSTM & $+0.0046$ & 0.024 & $[0.018,0.037]$ & $[0.013,0.035]$ \\
+RF $-$ LSTM+QNN & $+0.0197$ & 0.025 & $[0.018,0.038]$ & $[0.011,0.035]$ \\
+Linear-4D $-$ LSTM+QNN & $-0.0034$ & 0.019 & $[0.014,0.029]$ & $[0.013,0.022]$ \\
+LSTM $-$ LSTM+QNN & $+0.0051$ & 0.015 & $[0.011,0.023]$ & $[0.010,0.020]$ \\
+\midrule
+Fourier-2 $-$ LSTM+QNN & $+0.0041$ & 0.016 & $[0.012,0.024]$ & $[0.010,0.020]$ \\
+Full Fourier-1 $-$ LSTM+QNN & $+0.0084$ & 0.017 & $[0.013,0.026]$ & $[0.010,0.021]$ \\
+Full Fourier-2 $-$ LSTM+QNN & $+0.0026$ & 0.017 & $[0.013,0.026]$ & $[0.012,0.021]$ \\
+LSTM+QTL $-$ QTL-classical & $-0.0027$ & 0.012 & $[0.009,0.019]$ & $[0.008,0.016]$ \\
+LSTM+QTL $-$ QTL tensor-81 & $-0.0066$ & 0.012 & $[0.009,0.018]$ & $[0.007,0.016]$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Equivalence of the circuit and its interface controls.} Two one-sided CR2 $t$ tests at $\alpha=0.05$ \citep{schuirmann1987,lakens2017}, i.e.\ the 90\,\% CR2 interval inside $(-0.01,+0.01)$ (\Cref{tab:tost}). The margin of 0.01 AUC is the smallest difference of interest recorded for the external benchmark (\path{audit/prediction_external.txt}, 18 November 2026) after the main analysis of this panel: it was not chosen from the equivalence results, but it was not blind to them, so the tests are post hoc and unadjusted. The last column is the smallest margin that the data would accept, the descriptive bound of \Cref{tab:fewclusters} with CR2 degrees of freedom.
+
+\begin{table}[htbp]
+\centering
+\caption{Equivalence tests (TOST, margin $\pm0.01$ AUC) of the trained circuits against their interface controls, with the primary procedure (CR2, $\nu=15.9$). 15-seed means, 529 test rows; post hoc, unadjusted.}
+\label{tab:tost}
+{\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Difference} & $\hat\Delta$ & \textbf{CR2 90\,\% CI} & \textbf{TOST $p$} & \textbf{Smallest margin} \\
+\midrule
+Linear-4D $-$ LSTM+QNN & $-0.0034$ & $[-0.0147,+0.0079]$ & 0.161 & 0.0147 \\
+Fourier-2 $-$ LSTM+QNN & $+0.0041$ & $[-0.0051,+0.0132]$ & 0.137 & 0.0132 \\
+Full Fourier-1 $-$ LSTM+QNN & $+0.0084$ & $[-0.0015,+0.0182]$ & 0.387 & 0.0182 \\
+Full Fourier-2 $-$ LSTM+QNN & $+0.0026$ & $[-0.0076,+0.0127]$ & 0.109 & 0.0127 \\
+LSTM+QTL $-$ QTL-classical & $-0.0027$ & $[-0.0098,+0.0044]$ & 0.047 & 0.0098 \\
+LSTM+QTL $-$ QTL tensor-81 & $-0.0066$ & $[-0.0134,+0.0001]$ & 0.200 & 0.0134 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Probabilistic skill against the month$\times$station climatology (15 seeds per model, 529 test rows). As trained: mean Brier score, Brier skill score (BSS), year-block 95\,\% interval of the Brier difference model $-$ climatology, 10-bin expected calibration error (ECE). After Platt recalibration on the validation partition: Brier score, BSS against the raw and against the recalibrated climatology ($n$: seeds with BSS $>0$), year-block interval of the Brier difference to the recalibrated climatology, ECE. Models of the recalibration columns refitted with the same seeds.}
+\label{tab:brier}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{As trained}} & \multicolumn{5}{c}{\textbf{After Platt recalibration}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-10}
+\textbf{Model} & \textbf{Brier} & \textbf{BSS} & $\Delta$\textbf{BS [block CI]} & \textbf{ECE} & \textbf{Brier} & \textbf{BSS vs raw} ($n$) & \textbf{BSS vs recal.} ($n$) & $\Delta$\textbf{BS vs recal. [CI]} & \textbf{ECE} \\
+\midrule
+Climatology & 0.2184 & 0 & -- & 0.061 & 0.2155 & -- & 0 & -- & 0.042 \\
+\midrule
+Random Forest & 0.2284 & $-0.046$ & $[+0.002,+0.017]$ & 0.099 & 0.2189 & $-0.002$ (0) & $-0.016$ (0) & $[-0.003,+0.009]$ & 0.029 \\
+XGBoost & 0.2394 & $-0.096$ & $[+0.011,+0.031]$ & 0.109 & 0.2212 & $-0.013$ (1) & $-0.027$ (0) & $[-0.000,+0.011]$ & 0.050 \\
+Standalone LSTM & 0.2427 & $-0.111$ & $[+0.015,+0.033]$ & 0.144 & 0.2215 & $-0.014$ (1) & $-0.028$ (0) & $[+0.001,+0.010]$ & 0.053 \\
+Linear-4D control & 0.2378 & $-0.089$ & $[+0.010,+0.028]$ & 0.125 & 0.2233 & $-0.023$ (0) & $-0.037$ (0) & $[+0.001,+0.014]$ & 0.055 \\
+LSTM+QNN & 0.2424 & $-0.110$ & $[+0.015,+0.033]$ & 0.132 & 0.2245 & $-0.028$ (1) & $-0.042$ (0) & $[+0.003,+0.015]$ & 0.049 \\
+\bottomrule
+\end{tabular}}%
+}
+\end{table}
+
+\subsection{Inference on the Brier Score}
+\label{app:brier}
+
+The inference of the main text applies to any metric with per-case influence values. For a difference of seed-mean Brier scores the influence value of a case is its centered loss difference divided by $N$, so the CR2 leverage correction of a mean is exact (\path{qml_resolution.cluster_robust_brier_delta}; \path{exp58_brier_inference.py}). \Cref{tab:brier_inference} repeats the two primary families, the Fourier controls and the comparisons with the climatology, as trained and after a per-seed Platt map fitted on the validation partition (the refit of the right block of \Cref{tab:brier}, the only archive with validation predictions of these models). Both columns reproduce the Brier scores of \Cref{tab:brier}.
+
+As trained, the Brier score resolves most differences, among them Random Forest against the three neural models and \texttt{LSTM+QNN} against its Linear-4D control (worse by 0.0046), all after Holm. These differences mostly measure calibration: every model except the climatology was trained with positive-class weighting, and the as-trained calibration errors are 0.10--0.14 (\Cref{tab:brier}). After recalibration no difference of the primary families passes Holm, \texttt{LSTM+QNN} is not distinguished from Linear-4D ($+0.0012$, $p=0.44$), and Random Forest against \texttt{LSTM+QNN} and the LSTM against \texttt{LSTM+QNN} are resolved before correction only ($p=0.027$). The standalone LSTM, Linear-4D and \texttt{LSTM+QNN} remain worse than the recalibrated climatology (CR2 $p=0.010$--0.028; secondary, unadjusted); with the floor of protocol item 1, which the LSTM triggers (ratio 0.66), the LSTM is not ($p=0.095$; \Cref{S-app:cancellation_sim}). The Brier MDEs of 15-seed means are 0.004--0.010 after recalibration. No verdict of the main text changes: none of the AUC statements concerns calibration, and on the recalibrated Brier score, as on the AUC, no learned model is better than the climatology and the circuit shows no advantage over its interface controls.
+
+\begin{table}[htbp]
+\centering
+\caption{Paired differences of 15-seed mean Brier scores, $A-B$ (negative: $A$ better), with the primary procedure (CR2, calendar-year clusters, $\nu=15.9$) and its 80\,\%-power MDE; 529 test rows. Left: as trained (archived predictions of the main text). Right: after a per-seed Platt map fitted on the validation partition (refitted models with the same seeds, as in \Cref{tab:brier}; not available for the Fourier controls). The first two blocks are the Holm families of the main text. $^{*}$: resolved (CR2 interval excludes zero); $^{**}$: resolved after Holm within the family. The other blocks are secondary and unadjusted.}
+\label{tab:brier_inference}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{\textbf{As trained}} & \multicolumn{3}{c}{\textbf{After Platt recalibration}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Difference} & $\hat\Delta$BS & \textbf{CR2 95\,\% CI} ($p$) & \textbf{MDE} & $\hat\Delta$BS & \textbf{CR2 95\,\% CI} ($p$) & \textbf{MDE} \\
+\midrule
+RF $-$ XGBoost & $-0.0110$ & $[-0.0194,-0.0026]$ (0.013)$^{**}$ & 0.0118 & $-0.0024$ & $[-0.0061,+0.0014]$ (0.200) & 0.0053 \\
+RF $-$ LSTM & $-0.0143$ & $[-0.0213,-0.0073]$ (0.001)$^{**}$ & 0.0098 & $-0.0026$ & $[-0.0066,+0.0013]$ (0.179) & 0.0056 \\
+XGBoost $-$ LSTM & $-0.0033$ & $[-0.0132,+0.0066]$ (0.490) & 0.0139 & $-0.0003$ & $[-0.0052,+0.0047]$ (0.909) & 0.0069 \\
+\midrule
+RF $-$ LSTM+QNN & $-0.0140$ & $[-0.0210,-0.0070]$ (0.001)$^{**}$ & 0.0098 & $-0.0056$ & $[-0.0105,-0.0007]$ (0.027)$^{*}$ & 0.0069 \\
+LSTM+QNN $-$ Linear-4D & $+0.0046$ & $[+0.0010,+0.0082]$ (0.016)$^{**}$ & 0.0051 & $+0.0012$ & $[-0.0019,+0.0043]$ (0.438) & 0.0044 \\
+LSTM $-$ LSTM+QNN & $+0.0004$ & $[-0.0031,+0.0038]$ (0.830) & 0.0048 & $-0.0030$ & $[-0.0056,-0.0004]$ (0.027)$^{*}$ & 0.0037 \\
+\midrule
+Fourier-2 $-$ LSTM+QNN & $-0.0035$ & $[-0.0076,+0.0006]$ (0.091) & 0.0058 & -- & -- & -- \\
+Full Fourier-1 $-$ LSTM+QNN & $-0.0040$ & $[-0.0083,+0.0003]$ (0.063) & 0.0060 & -- & -- & -- \\
+Full Fourier-2 $-$ LSTM+QNN & $+0.0005$ & $[-0.0038,+0.0048]$ (0.804) & 0.0060 & -- & -- & -- \\
+\midrule
+RF $-$ climatology & $+0.0100$ & $[+0.0021,+0.0179]$ (0.017)$^{*}$ & 0.0111 & $+0.0034$ & $[-0.0034,+0.0102]$ (0.306) & 0.0096 \\
+XGBoost $-$ climatology & $+0.0210$ & $[+0.0095,+0.0325]$ (0.001)$^{*}$ & 0.0162 & $+0.0058$ & $[-0.0007,+0.0122]$ (0.076) & 0.0091 \\
+LSTM $-$ climatology & $+0.0243$ & $[+0.0145,+0.0341]$ ($<0.001$)$^{*}$ & 0.0138 & $+0.0060$ & $[+0.0013,+0.0108]$ (0.016)$^{*}$ & 0.0067 \\
+Linear-4D $-$ climatology & $+0.0194$ & $[+0.0096,+0.0291]$ (0.001)$^{*}$ & 0.0137 & $+0.0079$ & $[+0.0010,+0.0148]$ (0.028)$^{*}$ & 0.0097 \\
+LSTM+QNN $-$ climatology & $+0.0240$ & $[+0.0136,+0.0343]$ ($<0.001$)$^{*}$ & 0.0146 & $+0.0090$ & $[+0.0025,+0.0156]$ (0.010)$^{*}$ & 0.0093 \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+% ============================================================
+\section{Earlier Simulations}
+
+\subsection{Simulation: All Scenarios}
+\label{app:sim_all}
+
+\textbf{Earlier simulation: DeLong and the block bootstrap.} This simulation compares only DeLong and the percentile year-block bootstrap; the calibration that selects the primary procedure, with every candidate on the real coverage mask, is in \Cref{M-sec:simulation} and \Cref{S-app:fewclusters}. Two binormal scorers with noise correlation $\rho=0.9$, which reproduces the paired DeLong standard error of the classical comparisons (0.011), have design AUCs of 0.65 and $0.65+\Delta$ without year effects. Labels have prevalence 0.41 and 528 rows are split among 19 years, the size of the test set of the first version of the analysis (\Cref{app:v1}); the version matched to the present test set (529 rows, prevalence 0.406) is in \Cref{app:panel_matched}. Year effects enter as a prevalence shift ($\tau_\pi$), a shift shared by both scorers ($\tau_s$) and a shift specific to each scorer ($\tau_m$): scenario B has $\tau_\pi=\tau_s=0.3$, C adds $\tau_m=0.3$, D is C with unequal year sizes, and E has all three equal to 0.6 (500 replications each).
+
+The simulations (\Cref{tab:sim,fig:sim}) give three results. With year effects shared by the two scorers (B) DeLong is calibrated (type-I error 0.040, coverage 0.960), whereas the block bootstrap rejects the exact null in 7.4\,\% of replications. With scorer-specific year effects the DeLong standard error is too small (ratio of Monte Carlo SD to mean SE 1.07, 1.17 and 1.57 in C--E; type-I error 0.068, 0.096 and 0.220), whereas the block standard error tracks the SD (1.01--1.08) with a type-I error of 0.074--0.084: neither procedure is uniformly better calibrated. Where DeLong is calibrated, power follows the MDE rule: in B (MDE 0.031) a true difference of 0.029 is detected in 74\,\% of replications and 0.0145 in 32\,\%. The panel-matched version gives type-I errors of 0.048--0.058 for DeLong and 0.064--0.088 for the block bootstrap, and only 17--24\,\% power at an observed gap of 0.013. None of these mechanisms produces a cluster standard error well below the DeLong one (\Cref{app:cancellation}).
+
+\textbf{Mechanism and population AUC.}\label{app:sim_mechanism} In each replication year $u$ receives a prevalence effect $\tau_\pi\eta_u$ on the logit of $\pi=0.41$, and scorer $k$ is $s_k=\mu_k y+e_k+\tau_s w_u+\tau_m v_{k,u}$, with $e_k=\sqrt\rho\,z+\sqrt{1-\rho}\,\varepsilon_k$, $w_u$ shared, $v_{k,u}$ independent between scorers, all standard normal, and $\mu_k=\sqrt2\,\Phi^{-1}(\mathrm{AUC}_k)$. In D the shares of the rows among years follow a Dirichlet(3) draw independent of the year effects; the mean of the estimates then differs from the equal-weight reference by $+0.0002$, $-0.0008$ and $-0.0004$ for design differences of 0, 0.015 and 0.03 (Monte Carlo standard error about 0.0008). The target is the difference for new years, computed as the mean of four independent draws of 400{,}000 rows. Because the year shifts are independent of the prevalence effect, it also has a closed form: in an infinite population of independent years a positive and a negative come from different years with probability 1, so their score difference is normal with mean $\mu_k$ and variance $2(1+\tau_s^2+\tau_m^2)$, and
+\begin{equation}
+\mathrm{AUC}_k=\Phi\!\left(\frac{\mu_k}{\sqrt{2\,(1+\tau_s^2+\tau_m^2)}}\right),
+\end{equation}
+the AUC for new independent years, not the expected AUC of a fixed set of 19 years. At a design difference of 0.03 it gives population differences of 0.0290 (B), 0.0280 (C and D) and 0.0238 (E), in agreement with the Monte Carlo references (\path{exp49_review_minor.py}). DeLong tests use the paired estimator; the block bootstrap resamples years ($B=300$ per replication).
+
+\begin{figure}[htbp]
+    \centering
+    \safefig{figs/fig_sim.pdf}{0.9\textwidth}
+    \caption{Simulation scenarios B--E (\Cref{tab:sim}). (a) Rejection rate of an exactly null difference; the band is the 95\,\% Monte Carlo interval around the nominal 0.05 for 500 replications. (b) Ratio of the Monte Carlo standard deviation of the estimate to the mean standard error; values above 1 mean that the standard error is too small.}
+    \label{fig:sim}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Simulation with known truth ($N=528$, 19 years, prevalence 0.41, $\rho=0.9$, 500 replications). $\tau_\pi$, $\tau_s$ and $\tau_m$: standard deviations of the year effects on the prevalence logit, on a shift shared by both scorers and on a shift specific to each scorer. Type-I error and coverage are for an exactly null difference (DeLong, block bootstrap); SD$(\hat\Delta)$ is the Monte Carlo standard deviation of the estimate, to be compared with the mean standard error (DeLong / block). Last column: power at the largest simulated difference (population difference in brackets). All rows are in \Cref{tab:sim_all}.}
+\label{tab:sim}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Scenario} & \textbf{Type-I DeLong} & \textbf{Type-I block} & \textbf{Cover. DeLong} & \textbf{Cover. block} & SD$(\hat\Delta)$ & \textbf{Mean SE} & \textbf{Power (DeLong / block)} \\
+\midrule
+B: shared year effects ($\tau_\pi=\tau_s=0.3$) & 0.040 & 0.074 & 0.960 & 0.926 & 0.0108 & 0.0111 / 0.0108 & 0.74 / 0.78 (0.029) \\
+C: + scorer-specific year effects ($\tau_m=0.3$) & 0.068 & 0.076 & 0.932 & 0.924 & 0.0154 & 0.0144 / 0.0153 & 0.50 / 0.47 (0.028) \\
+D: C with unequal year sizes & 0.096 & 0.084 & 0.904 & 0.916 & 0.0168 & 0.0144 / 0.0155 & 0.51 / 0.48 (0.028) \\
+E: all $\tau=0.6$ & 0.220 & 0.074 & 0.780 & 0.926 & 0.0290 & 0.0185 / 0.0273 & 0.35 / 0.21 (0.023) \\
+\bottomrule
+\end{tabular}%
+}%
+}
+\end{table}
+
+\Cref{tab:sim_all} lists every simulated row of \Cref{M-sec:simulation}, including the first run of scenario B and scenario A ($\rho=0.75$). In none of the scenarios is the mean block standard error clearly below the DeLong one.
+\begin{table}[H]
+\centering
+\caption{All simulation rows. Population difference (Monte Carlo SE of the reference), rejection rate of $\Delta=0$ (number of rejections in brackets; DeLong, block bootstrap), coverage of the population difference, mean of the estimates, SD of the estimates and mean standard errors (DeLong, block). Scenario B first run: the Monte Carlo standard error of the reference was not recorded. Scenario A values are those of the first script run, rounded.}
+\label{tab:sim_all}
+{\scriptsize
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lcccccccc}
+\toprule
+$\Delta_{\text{true}}$ & \textbf{Rej. DeLong} & \textbf{Rej. block} & \textbf{Cov. DeLong} & \textbf{Cov. block} & \textbf{Mean $\hat\Delta$} & \textbf{SD$(\hat\Delta)$} & \textbf{SE DeLong} & \textbf{SE block} \\
+\midrule
+\multicolumn{9}{l}{\emph{Scenario B: shared year effects ($\tau_\pi=\tau_s=0.3$)}} \\
+0.0000 (0.0002) & 0.040 (20) & 0.074 (37) & 0.960 & 0.926 & 0.0007 & 0.0108 & 0.0111 & 0.0108 \\
+0.0145 (0.0001) & 0.318 (159) & 0.350 (175) & 0.946 & 0.934 & 0.0151 & 0.0115 & 0.0110 & 0.0107 \\
+0.0291 (0.0002) & 0.738 (369) & 0.778 (389) & 0.946 & 0.936 & 0.0284 & 0.0109 & 0.0110 & 0.0107 \\
+\midrule
+\multicolumn{9}{l}{\emph{Scenario C: + scorer-specific year effects ($\tau_m=0.3$)}} \\
+0.0000 (0.0001) & 0.068 (34) & 0.076 (38) & 0.932 & 0.924 & -0.0008 & 0.0154 & 0.0144 & 0.0153 \\
+0.0136 (0.0001) & 0.210 (105) & 0.216 (108) & 0.912 & 0.928 & 0.0161 & 0.0161 & 0.0144 & 0.0153 \\
+0.0276 (0.0002) & 0.496 (248) & 0.468 (234) & 0.916 & 0.932 & 0.0272 & 0.0165 & 0.0142 & 0.0151 \\
+\midrule
+\multicolumn{9}{l}{\emph{Scenario D: C with unequal year sizes}} \\
+0.0000 (0.0001) & 0.096 (48) & 0.084 (42) & 0.904 & 0.916 & 0.0002 & 0.0168 & 0.0144 & 0.0155 \\
+0.0140 (0.0001) & 0.202 (101) & 0.168 (84) & 0.900 & 0.910 & 0.0132 & 0.0171 & 0.0143 & 0.0154 \\
+0.0280 (0.0002) & 0.506 (253) & 0.480 (240) & 0.882 & 0.920 & 0.0276 & 0.0172 & 0.0142 & 0.0154 \\
+\midrule
+\multicolumn{9}{l}{\emph{Scenario E: all $\tau=0.6$}} \\
+0.0000 (0.0002) & 0.220 (110) & 0.074 (37) & 0.780 & 0.926 & -0.0012 & 0.0290 & 0.0185 & 0.0273 \\
+0.0114 (0.0002) & 0.262 (131) & 0.122 (61) & 0.784 & 0.936 & 0.0154 & 0.0290 & 0.0185 & 0.0277 \\
+0.0230 (0.0002) & 0.350 (175) & 0.206 (103) & 0.752 & 0.908 & 0.0231 & 0.0305 & 0.0182 & 0.0272 \\
+\midrule
+\multicolumn{9}{l}{\emph{Scenario B, first run (seed 0, 400 replications, $B=300$)}} \\
+0.0004 (--) & 0.037 (15) & 0.080 (32) & 0.958 & 0.925 & 0.0012 & 0.0109 & 0.0110 & 0.0108 \\
+0.0100 (--) & 0.185 (74) & 0.217 (87) & 0.927 & 0.897 & 0.0104 & 0.0120 & 0.0110 & 0.0107 \\
+0.0190 (--) & 0.430 (172) & 0.470 (188) & 0.970 & 0.935 & 0.0199 & 0.0114 & 0.0110 & 0.0106 \\
+0.0294 (--) & 0.760 (304) & 0.780 (312) & 0.950 & 0.925 & 0.0290 & 0.0110 & 0.0110 & 0.0108 \\
+0.0391 (--) & 0.950 (380) & 0.953 (381) & 0.945 & 0.925 & 0.0384 & 0.0114 & 0.0109 & 0.0106 \\
+\midrule
+\multicolumn{9}{l}{\emph{Scenario A: $\rho=0.75$, shared year effects (500 replications, $B=500$; rates rounded to 2 decimals)}} \\
+0.0008 (--) & 0.05 & 0.07 & 0.95 & 0.94 & -- & 0.0165 & 0.0172 & 0.0166 \\
+0.0092 (--) & 0.09 & 0.12 & 0.93 & 0.90 & -- & 0.0179 & 0.0171 & 0.0167 \\
+0.0182 (--) & 0.19 & 0.23 & 0.93 & 0.91 & -- & 0.0179 & 0.0171 & 0.0165 \\
+0.0281 (--) & 0.39 & 0.44 & 0.95 & 0.94 & -- & 0.0166 & 0.0170 & 0.0165 \\
+0.0389 (--) & 0.65 & 0.67 & 0.95 & 0.94 & -- & 0.0169 & 0.0170 & 0.0164 \\
+0.0483 (--) & 0.80 & 0.80 & 0.95 & 0.92 & -- & 0.0171 & 0.0170 & 0.0166 \\
+\bottomrule
+\end{tabular}%
+}
+}
+\end{table}
+
+
+
+\subsection{Panel-Matched Simulation}
+\label{app:panel_matched}
+
+A version of the simulation uses the year sizes, prevalence (0.406) and score correlation of the panel ($\rho=0.89$, the correlation of the normal scores of the two scorers, not the correlation between their AUCs assumed in \Cref{S-tab:hm_mde}) and the AUCs of two of its models (0.680 and 0.667; \path{exp15_panel_matched_simulation.py}), with year effects $\tau\in\{0,0.1,0.2,0.3\}$ on the prevalence, shared by both scorers, and specific to each, 500 replications each. For a true difference of 0, the type-I error is 0.048--0.058 for DeLong and 0.064--0.088 for the block bootstrap; for the observed gap (population difference 0.013--0.014) the power is 0.17--0.22 for DeLong and 0.20--0.24 for the block bootstrap, and the standard errors of both procedures track the Monte Carlo standard deviation (ratios 0.99--1.07).
+
+% ============================================================
+\section{Empirical Resolution Curve}
+\label{app:resolution_curve}
+
+\path{exp43_v2_tables.py} draws, for each number of test years, 60 random subsets of whole years (all stations of a year together) and computes the 80\,\%-power DeLong MDE on the archived predictions; \Cref{tab:resolution} lists the medians plotted in \Cref{fig:resolution}. The MDEs fall approximately as $N^{-1/2}$, with single-run values 2--26\,\% below the Hanley--McNeil ones. The curve is a consistency check, not independent evidence for the scaling: the subsets overlap, reuse the same fitted models and use the DeLong standard error, and they add rows and clusters together (the simulation of \Cref{M-fig:clusters_rows} separates them). If the full-test-set standard errors are extrapolated as $N^{-1/2}$, 80\,\% power for a true Random Forest $-$ \texttt{LSTM+QNN} difference of 0.02 needs about 1{,}370 test rows under DeLong (2.6 times the present test set) and about 720 under the cluster-robust standard error. A difference of 0.01 between the hybrid and the Linear-4D control needs about 1{,}430 and 1{,}700 rows. These extrapolations assume that the correlation between models and the dependence between years stay as on the panel.
+
+\begin{figure}[htbp]
+    \centering
+    \safefig{figs/fig_resolution.pdf}{0.80\textwidth}
+    \caption{Empirical resolution curve: median 80\,\%-power DeLong MDE over 60 random subsets of whole test years per size (archived predictions; log-log axes). Single run: seed $s$ against seed $s$, averaged over seeds; 15-seed means: paired DeLong on seed-averaged components. Dashed: Hanley--McNeil single-run approximation of \Cref{S-tab:hm_mde} (prevalence 0.406, AUC 0.68, correlation 0.75). Dotted: illustrative $N^{-1/2}$ extrapolation of the 15-seed curve from the full test set, valid only if added years are independent clusters. Top axis: number of test years, the independent clusters, behind each point. Values in \Cref{tab:resolution}.}
+    \label{fig:resolution}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Values of \Cref{fig:resolution}. Empirical resolution curve: median 80\,\%-power DeLong MDE over random subsets of test years (60 subsets per size; archived predictions). Single run: seed $s$ against seed $s$, averaged over seeds. 15-seed means: paired DeLong on seed-averaged components. The last row is the full test set; HM: Hanley--McNeil single-run value at the same $N$ (prevalence 0.406, AUC 0.68, correlation 0.75).}
+\label{tab:resolution}
+{\small
+\begin{tabular}{rrcccc}
+\toprule
+& & & \multicolumn{2}{c}{\textbf{Single run}} & \textbf{15-seed means} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-6}
+\textbf{Years} & $N$ & \textbf{HM} & \textbf{RF $-$ LSTM} & \textbf{RF $-$ LSTM+QNN} & \textbf{RF $-$ LSTM+QNN} \\
+\midrule
+5 & 143 & 0.092 & 0.069 & 0.090 & 0.063 \\
+8 & 219 & 0.074 & 0.055 & 0.071 & 0.050 \\
+10 & 278 & 0.066 & 0.049 & 0.063 & 0.044 \\
+13 & 361 & 0.058 & 0.042 & 0.055 & 0.039 \\
+16 & 454 & 0.051 & 0.038 & 0.050 & 0.035 \\
+19 & 529 & 0.048 & 0.035 & 0.046 & 0.032 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Quantum Case Study: Further Results}
+\label{app:qml}
+% ============================================================
+
+\subsection{Further Hybrid}
+\label{app:hybrids}
+
+\texttt{LSTM+PI-QNN} reaches a 15-seed AUC of 0.6539 (SD 0.0201) and is not distinguished from \texttt{LSTM+QNN} ($-0.005$, DeLong $p=0.17$, year-block $[-0.013,+0.005]$). A three-layer variant trained with a staged layer-by-layer schedule (\texttt{LbL-QNN}) was evaluated in the earlier version only (\Cref{app:v1}); it behaved like \texttt{LSTM+QNN} and, at about 10 minutes per seed, was not rerun. The first implementation of \texttt{LSTM+QTL}, in which the extractor stayed in training mode and the angles were scaled twice, scores 0.6476 (SD 0.0106) and is not used.
+
+\textbf{\texttt{LSTM+QTL}.} \Cref{tab:qtl_paired} gives the paired comparisons of the second hybrid, a quantum head on the frozen pre-trained LSTM of the same seed. Random Forest scores 0.024 above it, a difference resolved by the primary procedure ($p=0.008$) with which DeLong agrees, but the comparison is secondary and unadjusted and says nothing about the circuit. Against its interface controls, a linear head (\texttt{QTL-classical}) and the 81 functions that span exactly what its circuit can compute (\texttt{QTL tensor-81}), no difference is resolved, and \texttt{LSTM+QTL} is equivalent to its linear head within $\pm0.01$ AUC (\Cref{tab:tost}).
+
+\begin{table}[htbp]
+\centering
+\caption{Archived pipeline: paired comparisons of \texttt{LSTM+QTL} (15-seed means, 529 test rows; DeLong standard error and $z$, CR2 interval, years$\times$seeds interval, cluster/iid ratio and MDEs as defined in \Cref{M-sec:framework}). Secondary analysis: $p$-values unadjusted. Refit: \Cref{S-tab:refit_secondary}.}
+\label{tab:qtl_paired}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Difference & $\hat\Delta$ & SE (DeLong) & $z$ ($p$) & CR2 95\,\% CI ($p$) & Years$\times$seeds 95\,\% CI & Cluster/iid & MDE CR2 (DeLong) \\
+\midrule
+RF $-$ LSTM+QTL & $+0.0235$ & 0.0100 & $2.35$ (0.019) & $[+0.007,+0.040]$ (0.008) & $[+0.006,+0.042]$ & 0.78 & 0.023 (0.028) \\
+LSTM+QTL $-$ its extractor & $-0.0090$ & 0.0049 & $-1.85$ (0.065) & $[-0.020,+0.002]$ (0.095) & $[-0.021,+0.004]$ & 1.04 & 0.015 (0.014) \\
+LSTM+QTL $-$ QTL-classical & $-0.0027$ & 0.0041 & $-0.67$ (0.505) & $[-0.011,+0.006]$ (0.515) & $[-0.014,+0.011]$ & 1.00 & 0.012 (0.011) \\
+LSTM+QTL $-$ QTL tensor-81 & $-0.0066$ & 0.0042 & $-1.60$ (0.111) & $[-0.015,+0.002]$ (0.106) & $[-0.019,+0.006]$ & 0.93 & 0.012 (0.012) \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\subsection{Frequency Spectrum and Angles of the Trained Circuits}
+\label{app:spectrum}
+
+The trained circuits use higher frequencies over the full period but behave almost like degree-1 maps on the angles they actually visit: 24\,\% of the readout variance lies at frequency 2 over the full period, yet the degree-1 tensor basis fits the visited range with $R^2=0.984$. For each of the 15 trained circuits of \texttt{LSTM+QNN}, the exact readouts $\langle Z_j\rangle$ were evaluated on the angles produced for the training and test rows (\path{exp34_circuit_spectrum.py}, part A). For the spectrum, each angle was swept over a full period $[0,2\pi)$ with the other three at the values of a test row, so the shares below describe the function on the whole torus; the least-squares fits that follow use only the angles the model actually visits (roughly 0.4--2.6\,rad, less than half a period), on which higher frequencies are well approximated by degree-1 terms. Split by the per-coordinate frequency of its Fourier components, the variance of the readout over the full period is: 68.2\,\%, 24.2\,\%, 6.7\,\%, 0.9\,\% of the variance lies at frequencies 1, 2, 3 and 4 (circuits with random weights: 59.6\,\%, 29.1\,\%, 9.9\,\%, 1.4\,\%). Least-squares fits on the training angles, evaluated on the test angles, give $R^2$ of 0.984 (degree-1 tensor basis, 81 functions; range 0.95--1.00), 0.987 (degree-2 tensor basis, 625 functions; 0.88--1.00), 0.850 (separable degree 2) and 0.854 (separable degree 4). Fitting the degree-1 tensor basis to circuits with random weights on the same angles gives 0.974 (0.94--1.00): the near-linearity per coordinate is a property of this encoding on the visited angles. For the median seed, the 1st, 50th and 99th percentiles of the test angles of the four qubits are 0.65, 0.37, 1.01 and 0.58; 1.72, 1.40, 1.86 and 1.45; and 2.58, 2.48, 2.62 and 2.29 rad; between 0 and 14\,\% of the test angles of a seed lie within $\pi/18$ of 0 or $\pi$.
+
+\subsection{Emulation and Substitution on Common Angles}
+\label{app:emulation}
+
+\path{exp52_emulation_substitution.py} uses the 15 trained \texttt{LSTM+QNN} models of \path{exp31_shot_noise.py} (\path{checkpoints/exp31/}; their test probabilities reproduce the archived ones to $10^{-6}$; mean AUC 0.660 against 0.659 for the core fits). \emph{Emulation}: the four readouts are evaluated on the grid $q_j\in\{2\pi m/9\}$, $m=0,\dots,8$, and a four-dimensional discrete Fourier transform gives the $9^4=6{,}561$ coefficients of each readout; this is exact because the two re-uploading layers bound the frequencies at 4 per angle. Evaluated on the test angles and passed through the trained LayerNorm and output layer, the reconstruction differs from the circuit by at most $2.6\times10^{-14}$ in the logits, and the AUC is identical for every seed. Keeping only frequencies $|k_j|\le1$ (or $\le2$) per angle loses 0.058 (0.011) AUC on average, with a maximum of 0.215 (0.070), and changes the readouts by up to 0.95 (0.64) on uniform angles. \emph{Substitution}: For each seed, we freeze the LSTM and the projection in evaluation mode and compute the angles of the training, validation and test rows once. On these angles we train the circuit (new random weights), Linear-4D, separable Fourier-2 and the 81- and 625-function tensor maps, each followed by LayerNorm and a linear output, with the loop of the paper (AdamW $5\times10^{-3}$, batch 16, at most 25 epochs, patience 6) and the seed of the frozen model. Every head of a seed shares its extractor, so the years$\times$seeds bootstrap draws seeds jointly. On the common angles of the substitution test (\Cref{tab:common_angles}), the original end-to-end circuit lies 0.008 below the 81-function map (CR2 $p=0.035$; the years$\times$seeds interval reaches zero).
+
+\begin{table}[htbp]
+\centering
+\caption{Heads trained on the frozen angles of each seed (15 seeds; 529 test rows). Original: the end-to-end \texttt{LSTM+QNN} of the same seed. Differences of 15-seed means with the primary CR2 interval and the years$\times$seeds bootstrap (seeds drawn jointly).}
+\label{tab:common_angles}
+{\small
+\begin{tabular}{lccc}
+\toprule
+Difference & $\hat\Delta$ & CR2 95\,\% CI ($p$) & Years$\times$seeds 95\,\% CI \\
+\midrule
+Original $-$ New circuit & $+0.0083$ & $[-0.002,+0.019]$ (0.122) & $[-0.006,+0.023]$ \\
+New circuit $-$ Linear-4D & $-0.0025$ & $[-0.015,+0.009]$ (0.663) & $[-0.017,+0.013]$ \\
+New circuit $-$ Fourier-2 & $-0.0124$ & $[-0.019,-0.006]$ (0.002) & $[-0.024,-0.001]$ \\
+New circuit $-$ Tensor-81 & $-0.0166$ & $[-0.025,-0.008]$ (0.001) & $[-0.030,-0.005]$ \\
+New circuit $-$ Tensor-625 & $-0.0154$ & $[-0.027,-0.004]$ (0.013) & $[-0.031,-0.002]$ \\
+Original $-$ Linear-4D & $+0.0058$ & $[-0.004,+0.016]$ (0.233) & $[-0.006,+0.018]$ \\
+Original $-$ Fourier-2 & $-0.0040$ & $[-0.014,+0.006]$ (0.408) & $[-0.016,+0.007]$ \\
+Original $-$ Tensor-81 & $-0.0082$ & $[-0.016,-0.001]$ (0.035) & $[-0.019,+0.002]$ \\
+Original $-$ Tensor-625 & $-0.0070$ & $[-0.015,+0.001]$ (0.074) & $[-0.020,+0.005]$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{All Models and Further Interface Variants}
+\label{app:variants}
+
+\Cref{tab:case_all} lists the 15-seed AUC of every model and control of the archived pipeline (refit: \Cref{S-tab:refit_models}), and \Cref{tab:controls_more} completes \Cref{tab:controls}: the penalized hybrid \texttt{LSTM+PI-QNN} and the separable Fourier-1, -3 and -4 controls, which repeat what Fourier-2 and the tensor bases show.
+
+\begin{table}[htbp]
+\centering
+\caption{All models and controls of the first panel: 15-seed test AUC (same 2{,}332 fitting rows; mean and sample SD; 529 test rows). Last column: difference to \texttt{LSTM+QNN}, descriptive. Controls in the bottom block, sorted by mean; in brackets the size of the map that replaces the circuit. The extractor of \texttt{LSTM+QTL}, \texttt{QTL-classical} and \texttt{QTL tensor-81} is the standalone LSTM of the same seed.}
+\label{tab:case_all}
+{\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{Mean AUC} & \textbf{SD} & \textbf{Gap to LSTM+QNN} \\
+\midrule
+Month$\times$station climatology & 0.6851 & -- & $+0.0264$ \\
+\midrule
+Random Forest (tuned) & 0.6784 & 0.0011 & $+0.0197$ \\
+XGBoost (tuned, early stopping) & 0.6684 & 0.0081 & $+0.0097$ \\
+Standalone LSTM & 0.6638 & 0.0051 & $+0.0051$ \\
+LSTM+QNN (24 quantum parameters) & 0.6587 & 0.0139 & $+0.0000$ \\
+LSTM+QTL & 0.6548 & 0.0097 & $-0.0039$ \\
+LSTM+PI-QNN (penalized variant) & 0.6539 & 0.0201 & $-0.0048$ \\
+\midrule
+Full Fourier-1 (81 features) & 0.6671 & 0.0054 & $+0.0084$ \\
+Fourier-1 (36) & 0.6638 & 0.0055 & $+0.0051$ \\
+Fourier-2 (68) & 0.6628 & 0.0037 & $+0.0041$ \\
+Fourier-3 (100) & 0.6627 & 0.0058 & $+0.0040$ \\
+Fourier-4 (132) & 0.6619 & 0.0069 & $+0.0032$ \\
+QTL tensor-81 (linear map on 81 features) & 0.6615 & 0.0062 & $+0.0028$ \\
+Full Fourier-2 (625 features) & 0.6613 & 0.0063 & $+0.0026$ \\
+QTL-classical (linear head) & 0.6575 & 0.0055 & $-0.0012$ \\
+Linear-4D control (20) & 0.6553 & 0.0040 & $-0.0034$ \\
+Frozen random circuit & 0.6466 & 0.0201 & $-0.0121$ \\
+Frozen zero-angle circuit & 0.6458 & 0.0167 & $-0.0129$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Archived pipeline: paired comparisons of the trained circuit of \texttt{LSTM+QNN} with Fourier surrogates and frozen circuits (15-seed means, 529 test rows; quantities as in \Cref{tab:qtl_paired}; refit in \Cref{S-tab:refit_interface,S-tab:refit_secondary}). Positive $\hat\Delta$: the control scores above the circuit. Secondary analysis: $p$-values unadjusted. Fourier-1, -3 and -4 and Full Fourier-2 against Fourier-2 in \Cref{tab:controls_more}.}
+\label{tab:controls}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Difference & $\hat\Delta$ & SE (DeLong) & $z$ ($p$) & CR2 95\,\% CI ($p$) & Years$\times$seeds 95\,\% CI & Cluster/iid & MDE CR2 (DeLong) \\
+\midrule
+Fourier-2 $-$ LSTM+QNN & $+0.0041$ & 0.0046 & $0.88$ (0.381) & $[-0.007,+0.015]$ (0.451) & $[-0.010,+0.018]$ & 1.12 & 0.016 (0.013) \\
+Full Fourier-1 $-$ LSTM+QNN & $+0.0084$ & 0.0045 & $1.85$ (0.064) & $[-0.004,+0.020]$ (0.158) & $[-0.005,+0.023]$ & 1.24 & 0.017 (0.013) \\
+Full Fourier-2 $-$ LSTM+QNN & $+0.0026$ & 0.0048 & $0.53$ (0.597) & $[-0.010,+0.015]$ (0.666) & $[-0.012,+0.019]$ & 1.20 & 0.017 (0.014) \\
+Frozen random $-$ LSTM+QNN & $-0.0121$ & 0.0038 & $-3.15$ (0.002) & $[-0.021,-0.003]$ (0.014) & $[-0.030,+0.005]$ & 1.15 & 0.013 (0.011) \\
+Frozen zero-angle $-$ LSTM+QNN & $-0.0129$ & 0.0041 & $-3.18$ (0.001) & $[-0.022,-0.004]$ (0.010) & $[-0.030,+0.003]$ & 1.08 & 0.013 (0.011) \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Further interface controls against the trained circuit of \texttt{LSTM+QNN} (columns as in \Cref{tab:controls}; secondary, unadjusted).}
+\label{tab:controls_more}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Difference & $\hat\Delta$ & SE (DeLong) & $z$ ($p$) & CR2 95\,\% CI ($p$) & Years$\times$seeds 95\,\% CI & Cluster/iid & MDE CR2 (DeLong) \\
+\midrule
+Fourier-1 $-$ LSTM+QNN & $+0.0051$ & 0.0045 & $1.12$ (0.262) & $[-0.006,+0.016]$ (0.349) & $[-0.009,+0.019]$ & 1.15 & 0.016 (0.013) \\
+Fourier-3 $-$ LSTM+QNN & $+0.0040$ & 0.0048 & $0.84$ (0.400) & $[-0.008,+0.016]$ (0.495) & $[-0.011,+0.019]$ & 1.20 & 0.017 (0.013) \\
+Fourier-4 $-$ LSTM+QNN & $+0.0032$ & 0.0050 & $0.63$ (0.526) & $[-0.012,+0.018]$ (0.664) & $[-0.012,+0.022]$ & 1.42 & 0.021 (0.014) \\
+Full Fourier-2 $-$ Fourier-2 & $-0.0015$ & 0.0030 & $-0.50$ (0.615) & $[-0.006,+0.003]$ (0.518) & $[-0.009,+0.006]$ & 0.76 & 0.007 (0.008) \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\subsection{Positive Control with a Planted Circuit Signal}
+\label{app:teacher}
+
+\path{exp38_teacher_control.py} keeps the real inputs, splits and scalers. Teacher angles are $q^\ast=\pi\,\sigma(1.5\,ZP)$, with $Z$ the inputs standardized with training statistics and $P$ a fixed $35\times4$ Gaussian projection; the teacher score is $s=w^\top\langle Z\rangle(q^\ast;W^\ast)$ for the circuit of \texttt{LSTM+QNN} with fixed random weights $W^\ast$ and readout $w$. Among 20 candidate teachers, number 12 was kept because the largest share of its score variance (89\,\%) lies outside a separable degree-4 Fourier basis. Labels are $y=\mathbf{1}[s+e>$ training 60th percentile$]$ with Gaussian noise $e$ whose scale (0.82 times the training SD of $s$) gives an oracle AUC of 0.846 on the test rows (test prevalence 0.389). In the \emph{interface} mode every head receives $q^\ast$ directly and consists of its map, LayerNorm and a linear output; in the \emph{end-to-end} mode the complete models of the paper are trained on the raw inputs and must also learn the projection. Five seeds per model, same training loop. The teacher score of this control has no LayerNorm, whereas every student head standardizes its four readouts before the linear output, so teacher and student are not of exactly the same form.
+
+\begin{table}[htbp]
+\centering
+\caption{Single-teacher positive control (the teacher selected among 20 for its non-separable signal; score without LayerNorm): test AUC (5 seeds) on labels generated by a teacher circuit, for heads that receive the teacher's four angles. Oracle: AUC of the teacher's noiseless score. Complete models trained on the raw inputs in \Cref{tab:teacher}.}
+\label{tab:teacher_single}
+{\small
+\begin{tabular}{lcc}
+\toprule
+\textbf{Head at the 4-angle interface} & \textbf{Mean AUC} & \textbf{SD} \\
+\midrule
+Oracle (teacher score) & 0.846 & -- \\
+\midrule
+Full Fourier-2 (625 tensor features) & 0.810 & 0.004 \\
+Full Fourier-1 (81 tensor features) & 0.804 & 0.005 \\
+Trained circuit & 0.706 & 0.025 \\
+Fourier-4 (separable) & 0.677 & 0.024 \\
+Fourier-2 (separable) & 0.655 & 0.015 \\
+Linear-4D map & 0.613 & 0.017 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Repeated control} (\path{exp50_teacher_grid.py}, interface mode). The teacher score is $s=w^\top\mathrm{LN}(\langle Z\rangle(q^\ast;W^\ast))$, with the same LayerNorm (without affine parameters) as the students; with this score candidate 0 has the largest non-separable share (0.83) and is the selected teacher. Configurations: candidates 0--3 (non-separable shares 0.83, 0.68, 0.57 and 0.80), none of them selected for its result, at oracle test AUCs of 0.70 and 0.85, and a second noise draw for candidate 0 (10 configurations); and two null configurations in which the labels are thresholded noise. Heads: trained circuit, Linear-4D, separable Fourier-2 and the 81-function tensor basis, 5 seeds each. For each contrast the paired difference of 5-seed mean AUCs is tested with CR2 and Bell--McCaffrey degrees of freedom over calendar years. The trained circuit is above Linear-4D in 6 of 10 configurations (never below), never above Fourier-2 (below it in 2), and below the tensor basis in all 10; under the two nulls no contrast excludes zero. Mean AUCs range from 0.54 to 0.75 for the circuit, 0.56 to 0.76 for Fourier-2 and 0.60 to 0.79 for the tensor basis (\path{local_exp50_teacher_grid.json}; \Cref{tab:teacher_archived}). This archived version used the short fixed training budget of \Cref{S-tab:core_spec} for every head; the refit (\Cref{M-sec:teacher}) repeats it with the searched settings, two further heads (Full Fourier-1 and -4), and the recovery criterion of the plan. When complete models must also learn the angles from the raw inputs, no model recovers the planted signal (AUC 0.59--0.62 for every model; \Cref{tab:teacher}), which is why the controls at the interface are the relevant ones.
+
+\begin{table}[htbp]
+\centering
+\caption{Archived pipeline, fixed budget: positive control repeated over four teachers (candidates 0--3, none selected for its result; teacher score through the same LayerNorm as the students), two signal strengths (weak and strong: oracle test AUC 0.70 and 0.85) and a second label draw for teacher 0, and two null configurations. Test AUC of 5-seed means for heads that receive the teacher's angles. $^{\downarrow}$: the control is below the trained circuit, $^{\uparrow}$: above it (primary CR2 interval of the paired difference excludes zero). Single-teacher version in \Cref{tab:teacher_single}; complete models trained on the raw inputs in \Cref{tab:teacher}.}
+\label{tab:teacher_archived}
+{\small
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Configuration} & \textbf{Oracle} & \textbf{Circuit} & \textbf{Linear-4D} & \textbf{Fourier-2} & \textbf{Tensor-81} \\
+\midrule
+Teacher 0, weak, draw 1 & 0.70 & 0.560 & 0.551 & 0.562 & 0.610$^{\uparrow}$ \\
+Teacher 0, weak, draw 2 & 0.70 & 0.584 & 0.582 & 0.590 & 0.629$^{\uparrow}$ \\
+Teacher 0, strong, draw 1 & 0.85 & 0.678 & 0.634$^{\downarrow}$ & 0.682 & 0.759$^{\uparrow}$ \\
+Teacher 0, strong, draw 2 & 0.85 & 0.682 & 0.640 & 0.685 & 0.754$^{\uparrow}$ \\
+Teacher 1, weak & 0.70 & 0.542 & 0.512 & 0.582$^{\uparrow}$ & 0.603$^{\uparrow}$ \\
+Teacher 1, strong & 0.85 & 0.671 & 0.624$^{\downarrow}$ & 0.717$^{\uparrow}$ & 0.761$^{\uparrow}$ \\
+Teacher 2, weak & 0.70 & 0.596 & 0.536$^{\downarrow}$ & 0.607 & 0.665$^{\uparrow}$ \\
+Teacher 2, strong & 0.85 & 0.727 & 0.608$^{\downarrow}$ & 0.706 & 0.779$^{\uparrow}$ \\
+Teacher 3, weak & 0.70 & 0.625 & 0.540$^{\downarrow}$ & 0.610 & 0.658$^{\uparrow}$ \\
+Teacher 3, strong & 0.85 & 0.752 & 0.567$^{\downarrow}$ & 0.759 & 0.791$^{\uparrow}$ \\
+\midrule
+Null, draw 1 & -- & 0.510 & 0.507 & 0.505 & 0.505 \\
+Null, draw 2 & -- & 0.490 & 0.496 & 0.498 & 0.457 \\
+\midrule
+Circuit above / below (of 10) & & & 6 / 0 & 0 / 2 & 0 / 10 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Positive control: test AUC (5-seed mean and SD) on labels generated by a teacher circuit. Left: heads given the teacher angles; right: complete models on the raw inputs.}
+\label{tab:teacher}
+{\small
+\begin{tabular}{lcc@{\hspace{2em}}lcc}
+\toprule
+\multicolumn{3}{c}{\textbf{Interface (teacher angles)}} & \multicolumn{3}{c}{\textbf{End to end (raw inputs)}} \\
+\textbf{Head} & \textbf{AUC} & \textbf{SD} & \textbf{Model} & \textbf{AUC} & \textbf{SD} \\
+\midrule
+Trained circuit & 0.706 & 0.025 & LSTM+QNN & 0.589 & 0.019 \\
+Linear-4D map & 0.613 & 0.017 & Linear-4D control & 0.589 & 0.004 \\
+Fourier-2 (separable) & 0.655 & 0.015 & Fourier-2 & 0.601 & 0.012 \\
+Fourier-4 (separable) & 0.677 & 0.024 & Fourier-4 & 0.623 & 0.028 \\
+Full Fourier-1 (81) & 0.804 & 0.005 & Full Fourier-1 & 0.590 & 0.006 \\
+Full Fourier-2 (625) & 0.810 & 0.004 & Full Fourier-2 & 0.616 & 0.034 \\
+ & &  & Standalone LSTM & 0.615 & 0.036 \\
+ & &  & Random Forest & 0.612 & 0.004 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Finite-Shot Inference}
+\label{app:shots}
+
+\path{exp31_shot_noise.py} refits the 15 seeds of \texttt{LSTM+QNN} (mean exact AUC 0.6599, against 0.6587 for the archived fits) and, for each seed and shot budget, samples the 16-outcome distribution of the circuit jointly 50 times, estimating each $\langle Z_j\rangle$ from the samples (\Cref{tab:shots}). With parameter-shift gradients, each training row and step would need 81 circuit evaluations: one forward pass, 48 for the 24 weights and 32 for the 16 encoding-gate occurrences through which the classical layers are trained; training on hardware was not simulated. The refit also measures re-execution: neural training on CPU is not bit-reproducible across software versions and thread settings, and within the pinned environment refitting the 15 seeds changed their mean AUC by 0.001, a third of the uncertainty of a 15-seed mean and an order of magnitude below the MDE.
+
+\begin{table}[htbp]
+\centering
+\caption{Finite-shot inference of \texttt{LSTM+QNN} (15 seeds, 50 repetitions per budget). Loss: exact minus finite-shot 15-seed mean AUC; worst seed: largest loss of one seed's mean over repetitions; shot SD of one model and of the seed mean.}
+\label{tab:shots}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{rcccccc}
+\toprule
+\textbf{Shots} & \textbf{Mean AUC} & \textbf{Loss} & \textbf{Worst seed} & \textbf{Shot SD, one model} & \textbf{Shot SD, seed mean} & \textbf{Shots per test pass} \\
+\midrule
+32 & 0.6309 & 0.0290 & 0.0442 & 0.0149 & 0.0032 & 16{,}928 \\
+100 & 0.6481 & 0.0118 & 0.0224 & 0.0103 & 0.0024 & 52{,}900 \\
+1000 & 0.6584 & 0.0016 & 0.0041 & 0.0044 & 0.0011 & 529{,}000 \\
+10000 & 0.6598 & 0.0001 & 0.0010 & 0.0014 & 0.0004 & 5{,}290{,}000 \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+% ============================================================
+\section{References and Second Panel: Tables}
+
+\subsection{Base Rates: Within-Station AUC and Station$\times$Month Label}
+\label{app:baserates}
+
+These tables support the base-rate paragraph of \Cref{M-sec:reference}; \Cref{tab:within} gives the within-station AUCs of the archived pipeline. With the station$\times$month label (\Cref{tab:stationmonth}) the 15-seed mean AUCs lie between 0.505 and 0.514, against 0.479 for the climatology, and no paired difference between models is distinguished from zero (DeLong $p\ge0.70$). That label removes the base rates from the training labels, but not by construction from the test labels. We therefore asked the same question with the original label, using an AUC over pairs of the same station and calendar month. The climatology scores exactly 0.5 on it, because it is constant within a cell. Every model scores 0.449--0.495 (year-block intervals include 0.5 for four of the five models; that of \texttt{LSTM+QNN}, $[0.423,0.497]$, lies just below; \path{exp49_review_minor.py}). The predictors therefore carry no detectable information about monthly exceedance beyond the seasonal cycle and the station.
+
+\begin{table}[htbp]
+\centering
+\caption{Pooled and within-station AUC (15-seed means, 529 test rows). Within-station AUC: positive--negative pairs of the same station only, per-station AUCs averaged with weights $n_{\text{pos}}n_{\text{neg}}$. SD: across seeds. Per-station AUC in the last four columns (test $n$: 220, 221, 37, 51).}
+\label{tab:within}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{Pooled AUC} & \textbf{Within-station AUC (SD)} & \textbf{Alicante} & \textbf{Barcelona} & \textbf{San Javier} & \textbf{Valencia} \\
+\midrule
+Month$\times$station climatology & 0.685 & 0.667 (--) & 0.696 & 0.648 & 0.575 & 0.651 \\
+\midrule
+Random Forest & 0.678 & 0.647 (0.002) & 0.690 & 0.620 & 0.513 & 0.594 \\
+XGBoost & 0.668 & 0.648 (0.014) & 0.682 & 0.625 & 0.529 & 0.623 \\
+Standalone LSTM & 0.664 & 0.634 (0.010) & 0.653 & 0.622 & 0.564 & 0.621 \\
+Linear-4D control & 0.655 & 0.623 (0.008) & 0.632 & 0.618 & 0.609 & 0.602 \\
+LSTM+QNN & 0.659 & 0.627 (0.022) & 0.653 & 0.608 & 0.600 & 0.609 \\
+LSTM+QTL & 0.655 & 0.627 (0.019) & 0.663 & 0.602 & 0.551 & 0.609 \\
+\bottomrule
+\end{tabular}}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Station$\times$month label: 15-seed test AUC and Brier skill after Platt recalibration on the validation partition, against the raw and the recalibrated climatology ($n$: seeds with BSS $>0$), with the year-block interval of the Brier difference to the recalibrated climatology (529 test rows, 37.8\,\% positive).}
+\label{tab:stationmonth}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{Mean AUC (SD)} & \textbf{BSS Platt vs raw clim.} ($n$) & \textbf{BSS Platt vs recal. clim.} ($n$) & $\Delta$\textbf{BS vs recal. [CI]} \\
+\midrule
+Month$\times$station climatology & 0.479 & -- & -- & -- \\
+\midrule
+Random Forest & 0.514 (0.005) & $+0.017$ (15) & $+0.006$ (15) & $[-0.004,+0.001]$ \\
+XGBoost & 0.510 (0.013) & $+0.015$ (15) & $+0.004$ (12) & $[-0.004,+0.002]$ \\
+Standalone LSTM & 0.510 (0.020) & $+0.015$ (15) & $+0.004$ (14) & $[-0.003,+0.002]$ \\
+Linear-4D control & 0.512 (0.015) & $+0.015$ (15) & $+0.004$ (14) & $[-0.004,+0.003]$ \\
+LSTM+QNN & 0.505 (0.018) & $+0.015$ (15) & $+0.004$ (13) & $[-0.003,+0.002]$ \\
+\bottomrule
+\end{tabular}}%
+}
+\end{table}
+
+\subsection{ECMWF SEAS5}
+\label{app:seas5}
+
+The download, the probability definitions and the summary are in \Cref{S-app:refs}. \Cref{tab:seas5_full} gives every forecast under both labels.
+
+\textbf{Increments.} Adding a model to a combination of SEAS5 and the climatology changes the AUC by $-0.008$ to $-0.001$ at lead 2 and by $-0.003$ to $+0.001$ at lead 1, with no primary interval excluding zero (CR2 $p\ge0.25$ at lead 2 and $p\ge0.62$ at lead 1; DeLong $p\ge0.31$; \Cref{tab:seas5_blends}). At lead 2 the estimated MDE of an increment is 0.010--0.019 AUC, per metric and unadjusted. A true increment of that size would have about 80\,\% power under this approximation, and the estimate is itself uncertain. The climatology remains the reference that a statistical model at this lead would first have to beat.
+
+\textbf{Lead 1.} Lead 1 starts on the first day of the target month and is released several days later, so it is a reference issued after the statistical models, not a demonstrated upper bound. SEAS5 then scores AUC 0.728, against 0.685 for the climatology and 0.678 for Random Forest (\Cref{tab:seas5_blends}). Its gain over the climatology, $+0.043$, is not resolved: the primary interval includes zero (CR2 $[-0.008,+0.095]$, $p=0.093$), although DeLong rejects the null ($p=0.034$). Random Forest and \texttt{LSTM+QNN} lie 0.050 and 0.070 below SEAS5; the second difference is resolved (CR2 $p=0.014$), the first is not (CR2 $[-0.102,+0.002]$, $p=0.056$). The dynamical forecast is the only predictor with detectable information beyond the base rates: with the station$\times$month label it scores 0.639, against 0.479 for the climatology ($+0.159$, CR2 $[+0.081,+0.237]$). Adding a statistical model to SEAS5 and the climatology at lead 1 changes the AUC by $-0.003$ to $+0.001$ ($p\ge0.62$), and replacing the climatology by a model in the combination does not change it either. With the pooled label, even the operational forecast at the most favorable lead is not resolvably better than the climatology with 529 test station-months.
+
+\begin{table}[htbp]
+\centering
+\caption{Learned models against the month$\times$station climatology (529 test rows). $\hat\Delta$: difference of 15-seed mean AUC (the climatology is a single scorer). CR2: the primary interval (Bell--McCaffrey degrees of freedom, calendar-year clusters); MDE: its 80\,\%-power minimum detectable difference. ECMWF SEAS5 at leads 1 and 2, the increments of each model over SEAS5 + climatology and the combinations that replace the climatology by a model in \Cref{tab:seas5_blends}. Secondary analysis: $p$-values unadjusted.}
+\label{tab:seas5}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Comparison & $\hat\Delta$ & CR2 95\,\% CI ($p$) & DeLong $p$ & Year-block 95\,\% CI & MDE (CR2) \\
+\midrule
+Random Forest $-$ climatology & $-0.0068$ & $[-0.033,+0.020]$ (0.594) & 0.574 & $[-0.030,+0.016]$ & 0.037 \\
+XGBoost $-$ climatology & $-0.0168$ & $[-0.041,+0.007]$ (0.162) & 0.144 & $[-0.037,+0.005]$ & 0.034 \\
+Standalone LSTM $-$ climatology & $-0.0213$ & $[-0.045,+0.003]$ (0.077) & 0.125 & $[-0.042,+0.001]$ & 0.034 \\
+Linear-4D control $-$ climatology & $-0.0298$ & $[-0.062,+0.002]$ (0.067) & 0.070 & $[-0.059,-0.001]$ & 0.045 \\
+LSTM+QNN $-$ climatology & $-0.0264$ & $[-0.055,+0.002]$ (0.064) & 0.050 & $[-0.052,+0.000]$ & 0.040 \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{SEAS5 and statistical models under both labels (529 test rows). AUC (15-seed SD for the models); BSS: Brier skill after Platt recalibration, against the climatology recalibrated in the same way.}
+\label{tab:seas5_full}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{\textbf{Pooled $P_{60}$ label}} & \multicolumn{2}{c}{\textbf{Station$\times$month label}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Forecast} & \textbf{AUC} & \textbf{BSS} & \textbf{AUC} & \textbf{BSS} \\
+\midrule
+Climatology & 0.685 & $+0.000$ & 0.479 & $+0.000$ \\
+SEAS5, quantile-corrected (specified) & 0.728 & $+0.051$ & 0.639 & $+0.061$ \\
+SEAS5, ensemble-mean anomaly & 0.623 & $-0.071$ & 0.637 & $+0.057$ \\
+SEAS5, uncorrected member count & 0.748 & $+0.089$ & -- & -- \\
+SEAS5 lead 2, quantile-corrected & 0.676 & $-0.016$ & 0.526 & $+0.005$ \\
+SEAS5 lead 2, ensemble-mean & 0.562 & $-0.117$ & 0.546 & $+0.010$ \\
+SEAS5 lead 2, uncorrected & 0.683 & $-0.006$ & -- & -- \\
+Random Forest & 0.678 (0.001) & -- & 0.514 (0.005) & -- \\
+XGBoost & 0.668 (0.008) & -- & 0.510 (0.013) & -- \\
+Standalone LSTM & 0.664 (0.005) & -- & 0.510 (0.020) & -- \\
+Linear-4D control & 0.655 (0.004) & -- & 0.512 (0.015) & -- \\
+LSTM+QNN & 0.659 (0.014) & -- & 0.505 (0.018) & -- \\
+Blend climatology+SEAS5 & 0.730 & $+0.060$ & 0.641 & $+0.065$ \\
+Blend RF+SEAS5 & 0.731 (0.001) & $+0.061$ & 0.638 (0.002) & $+0.060$ \\
+Blend LSTM+QNN+SEAS5 & 0.730 (0.003) & $+0.059$ & 0.637 (0.004) & $+0.060$ \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{SEAS5 at leads 2 and 1, increments and combinations (529 test rows; columns as in \Cref{tab:seas5}; \protect\path{exp55_review_closing.py}). Lead 2 is available before the target month; lead 1 is issued after the statistical models. Increment: SEAS5 + climatology + model against SEAS5 + climatology. Blend: logistic combination of the logits of the named model and of SEAS5 (the model replaces the climatology). Combinations fitted per seed on the validation partition. Secondary analysis: $p$-values unadjusted.}
+\label{tab:seas5_blends}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Comparison & $\hat\Delta$ & CR2 95\,\% CI ($p$) & DeLong $p$ & Year-block 95\,\% CI & MDE (CR2) \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{SEAS5 at lead 2 (operational: available before the target month)}} \\
+SEAS5 $-$ climatology (L2) & $-0.0095$ & $[-0.038,+0.019]$ (0.490) & 0.460 & $[-0.034,+0.015]$ & 0.040 \\
+Random Forest $-$ SEAS5 (L2) & $+0.0027$ & $[-0.025,+0.030]$ (0.838) & 0.869 & $[-0.021,+0.030]$ & 0.039 \\
+LSTM+QNN $-$ SEAS5 (L2) & $-0.0169$ & $[-0.047,+0.013]$ (0.253) & 0.331 & $[-0.044,+0.013]$ & 0.043 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{SEAS5 at lead 1 (issued after the statistical models)}} \\
+SEAS5 $-$ climatology (L1) & $+0.0433$ & $[-0.008,+0.095]$ (0.093) & 0.034 & $[-0.005,+0.086]$ & 0.072 \\
+Random Forest $-$ SEAS5 (L1) & $-0.0501$ & $[-0.102,+0.002]$ (0.056) & 0.021 & $[-0.094,-0.006]$ & 0.073 \\
+LSTM+QNN $-$ SEAS5 (L1) & $-0.0698$ & $[-0.123,-0.016]$ (0.014) & 0.001 & $[-0.116,-0.022]$ & 0.075 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Increment over SEAS5 + climatology at lead 2 (operational)}} \\
+Increment Random Forest (L2) & $-0.0013$ & $[-0.014,+0.011]$ (0.824) & 0.858 & $[-0.012,+0.011]$ & 0.018 \\
+Increment XGBoost (L2) & $-0.0077$ & $[-0.022,+0.006]$ (0.255) & 0.316 & $[-0.019,+0.006]$ & 0.019 \\
+Increment Standalone LSTM (L2) & $-0.0023$ & $[-0.009,+0.005]$ (0.501) & 0.595 & $[-0.009,+0.004]$ & 0.010 \\
+Increment Linear-4D control (L2) & $-0.0048$ & $[-0.016,+0.007]$ (0.393) & 0.412 & $[-0.015,+0.006]$ & 0.016 \\
+Increment LSTM+QNN (L2) & $-0.0030$ & $[-0.011,+0.005]$ (0.468) & 0.510 & $[-0.011,+0.005]$ & 0.012 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Increment over SEAS5 + climatology at lead 1}} \\
+Increment Random Forest (L1) & $-0.0004$ & $[-0.011,+0.010]$ (0.944) & 0.948 & $[-0.010,+0.009]$ & 0.015 \\
+Increment XGBoost (L1) & $-0.0030$ & $[-0.016,+0.010]$ (0.629) & 0.619 & $[-0.014,+0.009]$ & 0.018 \\
+Increment Standalone LSTM (L1) & $+0.0005$ & $[-0.007,+0.008]$ (0.874) & 0.891 & $[-0.006,+0.007]$ & 0.010 \\
+Increment Linear-4D control (L1) & $+0.0002$ & $[-0.011,+0.011]$ (0.976) & 0.976 & $[-0.009,+0.010]$ & 0.015 \\
+Increment LSTM+QNN (L1) & $-0.0000$ & $[-0.007,+0.007]$ (0.992) & 0.992 & $[-0.006,+0.007]$ & 0.010 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Combinations that replace the climatology by a model (lead 1)}} \\
+Blend RF $-$ blend climatology & $+0.0006$ & $[-0.008,+0.010]$ (0.882) & 0.877 & $[-0.008,+0.008]$ & 0.013 \\
+Blend XGBoost $-$ blend climatology & $-0.0002$ & $[-0.013,+0.012]$ (0.977) & 0.970 & $[-0.012,+0.011]$ & 0.018 \\
+Blend LSTM $-$ blend climatology & $+0.0007$ & $[-0.006,+0.007]$ (0.811) & 0.831 & $[-0.006,+0.008]$ & 0.009 \\
+Blend Linear-4D $-$ blend climatology & $+0.0008$ & $[-0.009,+0.010]$ (0.863) & 0.858 & $[-0.008,+0.010]$ & 0.014 \\
+Blend LSTM+QNN $-$ blend climatology & $+0.0002$ & $[-0.007,+0.007]$ (0.952) & 0.952 & $[-0.006,+0.008]$ & 0.010 \\
+Blend LSTM+QNN $-$ blend Linear-4D & $-0.0006$ & $[-0.006,+0.004]$ (0.806) & 0.744 & $[-0.005,+0.004]$ & 0.007 \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\subsection{Second Panel: Station$\times$Month Label}
+\label{app:panel2_tables}
+
+Under the station$\times$month label (36.9\,\% positive; climatology AUC 0.510) the models score as in \Cref{tab:panel2_sm} and no paired difference is distinguished from zero.
+
+\begin{table}[htbp]
+\centering
+\caption{Second panel, station$\times$month label (884 test rows): 15-seed mean AUC (SD) and paired comparisons (DeLong $p$, year-block 95\,\% interval, DeLong MDE).}
+\label{tab:panel2_sm}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lc@{\hspace{2em}}lcccc}
+\toprule
+\textbf{Model} & \textbf{AUC (SD)} & \textbf{Pair} & $\hat\Delta$ & $p$ & \textbf{Year-block CI} & \textbf{MDE} \\
+\midrule
+Random Forest & 0.499 (0.004) & RF $-$ LSTM & $-0.0197$ & 0.229 & $[-0.057,+0.019]$ & 0.046 \\
+XGBoost & 0.502 (0.012) & RF $-$ LSTM+QNN & $-0.0159$ & 0.407 & $[-0.060,+0.029]$ & 0.054 \\
+Standalone LSTM & 0.519 (0.023) & XGBoost $-$ LSTM+QNN & $-0.0132$ & 0.433 & $[-0.048,+0.023]$ & 0.047 \\
+Linear-4D control & 0.523 (0.015) & Linear-4D $-$ LSTM+QNN & $+0.0077$ & 0.588 & $[-0.027,+0.044]$ & 0.040 \\
+LSTM+QNN & 0.515 (0.027) & LSTM $-$ LSTM+QNN & $+0.0037$ & 0.765 & $[-0.018,+0.026]$ & 0.035 \\
+Fourier-2 & 0.520 (0.019) & Fourier-2 $-$ LSTM+QNN & $+0.0050$ & 0.584 & $[-0.018,+0.029]$ & 0.026 \\
+ &  & RF $-$ XGBoost & $-0.0027$ & 0.833 & $[-0.034,+0.027]$ & 0.035 \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+% ============================================================
+\section{First Design of the External Benchmark}
+\label{app:external_v1}
+
+\textbf{Design} (recorded before any fit, \path{audit/prediction_external.txt}; \path{exp53_external_benchmark.py}). California Housing (scikit-learn), 20{,}640 block groups and 8 features; target: median house value above the training median (1.608, in units of \$100{,}000). Clusters: cells of $0.25^\circ$ latitude by $0.25^\circ$ longitude (518 cells, from 1 to 1{,}494 rows); split by cell with seed 2026 into 259 training (7{,}669 rows), 77 validation (2{,}689) and 182 test cells (10{,}282). Models, 5 seeds: logistic regression on standardized features ($C=1$; deterministic), Random Forest (300 trees, minimum leaf 5), XGBoost (depth 6, learning rate 0.05, early stopping on the validation AUC) and a multilayer perceptron $(64,32)$ with early stopping. Primary procedure: CR2 with Bell--McCaffrey degrees of freedom over cells, on 5-seed means. Reference population: the 39 test cells with 10--60 rows (1{,}170 rows); small tests: 1{,}000 draws of 19 of them without replacement (423--735 rows, median 570). \Cref{tab:external} gives the results.
+
+\begin{table}[htbp]
+\centering
+\caption{External benchmark. Reference: the contrast on the 39 reference cells with its CR2 interval. Small tests (recorded design): share of the 1{,}000 draws of 19 of these cells in which the 95\,\% interval excludes zero (resolved) and in which it covers the reference difference. All test cells (post hoc): the contrast on the 182 test cells, and the coverage of that reference by small tests of 19 of the 182 cells, for which the finite-population factor is 0.95 instead of 0.72.}
+\label{tab:external}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+& \multicolumn{2}{c}{Reference (39 cells)} & \multicolumn{2}{c}{Resolved} & \multicolumn{2}{c}{Coverage} & \multicolumn{3}{c}{All 182 test cells (post hoc)} \\
+Contrast & $\hat\Delta$ & CR2 95\,\% CI & CR2 & DeLong & CR2 & DeLong & $\hat\Delta$ [CR2 CI] & Cov.\ CR2 & Cov.\ DeLong \\
+\midrule
+RF $-$ LR & $+0.024$ & $[-0.022,+0.071]$ & 0.036 & 0.609 & 0.978 & 0.628 & $+0.017$ $[-0.016,+0.049]$ & 0.960 & 0.408 \\
+XGB $-$ RF & $+0.028$ & $[+0.000,+0.055]$ & 0.105 & 0.870 & 0.941 & 0.618 & $-0.002$ $[-0.015,+0.011]$ & 0.976 & 0.431 \\
+MLP $-$ RF & $+0.007$ & $[-0.036,+0.050]$ & 0.002 & 0.476 & 0.998 & 0.547 & $-0.007$ $[-0.023,+0.009]$ & 0.978 & 0.452 \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\textbf{Recorded predictions.} P1 (Random Forest against logistic regression resolved in the reference, above the margin) failed: the difference is $+0.024$, but the 39 reference cells give a CR2 interval of $[-0.022,+0.071]$; the reference population was too small for the spatial dependence, a design error that the analysis keeps rather than corrects after the fact. P2 (power of CR2 for that contrast at least 0.80 and wrong signs at most 2.5\,\%) failed on power (0.036). Its wrong-sign part (none for CR2; 15.8\,\% for DeLong on the perceptron against Random Forest, relative to the fixed 39-cell reference) does not establish an error, because the sign of the reference is not determined for two of the three contrasts: XGBoost and the perceptron against Random Forest change sign between the 39 reference cells and all 182 test cells. P3 (CR2 coverage 0.93--0.97) failed: coverage is 0.941--0.998, conservative; most of the excess is the finite-population effect of drawing 19 of 39 cells, and with 19 of all 182 cells the coverage is 0.960--0.978 (post hoc). P4 held: the contrast within the margin is resolved by CR2 in 0.2\,\% of draws, and DeLong resolves every contrast more often than CR2. P5 held at the edge: the MDE predicted from the reference by $N^{-1/2}$ scaling is 1.37--1.40 times the empirical one ($2.80\times$ the standard deviation of the small-test estimates); a factor close to $1/\sqrt{1-19/39}=1.40$ is expected because the small tests draw half of a finite set of 39 cells, so the agreement says less about the scaling than the number suggests. The two reference populations also disagree: XGBoost is above Random Forest on the reference cells ($+0.028$) and not on all test cells ($-0.002$), a reminder that the reference is itself one clustered sample. Not done: a prospective evaluation, which needs data that do not exist yet.
+
+% ============================================================
+\section{Published QML Comparisons: Search and Screened Studies}
+\label{app:lit_search}
+
+\textbf{Search.} The reanalysis is illustrative and the search was targeted, not systematic. On 21 November 2026 the candidates were collected from three sources: the QML studies already cited in the main text; five web searches, whose queries are listed in \path{exp60_literature_reanalysis.py} (rainfall and weather classification; event classification in high-energy physics; medical diagnosis; fraud detection; chest radiographs), and the papers they returned; and binary-classification benchmarks in particle physics that compare a quantum model with BDT, SVM or neural baselines. No bibliographic database was searched, and studies were not screened in duplicate; the sample is therefore small and weighted towards particle physics, and it is not an estimate of how often published comparisons have a given property.
+
+\textbf{Inclusion.} A study enters \Cref{S-tab:literature} if it compares a quantum and a classical binary classifier on held-out test data and prints, for the same setting, the test size and the test AUC of both. 18 studies were read (arXiv versions): 4 report only regression errors, 9 do not meet the criterion (\Cref{tab:literature_screened}), and 5 enter, with 8 comparisons (best quantum against best classical model in the setting the authors emphasize). Two further candidates are not counted: arXiv 2503.23408 has been withdrawn by its authors and has no full text, and arXiv 2610.17027 reports, according to its abstract, the area under the precision--recall curve, not the ROC AUC that the criterion requires (its full text was not read). The five included studies are cited in their published versions, and the values were transcribed from the arXiv versions. Two studies were checked against their published versions: Heredge et al.\ (test size, the AUCs of Table~1 and the definition of their uncertainty) and Belis et al.\ (test size and all three AUC pairs; the published text does not state the class balance or whether the $\pm$ values are standard deviations or standard errors, and it gives the VQC more precisely as $0.662\pm0.015$). For Grossi et al., the published version confirms the wording (``similar'') and a test set of 1{,}000 records, but its AUC tables could not be extracted; the AUCs are those of the arXiv version. The row uses the counts of Table~I of the arXiv version, 521 genuine and 478 fraudulent test records (999, against 1{,}000 in the text of both versions; the difference does not change the rounded values of \Cref{S-tab:literature}). The split was run ``in five separate trials, preserving the same fraudulent to genuine transaction ratio'', and whether the trials share one test set is not stated; the row treats the AUCs as coming from one test set of 999, which gives the wider interval. Wu et al.\ and Kulkarni et al.\ are transcribed from arXiv; their published versions were not accessed, and only their bibliographic data were checked (Crossref).
+
+\textbf{Quantities.} For each comparison, the paired Hanley--McNeil standard error gives an approximate 95\,\% interval, the smallest equivalence margin the data would accept (the bound of \Cref{tab:tost}) and the MDE of \Cref{S-tab:hm_mde}. It uses the pooled test size, the mean of the two AUCs, the printed class balance (0.5 when not printed) and an AUC correlation of 0.75 or 0.5. Test cases are treated as independent, as in every one of these studies. Four of the studies print per-model uncertainties that can be set against this approximation, for one AUC on one test set. Wu et al.\ give standard deviations of 0.03--0.06 over their ten test sets of 100 events, against a Hanley--McNeil standard error of 0.042; the 0.001 of Heredge et al., a standard deviation divided by $\sqrt{10}$, implies 0.003 per test set of 10{,}000, against 0.004; Belis et al.\ give $\pm0.01$--0.02 over five test sets of 720 and Grossi et al.\ $\pm0.01$ over their trials, against 0.020 and 0.013, but neither states whether these are standard deviations or standard errors. The approximation is compatible with the spread the studies print: within the printed range (Wu et al.) or slightly above it (Heredge et al.) where the definition is known; this is a check of plausibility, not a confirmation. Two-decimal AUCs make a difference uncertain by up to $\pm0.01$, which adds to the smallest margins of those rows: in the worst case the six claims of similarity are compatible only with margins of $\pm0.020$ to $\pm0.046$. In Heredge et al.\ the ten test sets are drawn at random from one pool, so the pooled size of 100{,}000 overstates the independent information; with one test set of 10{,}000 the interval still excludes zero. The pooled size matters most for Wu et al., whose ten test sets of 100 events the authors describe as independent datasets without detailing how they were built: with one test set of 100 the ttH interval would include zero. The row therefore uses the pooled size of 1{,}000, as the authors' description supports, and does not carry the note of Heredge et al. \Cref{tab:literature_screened} lists the studies that were read but could not be used. One of them prints a test size without a classical AUC for that setting: the VQC of Terashi et al.\ (2020; arXiv 2002.09935), tested on 40 events (20 per class) with AUC 0.555, has an MDE of 0.18 for a paired difference. The four weather and climate studies of the main text (da Silva et al., Pastori et al., Fellner et al., Marchisio et al.) compare regression errors, for which an interval needs per-case predictions.
+
+\begin{table}[htbp]
+\centering
+\caption{Binary-classification QML studies screened but not used in \Cref{S-tab:literature}, with the reason.}
+\label{tab:literature_screened}
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}X@{}}
+\toprule
+\textbf{Study} & \textbf{Reason} \\
+\midrule
+Terashi et al.\ (2020), arXiv 2002.09935 & VQC: no classical AUC at the same setting (MDE in the text); QCL: AUCs only in figures (``comparable'') \\
+Wu et al.\ (2021b), arXiv 2104.05059 & AUCs only in figures \\
+Blance and Spannowsky (2021), arXiv 2010.07335 & Accuracy only; classical baseline shown only as a ROC curve \\
+Gianelle et al.\ (2022), arXiv 2202.13943 & Tagging power; test sets of 40{,}000 and 290{,}000 jets; values only in figures \\
+Alvi et al.\ (2023), arXiv 2206.08391 & Anomaly detection; AUC only in a figure; no advantage found \\
+Schuhmacher et al.\ (2023), arXiv 2301.10787 & Validation AUC; test-set size not printed \\
+Bowles et al.\ (2024), arXiv 2403.07059 & Test accuracy on mostly synthetic data; no uncertainty for the differences \\
+El Alami et al.\ (2024), arXiv 2412.19441 & No classical baseline \\
+Tudisco et al.\ (2025), arXiv 2505.20804 & Precision and recall only; test size not printed \\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+\section{Changes from the Earlier Version of the Analysis}
+\label{app:v1}
+% ============================================================
+
+The earlier version (archived in \path{results_v1/}) differed in its data pipeline and software environment:
+\begin{itemize}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item an inner join of the five daily files built the monthly panel, so a day missing in any variable removed its precipitation, and 23\,\% of the test station-months (7.5\,\% of the training ones) were labeled from incomplete totals;
+\item missing precipitation and sunshine were set to zero, and covariates were filled forward and backward over any gap;
+\item months with fewer than 10 joined days were dropped and the remaining months concatenated into windows;
+\item ET$_0$ used a constant wind;
+\item the tree ensembles had manual hyperparameters (an automated Random Forest search moved the AUC by 0.002);
+\item runs used scikit-learn 1.6.1 or 1.9.1 and unrecorded XGBoost versions.
+\end{itemize}
+That version also reported a full label audit (eight label scenarios), runs in a canonical pipeline with other architectures (logistic regression, gradient boosting, a quantum-kernel SVM, encoding and bottleneck ablations) and a degradation-based positive control; these are not repeated here. \Cref{tab:v1v2} compares the headline numbers.
+
+\begin{table}[htbp]
+\centering
+\caption{Headline numbers of the earlier version (v1) and of this version (v2).}
+\label{tab:v1v2}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lcc}
+\toprule
+\textbf{Quantity} & \textbf{v1} & \textbf{v2} \\
+\midrule
+Test cases; $P_{60}$ & 528; 28.1\,mm & 529; 29.9\,mm \\
+Climatology AUC & 0.681 & 0.685 \\
+Random Forest / XGBoost / LSTM (15-seed AUC) & 0.683 / 0.662 / 0.668 & 0.678 / 0.668 / 0.664 \\
+LSTM+QNN / LSTM+QTL & 0.663 / 0.664 & 0.659 / 0.655 \\
+RF $-$ LSTM+QNN ($p$ DeLong; cluster/iid) & $+0.020$ (0.074; 0.57) & $+0.020$ (0.088; 0.72) \\
+RF $-$ LSTM ($p$) & $+0.015$ (0.189) & $+0.015$ (0.186) \\
+RF $-$ XGBoost ($p$) & $+0.021$ (0.054) & $+0.010$ (0.205) \\
+Full Fourier-1 $-$ LSTM+QNN ($p$) & $+0.013$ (0.003; resolved) & $+0.008$ (0.064; not resolved) \\
+Linear-4D $-$ LSTM+QNN & $-0.009$ & $-0.003$ \\
+SEAS5 lead 1 $-$ climatology (year-block CI) & $+0.050$ $[+0.011,+0.081]$, resolved & $+0.043$ $[-0.005,+0.086]$, not resolved \\
+Random Forest Brier skill (as trained) & $-0.008$ & $-0.046$ \\
+Second panel: RF $-$ XGBoost; LSTM $-$ LSTM+QNN & $+0.031$, $+0.014$ (both resolved) & $+0.004$, $+0.011$ (neither resolved) \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+\clearpage
+
+\begin{thebibliography}{99}
+
+\bibitem[Bell \& McCaffrey(2002)]{bell2002}
+Bell, R. M., \& McCaffrey, D. F. (2002). Bias reduction in standard errors for linear regression with multi-stage samples. \textit{Survey Methodology}, 28(2), 169--181.
+
+\bibitem[Lakens(2017)]{lakens2017}
+Lakens, D. (2017). Equivalence tests: A practical primer for $t$ tests, correlations, and meta-analyses. \textit{Social Psychological and Personality Science}, 8(4), 355--362. \url{https://doi.org/10.1177/1948550617697177}
+
+\bibitem[Schuirmann(1987)]{schuirmann1987}
+Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. \textit{Journal of Pharmacokinetics and Biopharmaceutics}, 15(6), 657--680. \url{https://doi.org/10.1007/BF01068419}
+
+\bibitem[Webb(2023)]{webb2023}
+Webb, M. D. (2023). Reworking wild bootstrap-based inference for clustered errors. \textit{Canadian Journal of Economics}, 56(3), 839--858. \url{https://doi.org/10.1111/caje.12661}
+
+\end{thebibliography}
+
+\end{document}

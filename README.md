@@ -1,6 +1,6 @@
-# Limits of Resolution in Small Machine-Learning Benchmarks
+# When Can a Small Benchmark Tell Two Models Apart?
 
-Code, data and reproducibility package for **"Limits of Resolution in Small Machine-Learning Benchmarks: Calibrated Inference for Clustered Test Sets"** (Enrique Real, ORCID [0009-0006-3862-9797](https://orcid.org/0009-0006-3862-9797)).
+Code, data and reproducibility package for **"When Can a Small Benchmark Tell Two Models Apart? A Protocol and Software for Clustered Test Sets" (formerly "Limits of Resolution in Small Machine-Learning Benchmarks", the name that the repository and the earlier Zenodo records keep)** (Enrique Real, ORCID [0009-0006-3862-9797](https://orcid.org/0009-0006-3862-9797)).
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24451522.svg)](https://doi.org/10.5281/zenodo.24451522)
 [![CI](https://github.com/enriquerb32/limits-of-resolution-qml/actions/workflows/ci.yml/badge.svg)](https://github.com/enriquerb32/limits-of-resolution-qml/actions/workflows/ci.yml)
@@ -15,7 +15,7 @@ Code, data and reproducibility package for **"Limits of Resolution in Small Mach
 > [!IMPORTANT]
 > This is **version 2** of the paper and code (corrected data pipeline, tuned baselines, pinned environment; see [What changed in v2](#2-what-changed-in-v2)). The archived results of the original version (v1) are kept unchanged in `results_v1/`.
 >
-> **Paper:** [`paper/main.pdf`](paper/main.pdf) · **Supplement:** [`paper/supp.pdf`](paper/supp.pdf)
+> **Paper:** [`paper/main.pdf`](paper/main.pdf) · **Supplement:** [`paper/supp.pdf`](paper/supp.pdf) · **Archived analyses:** [`paper/archived_analyses.pdf`](paper/archived_analyses.pdf)
 
 The repository has two parts:
 
@@ -80,10 +80,22 @@ print("year-block CI", percentile_ci(block), "years x seeds CI", percentile_ci(t
 print("jackknife", jackknife_delta(y, rf, hybrid, years).ci())
 ```
 
+Is the interval calibrated on this test design? (no model needed; a few seconds without strata)
+
+```python
+from qml_resolution import calibrate_design, stratum_base_rates
+
+for c in calibrate_design(years, y.mean()):                      # 1,000 simulated test sets per row
+    print(f"{c.scenario:26s} delta={c.delta:.2f}  coverage CR2 {c.coverage_cr2:.3f}  DeLong {c.coverage_delong:.3f}")
+# With strata, e.g. stations: calibrate_design(years, stratum_base_rates(y, stations), stations, ordered=True)
+# also gives the within-stratum AUC and the rule that needs both metrics.
+```
+
 | Module | Contents |
 |---|---|
 | `qml_resolution.auc` | `rank_auc`, `delong_components`, `delong_covariance`, `paired_delong` (one run or S seeds per model) |
 | `qml_resolution.resampling` | `cluster_bootstrap_aucs`, `cluster_bootstrap_delta` (paired; optional seed resampling), `jackknife_delta`, `percentile_ci` |
+| `qml_resolution.calibration` | `calibrate_design` (coverage, false positives and power of CR2 and DeLong on simulated test sets with the layout of the study; item 3 of the protocol), `Scenario`, `default_scenarios`, `stratum_base_rates` |
 | `qml_resolution.power` | `mde`, `mde_factor`, `hanley_mcneil_se`, `paired_mde_hanley_mcneil`, `seed_share` |
 
 ---
@@ -180,12 +192,15 @@ Plan: `audit/refit_plan_v3.txt` (doi:10.5281/zenodo.24466944). The run used a cl
 | `tab:teacher_main` | Planted circuit signals, recovery criterion | `results/refit_v3/teacher_summary.json` | `exp67_teacher_v3.py --combine` |
 | `tab:refit_search` | Selected settings and epochs run | `results/refit_v3/search_*.json`, `final_*.json` | `exp66_refit_v3.py --step search/final` |
 | `tab:refit_models`, `tab:refit_interface`, `tab:refit_secondary`, `tab:refit_clim`, `tab:refit_brier` | Full refit tables of the supplement | `results/refit_v3/analysis.json` | `exp68_refit_v3_analysis.py`; rows: `scripts/make_refit_tables.py` |
+| — | Station, month, year and label of the 533 test rows, in prediction order (added after the run, not in the manifest) | `results/refit_v3/test_rows.csv` | `export_refit_v3_test_rows.py` (needs the raw daily records; checks the order against `analysis.json`) |
+| `tab:paired_delong` | DeLong p-values and MDEs of the main paired table | `results/refit_v3/analysis.json` | `exp68_refit_v3_analysis.py` |
+| `tab:cr2_seeds` | CR2 with the seed variance added, on the refit contrasts (not in the plan) | `results/local_exp75_cr2_plus_seeds.json` | `exp75_cr2_plus_seeds.py` (seconds; reads `analysis.json` only) |
 | `tab:refit_vs_archived` | Archived pipeline against the refit on the 529 common windows | `results/local_exp69_archived_vs_refit_v3.json` | `exp69_archived_vs_refit_v3.py --v3 <refit results/>` |
 | §3.3, §5.4, S deviation (viii) | Joint-$p$ Holm sensitivity (max of the two co-primary $p$-values; not in the plan) | `results/local_exp70_joint_holm.json` | `exp70_joint_holm.py` (reads `results/refit_v3/analysis.json` only) |
 
 ### 6.2 Archived pipeline, design calibrations and external benchmark
 
-Items are given by their LaTeX label in `paper/main.tex` (M) or `paper/supp.tex` (S), so that they do not change when tables are renumbered. `run_v2.ps1` runs the whole chain (training needs the raw AEMET records). Each row is checked by `tests/manuscript/test_v2_tables.py` unless stated.
+Items are given by their LaTeX label in `paper/main.tex` (M), `paper/supp.tex` (S) or the record of archived analyses `paper/archived_analyses.tex` (A), so that they do not change when tables are renumbered. `run_v2.ps1` runs the whole chain (training needs the raw AEMET records). Each row is checked by `tests/manuscript/test_v2_tables.py` unless stated.
 
 | Paper item | What it is | Archived output | Computed by (no training) | Predictions from (training) |
 |---|---|---|---|---|
@@ -196,44 +211,48 @@ Items are given by their LaTeX label in `paper/main.tex` (M) or `paper/supp.tex`
 | M `fig:design` | Study design: windows per station and year, test-year clusters | `results/panel_causal_windows.csv`, `paper/figs/fig_design.pdf` | `scripts/make_design_plot.py` | `LOR_DATASET=v2 V2_CAUSAL=1 export_causal_windows.py` (needs the daily data) |
 | Earlier forest plot (archived pipeline; replaced by `fig:paired_ci`, see 6.1) | Forest plot of the archived paired tables | not in the paper | `scripts/make_forest_plot.py` | — |
 | M `fig:calibration` | Calibration of the candidate procedures | `paper/figs/fig_calibration.pdf` | `scripts/make_calibration_plot.py` | — |
-| S `fig:sensitivity` | Sensitivity of the resolved verdicts to the robustness checks | `paper/figs/fig_sensitivity.pdf` | `scripts/make_sensitivity_plot.py` | — |
+| A `fig:sensitivity` | Sensitivity of the resolved verdicts to the robustness checks | `paper/figs/fig_sensitivity.pdf` | `scripts/make_sensitivity_plot.py` | — |
 | M `fig:clusters_rows`, `sec:design` | Clusters against rows: normal-approximation MDE (Monte Carlo SD) by number of clusters and rows per cluster | `results/local_exp54_power_clusters_rows.json` | `exp54_power_clusters_rows.py`; figure: `scripts/make_clusters_rows_plot.py` | — |
-| S `tab:seas5`, `tab:seas5_blends` | References under the primary procedure: models against the climatology (`tab:seas5`); SEAS5 at both leads, incremental and replacement combinations (`tab:seas5_blends`) | `results/local_exp55_review_closing.json` (`seas5`), `local_exp42_v2_summary.json`, `local_exp49_review_minor.json` | `exp55_review_closing.py` | — |
+| A `tab:seas5`, `tab:seas5_blends` | References under the primary procedure: models against the climatology (`tab:seas5`); SEAS5 at both leads, incremental and replacement combinations (`tab:seas5_blends`) | `results/local_exp55_review_closing.json` (`seas5`), `local_exp42_v2_summary.json`, `local_exp49_review_minor.json` | `exp55_review_closing.py` | — |
 | S `tab:panel2`, MDE CR2 column | CR2 resolution of the second panel against the scaled first-panel value | `results/local_exp55_review_closing.json` (`panel2_mde`) | `exp55_review_closing.py` | — |
-| S `tab:causal`, Linear-4D row of `tab:lookahead` | Primary families on the causal refits (529 common and 533 own rows), Holm, 1–3-year clusters | `results/local_exp55_review_closing.json` (`causal`) | `exp55_review_closing.py` | `run_v2.ps1` steps `03b_core_causal`, `03c_linear4d_causal` |
+| A `tab:causal`, Linear-4D row of `tab:lookahead` | Primary families on the causal refits (529 common and 533 own rows), Holm, 1–3-year clusters | `results/local_exp55_review_closing.json` (`causal`) | `exp55_review_closing.py` | `run_v2.ps1` steps `03b_core_causal`, `03c_linear4d_causal` |
 | S `app:panel2` (lookahead); M `sec:replication` | Truncation test of the second panel; `tab:panel2` without the two windows eligible only with later data | `results/local_exp56_panel2_truncation.json`, `results/exp56_panel2_truncation_rows.csv` | `LOR_DATASET=v2 exp56_panel2_truncation.py` (~1.5 h) | — |
-| M `tab:verdicts` | Summary of the verdicts: evidence, robustness and status | — (compiled from the tables and figures it cites) | — | — |
-| M `sec:design`; S `tab:mde_ci`, `tab:tost` | Uncertainty of the CR2 MDE ($\chi^2_\nu$ and year bootstrap); TOST at $\pm0.01$ of the circuits against their interface controls | `results/local_exp57_mde_ci_equivalence.json` | `exp57_mde_ci_equivalence.py` (~1 min) | — |
+| S `tab:verdicts` | Summary of the verdicts: evidence, robustness and status | — (compiled from the tables and figures it cites) | — | — |
+| M `sec:design`; A `tab:mde_ci`, `tab:tost` | Uncertainty of the CR2 MDE ($\chi^2_\nu$ and year bootstrap); TOST at $\pm0.01$ of the circuits against their interface controls | `results/local_exp57_mde_ci_equivalence.json` | `exp57_mde_ci_equivalence.py` (~1 min) | — |
 | S `tab:hm_mde` | Hanley–McNeil MDE by test size and prevalence | — | `qml_resolution.paired_mde_hanley_mcneil` | — |
-| S `fig:resolution`, `tab:resolution` | Empirical resolution curve (supplement) | `results/local_exp43_v2_tables.json` (`resolution_curve`) | `exp43_v2_tables.py results`; figure: `scripts/make_resolution_plot.py` | as `tab:case_all` |
-| S `tab:case_all` | 15-seed AUC of every model and control | `results/local_exp42_v2_summary.json` (`models`) | `exp42_v2_summary.py results` | `exp17`, `exp27_controls.py`, `exp30_fourier_full.py` |
-| S `tab:controls`, `tab:controls_more`, `tab:qtl_paired` | `LSTM+QNN` against Random Forest, the LSTM, Linear-4D, Fourier surrogates and frozen circuits (`tab:controls`, `tab:controls_more`); `LSTM+QTL` and its controls (`tab:qtl_paired`) | `results/local_exp42_v2_summary.json` (`pairs`) | `exp42_v2_summary.py results` | as `tab:case_all` |
-| S `tab:teacher_single` | Positive control: heads given the angles of a teacher circuit | `results/local_exp38_teacher_control_interface.json` | — | `exp38_teacher_control.py --mode interface --seeds 5` |
-| S `tab:brier` | Brier score, skill and calibration, raw and Platt | `results/local_exp43_v2_tables.json` (`brier_raw`, `recal_orig`) | `exp43_v2_tables.py results` | `exp28_labels_recalibration.py --label orig` |
-| S `tab:within` | Pooled and within-station AUC | `results/local_exp43_v2_tables.json` (`within_station`) | `exp43_v2_tables.py results` | as `tab:case_all` |
-| S `tab:stationmonth` | Station × month label | `results/local_exp43_v2_tables.json` (`recal_stationmonth`) | `exp43_v2_tables.py results` | `exp28_labels_recalibration.py --label stationmonth` |
-| S `tab:seas5_full`; inputs of `tab:seas5` and `tab:seas5_blends` | SEAS5 scores, DeLong and block intervals | `results/local_exp33_seas5_orig.json` | `exp33_seas5_reference.py --label orig --step analyze` | `--step score` (members in `data/seas5/`) |
-| S `tab:panel2`, `tab:panel2_sm` | Second panel | `results/local_exp32_panel2_med2v2.json` (`pooled`), `results/panel2/med2v2/panel_monthly.csv` | `exp32_second_panel.py --tag med2v2 --step analyze` | `--step etl`, `--step train` |
-| S `tab:controls`, `tab:qtl_paired`: primary column | CR2 interval and $p$ with Bell–McCaffrey df | `results/local_exp42_v2_summary.json` (`ci_cr2`, `p_cr2`) | `exp42_v2_summary.py results` | — |
-| S `sec:lookahead`, `tab:lookahead` | Truncation test, interpolation reach, label completeness, causal refits | `results/local_exp47_truncation_audit.json`, `results/exp47_truncation_rows.csv` | `exp47_truncation_audit.py` (~1.5 h), then `exp51_review_extras.py` | causal neural runs: `exp17 ... --out-dir results/causal` with `V2_CAUSAL=1` |
+| A `fig:resolution`, `tab:resolution` | Empirical resolution curve (supplement) | `results/local_exp43_v2_tables.json` (`resolution_curve`) | `exp43_v2_tables.py results`; figure: `scripts/make_resolution_plot.py` | as `tab:case_all` |
+| A `tab:case_all` | 15-seed AUC of every model and control | `results/local_exp42_v2_summary.json` (`models`) | `exp42_v2_summary.py results` | `exp17`, `exp27_controls.py`, `exp30_fourier_full.py` |
+| A `tab:controls`, `tab:controls_more`, `tab:qtl_paired` | `LSTM+QNN` against Random Forest, the LSTM, Linear-4D, Fourier surrogates and frozen circuits (`tab:controls`, `tab:controls_more`); `LSTM+QTL` and its controls (`tab:qtl_paired`) | `results/local_exp42_v2_summary.json` (`pairs`) | `exp42_v2_summary.py results` | as `tab:case_all` |
+| A `tab:teacher_single` | Positive control: heads given the angles of a teacher circuit | `results/local_exp38_teacher_control_interface.json` | — | `exp38_teacher_control.py --mode interface --seeds 5` |
+| A `tab:brier` | Brier score, skill and calibration, raw and Platt | `results/local_exp43_v2_tables.json` (`brier_raw`, `recal_orig`) | `exp43_v2_tables.py results` | `exp28_labels_recalibration.py --label orig` |
+| A `tab:within` | Pooled and within-station AUC | `results/local_exp43_v2_tables.json` (`within_station`) | `exp43_v2_tables.py results` | as `tab:case_all` |
+| A `tab:stationmonth` | Station × month label | `results/local_exp43_v2_tables.json` (`recal_stationmonth`) | `exp43_v2_tables.py results` | `exp28_labels_recalibration.py --label stationmonth` |
+| A `tab:seas5_full`; inputs of `tab:seas5` and `tab:seas5_blends` | SEAS5 scores, DeLong and block intervals | `results/local_exp33_seas5_orig.json` | `exp33_seas5_reference.py --label orig --step analyze` | `--step score` (members in `data/seas5/`) |
+| S `tab:panel2`, A `tab:panel2_sm` | Second panel | `results/local_exp32_panel2_med2v2.json` (`pooled`), `results/panel2/med2v2/panel_monthly.csv` | `exp32_second_panel.py --tag med2v2 --step analyze` | `--step etl`, `--step train` |
+| A `tab:controls`, `tab:qtl_paired`: primary column | CR2 interval and $p$ with Bell–McCaffrey df | `results/local_exp42_v2_summary.json` (`ci_cr2`, `p_cr2`) | `exp42_v2_summary.py results` | — |
+| S `sec:lookahead`, A `tab:lookahead` | Truncation test, interpolation reach, label completeness, causal refits | `results/local_exp47_truncation_audit.json`, `results/exp47_truncation_rows.csv` | `exp47_truncation_audit.py` (~1.5 h), then `exp51_review_extras.py` | causal neural runs: `exp17 ... --out-dir results/causal` with `V2_CAUSAL=1` |
 | S `tab:primary_cal` | Calibration of the primary procedure; two-year clusters | `results/local_exp48_primary_calibration.json`, `..._2yr.json` | `exp48_primary_calibration.py --reps 600 --B 299` (~2.5 h) | — |
 | M `sec:simulation`; S `tab:within_cal` | Calibration of the within-station AUC and the intersection–union rule on the 533-row refit mask (not in the plan) | `results/local_exp71_within_calibration.json` | `exp71_within_calibration.py --reps 4000` (~7 min) | `LOR_DATASET=v2 V2_CAUSAL=1` (builds the refit test mask) |
-| M `sec:reference`; S `app:baserates`, `app:seas5`, `app:noise_budget` | Within station×month AUC, SEAS5 + climatology increments, analytic population AUC | `results/local_exp49_review_minor.json` | `exp49_review_minor.py` | — |
-| S `tab:teacher_archived` | Teachers × strengths × draws, null | `results/local_exp50_teacher_grid.json` | `exp50_teacher_grid.py --seeds 5` (~3 h) | — |
+| M `sec:reference`; A `app:baserates`, `app:seas5`; S `app:noise_budget` | Within station×month AUC, SEAS5 + climatology increments, analytic population AUC | `results/local_exp49_review_minor.json` | `exp49_review_minor.py` | — |
+| A `tab:teacher_archived` | Teachers × strengths × draws, null | `results/local_exp50_teacher_grid.json` | `exp50_teacher_grid.py --seeds 5` (~3 h) | — |
 | M `sec:reference`, `sec:replication`; S `app:fewclusters` | CR2 for the SEAS5 contrasts and for the second panel; clusters of 1–3 consecutive years | `results/local_seas5_cr2.json`, `results/local_panel2_cr2.json`, `results/local_cr2_block_sensitivity.json` | `exp51_review_extras.py` | — |
-| S `app:emulation`, `tab:common_angles` | Exact emulation of the 15 trained circuits from a 9⁴ grid; heads trained on the frozen angles of each seed | `results/local_exp52_emulation_substitution.json`, `results/json/results_exp52_common_angles_probs.npz` | `exp52_emulation_substitution.py --part E S` (~2.5 h; needs `checkpoints/exp31/`) | — |
-| M `sec:external`; S `tab:external` | External benchmark (California Housing, spatial cells); design recorded in `audit/prediction_external.txt` before any fit | `results/local_exp53_external_benchmark.json` | `exp53_external_benchmark.py` (~10 min; data downloaded to `data/external/`, not redistributed) | — |
+| A `app:emulation`, `tab:common_angles` | Exact emulation of the 15 trained circuits from a 9⁴ grid; heads trained on the frozen angles of each seed | `results/local_exp52_emulation_substitution.json`, `results/json/results_exp52_common_angles_probs.npz` | `exp52_emulation_substitution.py --part E S` (~2.5 h; needs `checkpoints/exp31/`) | — |
+| M `sec:external`; A `tab:external` | External benchmark (California Housing, spatial cells); design recorded in `audit/prediction_external.txt` before any fit | `results/local_exp53_external_benchmark.json` | `exp53_external_benchmark.py` (~10 min; data downloaded to `data/external/`, not redistributed) | — |
 | M `sec:external`; S `tab:mde_decomp` | Post hoc decomposition of the a priori MDE of the semi-synthetic benchmark: unequal cluster sizes (`qml_resolution.design_effect`), Hanley–McNeil vs DeLong, implied intraclass correlation (not in the record) | `results/local_exp72_mde_unequal_clusters.json` | `exp72_mde_unequal_clusters.py` (seconds; reads the archived exp65 outputs only) | — |
 | S `app:fewclusters` (influential years); `tab:panel2`, primary column | Influential years for the primary verdicts; CR2 on the second panel | `results/local_cr2_leave_one_year.json`, `results/local_panel2_cr2.json` | `exp51_review_extras.py` | — |
-| S `tab:brier_inference` | CR2 inference on the Brier score, as trained and after Platt recalibration; Holm within the primary families | `results/local_exp58_brier_inference.json` | `exp58_brier_inference.py` (`qml_resolution.cluster_robust_brier_delta`) | — |
-| M `sec:literature`; S `tab:literature`, `tab:literature_screened` | Published QML-versus-classical AUC comparisons: approximate 95 % interval, smallest equivalence margin and MDE (paired Hanley–McNeil at the printed test size); search, inclusion and studies screened but not usable | `results/local_exp60_literature_reanalysis.json` | `exp60_literature_reanalysis.py` (values transcribed from the arXiv versions and search queries, listed in the script) | — |
+| A `tab:brier_inference` | CR2 inference on the Brier score, as trained and after Platt recalibration; Holm within the primary families | `results/local_exp58_brier_inference.json` | `exp58_brier_inference.py` (`qml_resolution.cluster_robust_brier_delta`) | — |
+| M `sec:conclude`; S `tab:literature`, A `tab:literature_screened` | Published QML-versus-classical AUC comparisons: approximate 95 % interval, smallest equivalence margin and MDE (paired Hanley–McNeil at the printed test size); search, inclusion and studies screened but not usable | `results/local_exp60_literature_reanalysis.json` | `exp60_literature_reanalysis.py` (values transcribed from the arXiv versions and search queries, listed in the script) | — |
 | **Limitations** (pressure records) | AEMET OpenData against the datosclima-based panel: daily pressure of San Javier and Valencia, 2008–2026 | `results/local_exp59_aemet_opendata_pressure.csv` | — | `exp59_aemet_opendata_check.py` (needs an AEMET OpenData key in `~/.aemet_key` and network access) |
 | S `app:cancellation_sim`, `tab:cancellation_sim` | Cancellation mechanisms between stations; coverage of DeLong, CR1, CR2 and floored CR2 conditional on the observed cluster/iid ratio | `results/local_exp61_cancellation_calibration.json` | `exp61_cancellation_calibration.py --reps-search 1000 --reps 20000` (~20 min) | — |
 | S `app:cancellation_sim` | Floored CR2, SE = max(SE_CR2, SE_iid), on every contrast of the paper (sensitivity) | `results/local_exp62_floored_cr2_observed.json` | `exp62_floored_cr2_observed.py` | — |
-| M `sec:multiplicity`; S `app:cancellation_sim` | Trigger of the floor of protocol item 1 (5th percentile of the cluster/iid ratio with independent cases, 0.71), coverage of the triggered rule, verdicts and MDE of the deciding procedure on the AUC and Brier contrasts | `results/local_exp63_floor_threshold.json` | `exp63_floor_threshold.py` (~25 min) | — |
+| M `sec:simulation`; S `app:cancellation_sim` | Trigger of the floor of protocol item 1 (5th percentile of the cluster/iid ratio with independent cases, 0.71), coverage of the triggered rule, verdicts and MDE of the deciding procedure on the AUC and Brier contrasts | `results/local_exp63_floor_threshold.json` | `exp63_floor_threshold.py` (~25 min) | — |
 | M `sec:simulation`; S `tab:hc_cal` | CR2, DeLong and the decision rule with scorers as correlated as the fitted models (not in the plan) | `results/local_exp74_high_correlation_calibration.json` | `exp74_high_correlation_calibration.py --reps 4000` (~4 min) | `LOR_DATASET=v2 V2_CAUSAL=1` (builds the refit test mask) |
 | M `sec:sampling`; S `tab:two_way_cal` | Calibration of the years × seeds bootstrap and of CR2 with the seed variance added (not in the plan) | `results/local_exp73_two_way_calibration.json` | `exp73_two_way_calibration.py --reps 4000 --B 999` (~30 min) | — |
+| M `sec:simulation`; S `tab:sign_flip` | Sign-flip test over years on the declared contrasts of the refit, always-floored CR2 and conditional coverage of a *t* interval in normal theory (not in the plan) | `results/local_exp76_sign_flip_conditional.json` | `exp76_sign_flip_conditional.py` (seconds) | — |
+| S `tab:years_needed`; M `sec:design_implications` | Test years needed for an 80 %-power MDE of 0.01 and 0.02 AUC (planning arithmetic, not in the plan) | `results/local_exp77_years_needed.json` | `exp77_years_needed.py` (seconds) | — |
+| S `app:fewclusters` (package function) | `qml_resolution.calibrate_design` against the archived calibrations (not in the plan) | `results/local_exp78_package_calibration.json` | `exp78_package_calibration.py --reps 4000` (~11 min) | — |
 | M `tab:software` | What the closest existing tools cover | — (compiled from their documentation) | — | — |
+| M `sec:eupp`, `tab:eupp`; S `app:eupp` | EUPPBench frost case study (plan `audit/plan_eupp.txt`; deviations `audit/deviations_eupp.txt`) | `results/local_exp79_eupp_calibration.json`, `results/local_exp80_eupp_analysis.json`, `results/local_exp81_eupp_classification.json`, `results/eupp/cases.csv.gz` | `exp81_eupp_classification.py`, `scripts/make_eupp_tables.py` (seconds) | `exp79_eupp_calibration.py`, `exp80_eupp_analysis.py --real` (data: `eupp_download.py`; exp80 refuses to run again) |
 | M `sec:external`; S `tab:external-v2` | Semi-synthetic external benchmark; design and reference values deposited before the small tests | `audit/truth_external_v2.json`, `results/json/results_exp65_external_v2_score.json` | `exp65_external_v2.py --step truth`, then `--step score` | — |
 | S `app:pap` | Template of a pre-analysis plan | `docs/pre_analysis_plan_template.md` | — | — |
 | M `tab:protocol` as a tool; code example of `sec:software` | Protocol report from archived predictions | — | `python -m qml_resolution.report scores.npz --clusters years --pair A:B ...` | — |
@@ -297,7 +316,7 @@ The table and figure numbers below refer to the **v1** manuscript and its archiv
 ├── results_v1/              archived v1 results, unchanged
 ├── checkpoints/             model weights and preprocessed dataset (checksums in CHECKSUMS.sha256)
 ├── scripts/                 figures, traceability audit, parameter-count check
-├── paper/                   main.tex, supp.tex, compiled PDFs and figures
+├── paper/                   main.tex, supp.tex, archived_analyses.tex (tables of the archived pipeline), compiled PDFs and figures
 └── audit/                   traceability matrices and the predictions recorded before the analyses
 ```
 
@@ -332,10 +351,10 @@ Continuous integration (`.github/workflows/`) runs lint, type checks and the lib
 
 ```bash
 cd paper
-pdflatex main && pdflatex supp && pdflatex main && pdflatex supp
+for i in 1 2 3; do pdflatex main && pdflatex supp && pdflatex archived_analyses; done
 ```
 
-`main.tex` and `supp.tex` reference each other through `xr`, so the first pass of each reports undefined cross-references until both have been compiled once.
+`main.tex`, `supp.tex` and `archived_analyses.tex` reference each other through `xr`, so the first passes report undefined cross-references until the three have been compiled.
 
 ---
 

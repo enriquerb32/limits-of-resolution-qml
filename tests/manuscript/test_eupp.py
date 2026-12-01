@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from _archive import MAIN_TEXT, SUPP_TEXT, TEX, load
+import sys
+
+from _archive import MAIN_TEXT, ROOT, SUPP_TEXT, TEX, load
 from _latex import numbers, table_rows
 
 R = load("local_exp80_eupp_analysis.json")
@@ -15,6 +17,9 @@ NAMES = {
     "F4": "F4 ANET - EMOS",
     "F5": "F5 ANET - DRN",
 }
+sys.path.insert(0, str(ROOT / "scripts"))
+import make_eupp_tables as tables  # noqa: E402
+
 VERDICT = {"resolved": "R", "metric-dependent": "MD"}
 
 
@@ -59,3 +64,24 @@ def test_claims() -> None:
     assert all(pred[f"P{i}"]["held"] for i in range(1, 6))
     assert pred["E1 (not counted)"]["held"] and not pred["E2 (not counted)"]["held"]
     assert "\nD1 &" in SUPP_TEXT.split("\\label{tab:deviations}")[1].split("\\end{table}")[0]
+
+
+def test_supplement_tables() -> None:
+    text = SUPP_TEXT.replace("\r\n", "\n")
+    for label, rows in tables.blocks().items():
+        body = text.split(f"\\label{{{label}}}")[1].split("\\midrule")[1].split("\\bottomrule")[0]
+        assert body.strip("\n").splitlines() == rows, label
+
+
+def test_supplement_claims() -> None:
+    v = {f: tables.sensitivity(R)[i] for i, f in enumerate(C)}
+    assert v["F5"].count("R ") == 7 and "MD" not in v["F5"] and "(R)" not in v["F5"]
+    cr1 = [c[m]["ratio_cr1_iid"] for c in R["family"].values() for m in ("pooled", "within")]
+    assert (round(min(cr1), 2), round(max(cr1), 2)) == (1.81, 2.69)
+    thr = R["floor_threshold"]
+    assert (round(thr["pooled"], 3), round(thr["within"], 3)) == (0.825, 0.820) and not R["stations_without_both_classes"]
+    assert R["ar_emos"]["own cases"]["n"] == 33292
+    assert not any(x["floored"] for c in R["family"].values() for x in (c["pooled"], c["within"]))
+    p = R["predictions"]
+    assert round(p["P1"]["value"], 2) == 2.31 and round(p["P2"]["value"], 4) == 0.0020 and p["P4"]["value"] == ["F2", "F3"]
+    assert "three of five differences were resolved" in MAIN_TEXT and sum(c["resolved_after_holm"] for c in R["family"].values()) == 3
