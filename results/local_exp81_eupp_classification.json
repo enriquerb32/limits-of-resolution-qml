@@ -1,0 +1,112 @@
+{
+ "source": "local_exp80_eupp_analysis.json",
+ "rule": "decided after the results of exp80; audit/deviations_eupp.txt",
+ "contrasts": {
+  "F1": {
+   "verdict": "resolved",
+   "p_holm_joint": 0.021261177537639314,
+   "blocks": {
+    "2 weeks": {
+     "verdict": "resolved",
+     "p_holm_joint": 0.02912087210283059
+    },
+    "4 weeks": {
+     "verdict": "resolved before Holm only",
+     "p_holm_joint": 0.06512730654099277
+    }
+   },
+   "changes_with": [
+    "4 weeks"
+   ],
+   "exploratory": true,
+   "exploratory_exp80": false,
+   "score_dependent": true,
+   "equivalent": true,
+   "classification": "resolved, exploratory"
+  },
+  "F2": {
+   "verdict": "metric-dependent",
+   "p_holm_joint": 0.20312620039897314,
+   "blocks": {
+    "2 weeks": {
+     "verdict": "metric-dependent",
+     "p_holm_joint": 0.2982441463875384
+    },
+    "4 weeks": {
+     "verdict": "not resolved",
+     "p_holm_joint": 0.3474125305138872
+    }
+   },
+   "changes_with": [
+    "4 weeks"
+   ],
+   "exploratory": true,
+   "exploratory_exp80": false,
+   "score_dependent": true,
+   "equivalent": true,
+   "classification": "metric-dependent, exploratory"
+  },
+  "F3": {
+   "verdict": "metric-dependent",
+   "p_holm_joint": 0.10346773887299474,
+   "blocks": {
+    "2 weeks": {
+     "verdict": "metric-dependent",
+     "p_holm_joint": 0.198345347665729
+    },
+    "4 weeks": {
+     "verdict": "metric-dependent",
+     "p_holm_joint": 0.27074484469391746
+    }
+   },
+   "changes_with": [],
+   "exploratory": false,
+   "exploratory_exp80": false,
+   "score_dependent": true,
+   "equivalent": true,
+   "classification": "metric-dependent"
+  },
+  "F4": {
+   "verdict": "resolved",
+   "p_holm_joint": 0.007842885659522496,
+   "blocks": {
+    "2 weeks": {
+     "verdict": "resolved",
+     "p_holm_joint": 0.02912087210283059
+    },
+    "4 weeks": {
+     "verdict": "resolved before Holm only",
+     "p_holm_joint": 0.06512730654099277
+    }
+   },
+   "changes_with": [
+    "4 weeks"
+   ],
+   "exploratory": true,
+   "exploratory_exp80": false,
+   "score_dependent": true,
+   "equivalent": true,
+   "classification": "resolved, exploratory"
+  },
+  "F5": {
+   "verdict": "resolved",
+   "p_holm_joint": 0.0008794995515308398,
+   "blocks": {
+    "2 weeks": {
+     "verdict": "resolved",
+     "p_holm_joint": 0.00908408880330448
+    },
+    "4 weeks": {
+     "verdict": "resolved",
+     "p_holm_joint": 0.03357493223647119
+    }
+   },
+   "changes_with": [],
+   "exploratory": false,
+   "exploratory_exp80": false,
+   "score_dependent": false,
+   "equivalent": true,
+   "classification": "resolved, robust"
+  }
+ }
+}

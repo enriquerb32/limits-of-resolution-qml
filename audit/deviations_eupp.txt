@@ -1,0 +1,22 @@
+Deviations from audit/plan_eupp.txt (EUPPBench frost case study; plan deposited as doi:10.5281/zenodo.24729004)
+=====================================================================================================================
+Required by section 6D of the plan. The plan, the calibration and the analysis script are never edited.
+
+Run. exp80 --real was run once, on 2026-12-01 from 20:56:54 to 20:57:17 (CET), at commit c28dc13, which differs from
+da1566d only in audit/deposits.txt. Its outputs were committed unmodified (7da3682). Before it, on the same day, the
+script was run once with --synthetic 1, to check the environment; that mode reads no test observation. No other run.
+
+D1. Reading of the last clause of section 8 (decided on 2026-12-01, AFTER the results of exp80 were seen).
+  Section 8 says that 'verdicts that change with 2-week or 4-week clusters' are reported as exploratory. Section 5 says
+  it of a difference 'that is resolved by weeks but not by 2-week or by 4-week clusters'. exp80 implements section 5
+  and compares verdicts before Holm; it marked no contrast.
+  Decision (the author's): the stricter reading. The verdict after Holm is compared, with 2-week and with 4-week
+  clusters, for every contrast, and every verdict that changes is called exploratory.
+  Effect: it can only add the label to a contrast; no estimate, interval, p-value or verdict of exp80 changes.
+    F1  resolved (Holm p 0.021)          4 weeks: Holm p 0.065, resolved before Holm only    -> resolved, exploratory
+    F2  metric-dependent (0.203)         4 weeks: not resolved (0.347)                       -> metric-dependent, exploratory
+    F3  metric-dependent (0.103)       2 and 4 weeks: metric-dependent                     -> metric-dependent
+    F4  resolved (0.008)                 4 weeks: Holm p 0.065, resolved before Holm only    -> resolved, exploratory
+    F5  resolved (0.001)                 2 weeks 0.009, 4 weeks 0.034, resolved              -> resolved, robust
+  Script: code/local_experiments/exp81_eupp_classification.py, which reads results/local_exp80_eupp_analysis.json only.
+  Not affected: the label 'score-dependent' of section 3, which exp80 gives to F1, F2, F3 and F4.
