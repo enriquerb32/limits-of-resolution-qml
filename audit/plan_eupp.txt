@@ -1,0 +1,174 @@
+Second case study (EUPPBench) - plan fixed before any forecast was compared with any observation (2026-12-01)
+=====================================================================================================================
+Status: partly blind. The CRPS of these methods for 2 m temperature is published (Demaeyer et al. 2023, ESSD 15,
+2635-2653, doi:10.5194/essd-15-2635-2023). No frost AUC, Brier score or any other result for the frost event or for
+this design was known to anyone below when the plan was written. What was looked at is listed in section 9. Exposures
+to the published results, all before the deposit:
+  * The author had read the data sections of that paper and had seen its verification results.
+  * The AI assistant that drafted this plan saw, on 2026-12-01, one sentence of those results while searching the
+    paper for the definition of the model orography: that ANET, EMOS, DVQR and AR-EMOS outperform the other methods in
+    CRPS.
+  * The AI assistant that reviewed the plan for the author reports having seen the qualitative CRPS ranking in the
+    paper, after its first review of the plan.
+Written before the second exposure and not changed afterwards: the event, the lead time, the season, the methods, the
+five contrasts of the family, the clusters, the co-primary metrics, the decision rule with Holm on joint p-values, the
+floor rule and the dependence sensitivity. Written or changed after it, following the review and checks that use
+forecasts only: the primary score (section 3), the equivalence margin, the simulated differences of step A, the
+threshold of the floor per metric, the AR-EMOS sensitivity (1b) and the predictions (section 7).
+Purpose: to show what the protocol reports on published forecasts whose differences may be resolvable. The QML case
+study is unchanged. This case exercises items 1-3, 9 and 10 of the protocol (and the MDE); items 4-8 (seeds, search
+budget, component controls, planted signals) are exercised by the first.
+
+1. Data (code/local_experiments/eupp_download.py; not redistributed)
+  Forecasts: Zenodo 10.5281/zenodo.7798350 (CC BY 4.0, MD5 of the zip 2db199491498d6a49e551310a8c63279), 2 m
+  temperature, 51 values per case (members for ANET, ASRE, MBM and the raw ensemble; quantiles for EMOS, DRN, DVQR,
+  AR-EMOS; RC: 51 percentiles used as pseudo-members, sorted), 730 daily initializations at 00 UTC, 2017-01-01 to
+  2018-12-31, 21 steps of 6 h, 229 stations.
+  Observations: Zenodo 10.5281/zenodo.7708362, test period and reforecast (training) period, 122 stations of Austria,
+  Belgium, France, Germany and the Netherlands. Two of them (3362, 5347) have neither forecasts nor observations here:
+  120 stations (49 Germany, 30 Netherlands, 29 Belgium, 8 France, 4 Austria). The other 109 stations of the forecast
+  files are all Swiss (identifiers 6601-6990, inside the bounding box of Switzerland); their observations are not
+  public. No other cause of exclusion was found.
+  ANET's file has no coordinates. Its rows are read in the station and day order of the raw-ensemble file: with that
+  order its station means agree with those of EMOS within 0.83 K and its day-to-day changes correlate 0.93 (median)
+  with the raw ensemble of the same station and day; sorted ids and the order of DRN are excluded by the same check.
+  One-to-one assignment (Hungarian) of its rows to the 120 stations, by the RMS distance between daily ensemble means
+  over the 21 lead times and the mean of EMOS, MBM, DRN, DVQR and ASRE: 120 of 120 in the declared order; no exchange
+  of two stations lowers the distance, and the least costly one raises it by 29 % of the station's own mean square
+  distance (the same margin is 41 %, 41 % and 24 % for DRN, DVQR and MBM, whose order is known; a margin of the
+  nearest station alone would reject those files too, because neighbouring stations share a grid point). Rule: ANET
+  stays in the family with this result. If its authors, who may be asked, report another order before step C, that
+  order is used; if they report it later, the corrected results are added and the first ones kept as a deviation.
+
+1b. Missing forecasts
+  The published files are not filled with the direct model output (DMO): at most 2 of the 87,600 cases of any post-
+  processed method (MBM) equal the raw or the lapse-rate-corrected ensemble within 0.02 K, and none of the others.
+  EMOS and DRN are missing exactly where the observation is missing, and ANET, MBM, ASRE, DVQR, RC and RAW have no
+  gap. AR-EMOS has no forecast at 3 stations and on 15 days.
+  Primary: complete cases over all methods of section 3, which are all cases with an observation. AR-EMOS is in no
+  family. Sensitivity: AR-EMOS - EMOS on the cases AR-EMOS has, and on all cases with its gaps filled with RAW-LR (the
+  rule of the benchmark).
+
+2. Event, lead time, cases
+  Event: frost, observed 2 m temperature strictly below 273.15 K at the valid time: the instantaneous temperature at
+  00 UTC (night), not a daily minimum. Label from the observation alone.
+  Lead time: 48 h from the 00 UTC run (valid at 00 UTC two days later). The documentation calls the runs 'noon', the
+  paper 00 UTC; the diurnal cycle of the raw ensemble (coldest at steps 24-30 h, warmest at 36 h) confirms 00 UTC.
+  Only this one; no other lead time is computed before the analysis of this plan is finished, and any later one is
+  reported as post hoc.
+  Cases: one station on one valid day. Cold season: valid date in November to March. 120 stations, 302 days, 45 ISO
+  weeks, 35,935 cases with an observation; no method used has a missing forecast in any of them.
+  Every station is kept: each has at least 30 frost and 30 non-frost cold-season cases in the training observations
+  (valid before 2017-01-01). If a station has a single class among its test cases it is left out of the within-station
+  AUC only, and this is reported.
+
+3. Forecast scores
+  Primary score: Phi((273.15 - m) / s), with m and s (ddof 1) the mean and standard deviation of the 51 values. It is
+  continuous, uses the location, the spread and the threshold, and treats every method in the same way; s is slightly
+  smaller than the predictive SD for the files of quantiles (1 % to 99 % for EMOS), and for non-Gaussian members it is
+  an approximation. It is used as a ranking score for the AUC.
+  Sensitivity (reported for every contrast, does not decide): S1 minus the mean; S2 the share of the 51 values below
+  273.15 K (ties count 1/2). A contrast whose verdict differs between the primary score and S1 or S2 is called
+  score-dependent, and is not presented as a difference between methods without that qualification.
+  Why not the others (forecasts only): the share is exactly 0 in 49-59 % of the cold-season cases of every method but
+  RC (1 %), also for the files of quantiles, so about half of the cases are tied. Minus the mean leaves the
+  within-station ranks unchanged under a correction that is increasing and constant per station: for MBM and for the
+  lapse rate the within-station Spearman correlation with the raw ensemble is 1.0000, so that its within-station AUC
+  is that of the raw ensemble by construction, and the two-metric rule could not resolve such a method against it. With the
+  primary score the median within-station Spearman correlations of F1-F5 are 0.975, 0.995, 0.993, 0.959 and 0.959: the
+  differences within stations can only be small, and this is known before the analysis.
+  Brier score (secondary): the probability is the share of the 51 values (S2). The shares mean different things for
+  members and for quantiles (51 equidistant quantiles between 1 % and 99 % in EMOS; Gaussian in DRN and ANET;
+  percentiles in RC; members in MBM, ASRE and the raw ensemble); this asymmetry is a limitation of that comparison.
+  Methods: EMOS, MBM, DRN, ANET, and the raw ensemble with the lapse-rate correction of the benchmark (RAW-LR):
+  T - 0.0065 K/m * (station_altitude - model_orography), added to every member. model_orography is the variable of that
+  name in the raw-ensemble file. That it is the IFS orography (surface geopotential divided by 9.80665 m s-2) is an
+  assumption based on the documentation; it was not checked against the geopotential field. model_altitude (EU-DEM),
+  which differs from it by up to 524 m at these stations, is not used. Secondary: ASRE,
+  DVQR, RC and the raw ensemble without correction (RAW).
+
+4. Estimand
+  The difference of AUC between two archived forecast sets, as issued, on new cold-season weeks at the same 120
+  stations, under the conditions of the two calendar years 2017 and 2018 (parts of three winters). Training of the
+  methods is taken as given; one set per method, so seed variance cannot be estimated and no statement about a
+  training procedure is made. Stations are fixed, not sampled: the statement does not extend to other stations.
+
+5. Inference
+  Primary procedure: CR2 with Bell-McCaffrey degrees of freedom, clusters = ISO weeks of the valid date. DeLong is the
+  reference. Co-primary metrics: pooled AUC and within-station AUC (weights n_pos * n_neg).
+  Resolved: both CR2 intervals (95 %) exclude zero with the same sign. Metric-dependent: one does.
+  Floor (fixed in advance here, unlike in the QML case, so it applies to the decision): if the cluster/iid ratio (CR1
+  over DeLong) of a contrast on a metric is at or below the threshold of that metric, the DeLong standard error replaces
+  the CR2 one when it is larger. The two thresholds are ratio_q05 and ratio_q05_within of the scenario 'independent'
+  with delta = 0 in step A, computed on this design and committed before any label is read; not the 0.71 of the QML
+  case.
+  Family (5 contrasts), Holm on the joint p-value (the larger of the two metric p-values if the signs agree, 1
+  otherwise; supplement of the paper, joint rule):
+    F1 EMOS - RAW-LR    F2 MBM - EMOS    F3 DRN - EMOS    F4 ANET - EMOS    F5 ANET - DRN
+  Secondary, unadjusted: EMOS - RAW, ASRE - EMOS, DVQR - EMOS, RC - EMOS, and the Brier score for
+  F1-F5 (section 3). "Resolved after Holm" is claimed only for F1-F5.
+  MDE: 80 % power, 5 %, CR2, per metric and unadjusted, with its 95 % interval from the chi-square approximation.
+  Equivalence: margin +/-0.01 AUC on both metrics, two one-sided CR2 tests at 5 %: the margin of the QML case, kept so
+  that the paper uses one margin. It is a judgement, made before any AUC of this case was seen.
+  Dependence sensitivity (reported for every F contrast): clusters of 2 and of 4 consecutive weeks within each cold
+  spell (Jan-Mar 2017, Nov 2017-Mar 2018, Nov 2018-2 Jan 2019), and clusters = days. A difference that is resolved by
+  weeks but not by 2-week or by 4-week clusters is called exploratory. Week clusters do not cover dependence between
+  weeks; with 45 weeks that dependence cannot be estimated well.
+  Other sensitivity: the full year (86,742 cases, 105 weeks), same procedure.
+
+6. Order of the steps (each needs the previous one finished)
+  A. Calibration, before any label of the test period is read: qml_resolution.calibrate_design on the cold-season mask
+     (weeks as ordered clusters, stations as strata, base rates = training cold-season frost rate of each station),
+     auc = 0.95, deltas = 0, 0.01 and 0.02, scenarios = default_scenarios(stratified=True, ordered=True, rho=0.97),
+     1,000 replications, random_state = 2026. CR2 is called calibrated on this design if its coverage is in
+     [0.93, 0.97] on both metrics in every scenario with independent weeks. If it is not, every verdict is reported as
+     exploratory. The AUC of 0.95 and the correlation of 0.97 are guesses; if the observed pooled AUC of EMOS is outside
+     [0.90, 0.99], step A is repeated with the observed value (post hoc, reported next to the planned one).
+     The consecutive labels of the AR(1) scenarios ignore the gaps between cold spells.
+  B. The result of step A is written to results/local_exp79_eupp_calibration.json and committed.
+  C. The analysis script, tested on synthetic labels only, is committed. Then it is run once on the observed labels.
+  D. Every deviation and every analysis added afterwards goes into the table of deviations of the paper.
+
+7. Recorded predictions (judgements; every one is reported as held or failed)
+  7a. Predictions of design. They do not depend on which method is better, and count as predictions.
+  P1. The median over F1-F5 of the CR2/DeLong standard-error ratio on the pooled AUC is above 1.5.
+  P2. The median over F1-F5 of the 80 %-power CR2 MDE on the pooled AUC is between 0.001 and 0.01.
+  P3. At least one of F1-F5 is metric-dependent (one CR2 interval excludes zero, the other does not).
+  P4. At least one of F1-F5 has DeLong intervals (95 %) that exclude zero on both metrics with the same sign and is not
+      resolved by the two-metric CR2 rule.
+  P5. CR2 is calibrated on this design in the sense of step A.
+  7b. Expectations about particular methods. Written after exposure to the published CRPS ranking; reported but not
+      counted as tests of anything.
+  E1. F1 (EMOS - RAW-LR) is resolved after Holm, EMOS above.
+  E2. F5 (ANET - DRN) is not resolved after Holm.
+
+8. What is published in each case (always the same tables, with every contrast of section 5)
+  * Mixture (some of F1-F5 resolved after Holm, some not): reported as an example of the protocol confirming some
+    differences and withholding others on archived forecasts.
+  * Everything resolved: reported as such. The text says that with 45 weeks these differences are large relative to the
+    MDE, that the case does not show the protocol withholding a verdict, and gives the CR2/DeLong ratio.
+  * Nothing resolved: reported as such, together with the QML case, and the text says that neither case shows the
+    protocol confirming a difference on real data.
+  * CR2 not calibrated, or verdicts that change with 2-week or 4-week clusters: reported as exploratory.
+  * CR2/DeLong ratio near or below 1: reported; the case is then not an illustration of the cost of ignoring clusters.
+  * Contrasts resolved on the pooled AUC only: reported as metric-dependent, with the statement of section 3 that the
+    within-station ranks of these methods are nearly the same.
+  Position with respect to the benchmark paper, in one neutral sentence: it used t tests per station and lead time with
+  a Benjamini-Hochberg correction; this plan asks another question, the difference over all stations with days grouped
+  by week.
+  The case study is not dropped from the paper because of its result, and no other event, threshold, lead time,
+  season, score or family replaces the one fixed here.
+
+9. What was looked at before this plan (code/local_experiments/eupp_structure*.py)
+  File structure, coordinates and missing-value masks of forecasts and test observations; forecast means, differences
+  and rank correlations between forecast files, and the share of values below 273.15 K, for the alignment checks and
+  the choice of the score; number of cases and weeks; training observations (valid before
+  2017-01-01 except an early count by station that left out both end years of the reforecasts), their frost rates and
+  the meaning of the reforecast 'year' coordinate (year 1 is 20 years back: duplicated training observations agree in
+  99.7 % under that reading and in 0.8 % under the other). Test-period observation values: only missing or not.
+
+10. Licences and what is archived
+  Forecast outputs: CC BY 4.0, with attribution. Station observations: the licence file names the sources (RMIB,
+  Meteo-France, ZAMG, KNMI, DWD) and grants no explicit redistribution right. The repository will therefore hold, for
+  every case, the station identifier, the valid date, the binary label and the scores of the methods, and no
+  temperature. The sources are acknowledged in the paper. Swiss stations are not used.

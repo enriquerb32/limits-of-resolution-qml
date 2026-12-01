@@ -18,7 +18,7 @@ resampled row, ``O(k n log n)``, with bit-identical results.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -359,6 +359,35 @@ def cluster_robust_brier_delta(
     delta = float(d.mean())
     psi = (d - delta) / n
     return _cluster_robust(delta, psi, groups, float(np.sqrt((psi**2).sum() * n / (n - 1))))
+
+
+def with_seed_variance(
+    result: ClusterRobustResult, metric_a: ArrayLike | None, metric_b: ArrayLike | None
+) -> ClusterRobustResult:
+    """Add the variance of the seed means to a cluster-robust result (CR2 + seeds).
+
+    The CR2 standard error holds the fitted models fixed. For a statement about two training procedures the
+    variance ``s_A^2 / S_A + s_B^2 / S_B`` of the two seed means is added to ``se_cr2 ** 2`` (and to ``se_cr1 ** 2``),
+    keeping ``df``. The seeds of the two models must be independent: the sum is not valid for models that share a
+    fitted component per seed. ``se_iid`` is unchanged.
+
+    Parameters
+    ----------
+    result:
+        Output of one of the ``cluster_robust_*`` functions, on seed means.
+    metric_a, metric_b:
+        The same metric per seed (e.g. :func:`rank_auc` or :func:`within_auc`), at least two seeds. ``None`` for a
+        model without training randomness, such as a climatology.
+    """
+    var = 0.0
+    for name, metric in (("metric_a", metric_a), ("metric_b", metric_b)):
+        if metric is None:
+            continue
+        x = np.asarray(metric, dtype=np.float64)
+        if x.ndim != 1 or x.size < 2 or not np.all(np.isfinite(x)):
+            raise ValueError(f"{name} must hold at least two finite per-seed values, or be None")
+        var += float(x.var(ddof=1)) / x.size
+    return replace(result, se_cr1=float(np.sqrt(result.se_cr1**2 + var)), se_cr2=float(np.sqrt(result.se_cr2**2 + var)))
 
 
 @dataclass(frozen=True)

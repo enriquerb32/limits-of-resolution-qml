@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qml-resolution"
-version = "2.0.0"
+version = "2.2.0"
 description = "Statistical resolution of small ML and QML benchmarks: paired DeLong, cluster bootstrap and minimum detectable differences"
 readme = "README.md"
 requires-python = ">=3.11"

@@ -8,11 +8,17 @@ seed-mean AUCs with
 * DeLong as the reference under independence,
 * a two-way (clusters x seeds) bootstrap interval, with seeds drawn jointly only for pairs declared as
   sharing a fitted component,
+* the CR2 interval with the variance of the seed means added (CR2 + seeds), for statements about training
+  procedures; not given for pairs that share a fitted component, whose seeds are not independent, nor for a model
+  with a single run that is not declared deterministic,
 * the cluster/iid ratio, the nominal DeLong MDE and the MDE of the primary procedure,
 * Holm-adjusted primary p-values within a declared family,
 * a power curve under declared assumptions: the primary standard error, optionally rescaled to another test
   size by ``sqrt(n / n_target)`` (which assumes that added cases bring independent information and that the
   covariance between models is unchanged).
+
+Labels, clusters and scores must be in the same row order. The report cannot detect a wrong order of the clusters,
+which changes the intervals but not the differences.
 
 Command line (scores in one ``.npz``: ``y``, a cluster array and one ``(S, n)`` array per model)::
 
@@ -33,9 +39,15 @@ from numpy.typing import ArrayLike
 from scipy.stats import nct
 from scipy.stats import t as student_t
 
-from qml_resolution.auc import paired_delong
+from qml_resolution.auc import paired_delong, rank_auc
 from qml_resolution.power import mde
-from qml_resolution.resampling import cluster_bootstrap_delta, cluster_robust_delta, percentile_ci
+from qml_resolution.resampling import (
+    ClusterRobustResult,
+    cluster_bootstrap_delta,
+    cluster_robust_delta,
+    percentile_ci,
+    with_seed_variance,
+)
 
 Pair = tuple[str, str]
 
@@ -54,7 +66,11 @@ class Assumptions:
 
 @dataclass(frozen=True)
 class PairReport:
-    """Everything the protocol asks for one comparison ``A - B``."""
+    """Everything the protocol asks for one comparison ``A - B``.
+
+    ``resolved`` is about the models as trained. ``se_cr2_seeds``, ``ci_cr2_seeds`` and ``resolved_procedure`` are
+    about the training procedures on this metric; they are ``None`` when the seed variance cannot be estimated.
+    """
 
     pair: str
     delta: float
@@ -72,6 +88,9 @@ class PairReport:
     mde_primary: float
     p_holm: float | None = None
     resolved_after_holm: bool | None = None
+    se_cr2_seeds: float | None = None
+    ci_cr2_seeds: tuple[float, float] | None = None
+    resolved_procedure: bool | None = None
     power: dict[str, dict[str, float]] = field(default_factory=dict)
 
 
@@ -105,6 +124,22 @@ def holm(pvalues: Sequence[float]) -> list[float]:
     return adj.tolist()
 
 
+def _seed_result(
+    cr: ClusterRobustResult,
+    y: ArrayLike,
+    scores: tuple[ArrayLike, ArrayLike],
+    deterministic: tuple[bool, bool],
+    shared_seeds: bool,
+) -> ClusterRobustResult | None:
+    """CR2 + seeds, or ``None`` if the seeds are shared or a model with training randomness has a single run."""
+    if shared_seeds:
+        return None
+    per_seed = [None if det else rank_auc(y, s) for s, det in zip(scores, deterministic, strict=True)]
+    if any(m is not None and m.size < 2 for m in per_seed):
+        return None
+    return with_seed_variance(cr, per_seed[0], per_seed[1])
+
+
 def compare_pair(
     y: ArrayLike,
     scores_a: ArrayLike,
@@ -113,8 +148,12 @@ def compare_pair(
     name: str = "A-B",
     shared_seeds: bool = False,
     assumptions: Assumptions = Assumptions(),
+    deterministic: tuple[bool, bool] = (False, False),
 ) -> PairReport:
-    """Protocol quantities for one paired comparison."""
+    """Protocol quantities for one paired comparison.
+
+    ``deterministic`` says whether ``A`` and ``B`` have no training randomness (e.g. a climatology).
+    """
     a = assumptions
     cr = cluster_robust_delta(y, scores_a, scores_b, clusters)
     dl = paired_delong(y, scores_a, scores_b)
@@ -130,6 +169,8 @@ def compare_pair(
         shared_seeds=shared_seeds,
     )
     two_way = percentile_ci(reps, 1 - a.alpha)
+    sr = _seed_result(cr, y, (scores_a, scores_b), deterministic, shared_seeds)
+    ci_seeds = None if sr is None else sr.ci(1 - a.alpha)
     n = int(np.asarray(y).size)
     power: dict[str, dict[str, float]] = {}
     for d in a.power_deltas:
@@ -152,6 +193,9 @@ def compare_pair(
         ratio_cluster_iid=cr.se_cr1 / cr.se_iid,
         mde_delong=float(mde(dl.se, a.alpha, a.power)),
         mde_primary=mde_t(cr.se_cr2, cr.df, a.alpha, a.power),
+        se_cr2_seeds=None if sr is None else sr.se_cr2,
+        ci_cr2_seeds=ci_seeds,
+        resolved_procedure=None if ci_seeds is None else bool(ci_seeds[0] > 0 or ci_seeds[1] < 0),
         power=power,
     )
 
@@ -164,9 +208,17 @@ def report(
     shared: Iterable[Pair] = (),
     family: Iterable[Pair] = (),
     assumptions: Assumptions = Assumptions(),
+    deterministic: Iterable[str] = (),
 ) -> dict[str, Any]:
-    """Protocol report for several pairs: per-pair quantities and Holm adjustment within ``family``."""
+    """Protocol report for several pairs: per-pair quantities and Holm adjustment within ``family``.
+
+    ``deterministic`` names the models without training randomness; their seed variance is zero.
+    """
     pairs = list(pairs)
+    fixed = set(deterministic)
+    unknown = sorted(fixed - set(scores))
+    if unknown:
+        raise KeyError(f"deterministic models not in scores: {unknown}")
     shared_set = {frozenset(p) for p in shared}
     fam = [f"{a}-{b}" for a, b in family]
     out: dict[str, PairReport] = {}
@@ -176,7 +228,14 @@ def report(
                 raise KeyError(f"model {m!r} not in scores")
         key = f"{a_name}-{b_name}"
         out[key] = compare_pair(
-            y, scores[a_name], scores[b_name], clusters, key, frozenset((a_name, b_name)) in shared_set, assumptions
+            y,
+            scores[a_name],
+            scores[b_name],
+            clusters,
+            key,
+            frozenset((a_name, b_name)) in shared_set,
+            assumptions,
+            (a_name in fixed, b_name in fixed),
         )
     missing = [k for k in fam if k not in out]
     if missing:
@@ -211,6 +270,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--pair", type=_pair, action="append", required=True, help="A:B, repeatable")
     ap.add_argument("--shared", type=_pair, action="append", default=[], help="pairs that share a fitted component")
     ap.add_argument("--family", type=_pair, action="append", default=[], help="pairs of the Holm family")
+    ap.add_argument(
+        "--deterministic", action="append", default=[], help="model without training randomness, repeatable"
+    )
     ap.add_argument("--alpha", type=float, default=0.05)
     ap.add_argument("--power", type=float, default=0.80)
     ap.add_argument("--n-boot", type=int, default=2000)
@@ -229,14 +291,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         a.shared,
         a.family,
         Assumptions(a.alpha, a.power, a.n_boot, a.seed, tuple(a.deltas), a.n_target),
+        a.deterministic,
     )
     print(f"n={res['n_test']} prevalence={res['prevalence']:.3f} clusters={res['n_clusters']}")
     for k, r in res["pairs"].items():
         holm_txt = "" if r["p_holm"] is None else f" Holm p={r['p_holm']:.3f}"
         lo, hi = r["ci_primary"]
+        seeds = r["ci_cr2_seeds"]
+        seeds_txt = "" if seeds is None else f" +seeds [{seeds[0]:+.3f},{seeds[1]:+.3f}]"
         print(
             f"{k:28s} d={r['delta']:+.4f}  CR2 [{lo:+.3f},{hi:+.3f}] p={r['p_primary']:.3f}"
-            f"{holm_txt}  DeLong p={r['p_delong']:.3f}  ratio {r['ratio_cluster_iid']:.2f}"
+            f"{holm_txt}{seeds_txt}  DeLong p={r['p_delong']:.3f}  ratio {r['ratio_cluster_iid']:.2f}"
             f"  MDE {r['mde_primary']:.3f} (DeLong {r['mde_delong']:.3f})"
         )
     if a.out:

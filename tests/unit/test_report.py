@@ -61,6 +61,70 @@ def test_report_structure_holm_and_shared(data: tuple) -> None:
         rp.report(y, scores, g, [("A", "B")], family=[("A", "A2")])
 
 
+def test_seed_variance(data: tuple) -> None:
+    from qml_resolution import cluster_robust_delta, rank_auc, with_seed_variance
+
+    y, scores, g = data
+    a = rp.Assumptions(n_boot=20)
+    r = rp.compare_pair(y, scores["A"], scores["B"], g, assumptions=a)
+    var = sum(np.var(rank_auc(y, scores[k]), ddof=1) / 5 for k in "AB")
+    assert r.se_cr2_seeds == pytest.approx(np.sqrt(r.se_cr2**2 + var), rel=1e-12)
+    assert r.ci_cr2_seeds is not None
+    assert r.ci_cr2_seeds[0] < r.ci_primary[0] < r.ci_primary[1] < r.ci_cr2_seeds[1]
+    assert r.resolved_procedure == (r.ci_cr2_seeds[0] > 0 or r.ci_cr2_seeds[1] < 0)
+    # shared seeds, or a single run that is not declared deterministic: no interval
+    shared = rp.compare_pair(y, scores["A"], scores["A2"], g, shared_seeds=True, assumptions=a)
+    single = rp.compare_pair(y, scores["A"], scores["B"][0], g, assumptions=a)
+    for x in (shared, single):
+        assert x.se_cr2_seeds is None and x.ci_cr2_seeds is None and x.resolved_procedure is None
+    fixed = rp.report(
+        y, {"A": scores["A"], "CLIM": scores["B"][0]}, g, [("A", "CLIM")], assumptions=a, deterministic=["CLIM"]
+    )["pairs"]["A-CLIM"]
+    var_a = np.var(rank_auc(y, scores["A"]), ddof=1) / 5
+    assert fixed["se_cr2_seeds"] == pytest.approx(np.sqrt(fixed["se_cr2"] ** 2 + var_a), rel=1e-12)
+    cr = cluster_robust_delta(y, scores["A"], scores["B"], g)
+    assert with_seed_variance(cr, None, None) == cr
+    assert with_seed_variance(cr, [0.6, 0.7], None).se_iid == cr.se_iid
+    for bad in ([0.6], [0.6, float("nan")], [[0.6, 0.7]]):
+        with pytest.raises(ValueError):
+            with_seed_variance(cr, bad, None)
+    with pytest.raises(KeyError):
+        rp.report(y, scores, g, [("A", "B")], deterministic=["Z"])
+
+
+def test_seed_variance_reproduces_the_refit() -> None:
+    """CR2 + seeds of every refit contrast with stored predictions, on both metrics (S tab:cr2_seeds)."""
+    import csv
+
+    from qml_resolution import cluster_robust_within_delta, with_seed_variance, within_auc
+
+    v3 = ROOT / "results" / "refit_v3"
+    with (v3 / "test_rows.csv").open(newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    y = np.array([int(r["y_te"]) for r in rows])
+    years, st = np.array([int(r["year"]) for r in rows]), np.array([r["ciudad"] for r in rows])
+    trees = np.load(v3 / "trees" / "results_rerun_train_only_canonical_probs.npz")
+    pr = {"RF": trees["train_only_RF_probs"], "XGB": trees["train_only_XGB_probs"]}
+    for f in v3.glob("final_*_probs.npz"):
+        z = np.load(f)
+        assert np.array_equal(z["y_te"], y), f.name
+        pr[f.name[len("final_") : -len("_probs.npz")]] = z["test"]
+    want = json.loads((ROOT / "results" / "local_exp75_cr2_plus_seeds.json").read_text(encoding="utf-8"))["contrasts"]
+    done = 0
+    for key, v in want.items():
+        a, b = key.split("-")
+        if a not in pr or b not in pr:
+            continue
+        r = rp.compare_pair(y, pr[a], pr[b], years, assumptions=rp.Assumptions(n_boot=20))
+        assert r.ci_primary == pytest.approx(tuple(v["pooled"]["ci_cr2"]), abs=1e-9), key
+        assert r.ci_cr2_seeds == pytest.approx(tuple(v["pooled"]["ci_cr2_seeds"]), abs=1e-9), key
+        w = cluster_robust_within_delta(y, pr[a], pr[b], st, years)
+        w = with_seed_variance(w, within_auc(y, pr[a], st), within_auc(y, pr[b], st))
+        assert w.ci() == pytest.approx(tuple(v["within"]["ci_cr2_seeds"]), abs=1e-9), key
+        done += 1
+    assert done >= 13
+
+
 def test_cli_writes_json(tmp_path: Path, data: tuple) -> None:
     y, scores, g = data
     f = tmp_path / "s.npz"
