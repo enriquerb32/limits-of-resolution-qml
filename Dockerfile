@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # ──────────────────────────────────────────────────────────────────────────────
-# Limits of Resolution in QML - reproducibility image (CPU only)
+# When Can a Small Benchmark Tell Two Models Apart? - reproducibility image (CPU only)
 #
 # Build:
 #   docker build -t limits-qml .
@@ -47,7 +47,7 @@ RUN python -c "import torch, pennylane, numpy, scipy, sklearn; print('torch', to
 # ── STAGE 2: runtime ──────────────────────────────────────────────────────────
 FROM python:${PYTHON_VERSION}-slim AS runtime
 
-LABEL org.opencontainers.image.title="Limits of Resolution in QML - reproducibility image" \
+LABEL org.opencontainers.image.title="When Can a Small Benchmark Tell Two Models Apart? - reproducibility image" \
       org.opencontainers.image.source="https://github.com/enriquerb32/limits-of-resolution-qml" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="1.1"

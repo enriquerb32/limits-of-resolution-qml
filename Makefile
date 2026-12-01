@@ -55,10 +55,10 @@ check: figs traceability manuscript
 	$(PY) scripts/verify_parameter_counts.py
 	@echo "All reproduction checks passed successfully."
 
-# main and supp cross-reference each other (xr), so each needs a second pass after the other
+# the three documents cross-reference each other (xr), so each needs further passes after the others
 paper:
-	cd paper && for i in 1 2; do pdflatex -interaction=nonstopmode -halt-on-error main && \
-		pdflatex -interaction=nonstopmode -halt-on-error supp || exit 1; done
+	cd paper && for i in 1 2 3; do for d in main supp archived_analyses; do \
+		pdflatex -interaction=nonstopmode -halt-on-error $$d || exit 1; done; done
 
 clean:
 	rm -rf out/ .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov

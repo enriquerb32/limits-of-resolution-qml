@@ -116,7 +116,6 @@ Step "a21c_design"         "scripts\make_design_plot.py"                        
 Step "a21d_calibration"    "scripts\make_calibration_plot.py"                                      # calibration figure
 Step "a21f_sensitivity"     "scripts\make_sensitivity_plot.py"                                      # sensitivity figure (supplement)
 Step "a21g_clusters_rows"   "scripts\make_clusters_rows_plot.py"                                    # clusters against rows figure
-Step "a21e_tables"         "scripts\fill_paired_tables.py"                                         # paired-table rows from the archive
 Step "a22_trace_v2"         "scripts\build_traceability_v2.py"
 Step "a23_manuscript"       "-m pytest tests\manuscript -q"                                         # paper/main.tex vs archives
 Write-Host "`nDONE. Check: git status (results\, paper\figs\, audit\) and make test" -ForegroundColor Green
