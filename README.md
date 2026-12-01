@@ -26,13 +26,13 @@ The repository has two parts:
 
 ## 1. What the paper asks and finds
 
-How large an AUC difference can a small benchmark resolve, and how much does the verdict depend on the inferential procedure? The case study is a four-station Western Mediterranean precipitation panel (Alicante, Barcelona, San Javier, Valencia; 1938–2026), with a 1-month-ahead forecast of exceeding a regional 60th percentile and 529 test station-months grouped in 19 test years (2008–2026).
+How large an AUC difference can a small benchmark with grouped test cases resolve, and how much does the verdict depend on the interval? The paper gives a ten-item protocol and software, tests them where the truth is known, and applies them to two case studies.
 
-* **Resolution.** The standard error of one AUC (about 0.024) is 3–21 times the seed standard deviation of the classical models. The minimum detectable difference between 15-seed means is 0.022–0.032 AUC and falls only as $N^{-1/2}$; near this limit DeLong and calendar-year cluster procedures disagree.
-* **Second panel.** A second four-station panel (same region and test years) matched the predicted resolution, while the model ranking did not replicate. The prediction was written before the analysis: [`audit/prediction_panel2.txt`](audit/prediction_panel2.txt).
-* **Quantum controls.** Two hybrid models scored 0.020–0.024 AUC below Random Forest and were not distinguished from classical controls at the same four-angle interface. Fourier surrogates matched the trained circuit, and the same controls detected a circuit-generated signal planted at the interface.
-* **References.** No model resolvably improved on a month × station climatology, not even the ECMWF SEAS5 forecast ($+0.043$ AUC, not resolved by the cluster procedures); none discriminated once seasonal and station base rates were removed, and none added information to SEAS5.
-* **Protocol.** A stated estimand, a minimum detectable difference computed in advance, separate seed and sampling error, base-rate and operational references, and classical controls at the same interface.
+* **Validation.** In simulations, the number of groups, not of rows, sets the floor of resolution. On a semi-synthetic benchmark with known truth, the cluster-robust (CR2) intervals covered the true difference at 0.90–0.98 and DeLong at 0.51–0.89.
+* **First case study: wet months.** Classical and quantum–classical models at four Western Mediterranean stations (533 test station-months, 19 years), refitted under a deposited plan. The detectable differences are 0.010–0.039 AUC between models and 0.032–0.059 against the climatology. No learned model is resolved above the climatology, nor the circuit above its classical controls.
+* **Second case study: archived frost forecasts.** EUPPBench (35,935 cases, 120 stations, 45 weeks), under a plan deposited before any observed label was read. Three of five differences are resolved after Holm; only one keeps its verdict with longer clusters.
+
+The *archived pipeline* (529 test station-months) is an earlier run of the first case study. Its results are kept and used in the sections below that name it.
 
 ---
 
@@ -69,7 +69,7 @@ from qml_resolution import paired_delong, cluster_bootstrap_delta, percentile_ci
 
 z = np.load("results/json/results_hybrids_trainonly_fixet0_p60_28.1_probs.npz")
 y, years = z["y_te"], np.load("results/years_te.npy")
-rf, hybrid = z["RF_2273_probs"], z["LSTM_QNN_probs"]          # (15 seeds, 529 rows) each
+rf, hybrid = z["RF_2273_probs"], z["LSTM_QNN_probs"]          # archived pipeline: (15 seeds, 529 rows) each
 
 test = paired_delong(y, rf, hybrid)                              # seed-mean difference, iid rows
 print(f"delta={test.delta:+.4f}  se={test.se:.4f}  p={test.p_value:.3f}  MDE={mde(test.se):.3f}")
@@ -367,11 +367,15 @@ Meteorological observations are from the historical archives of the Spanish Stat
 | `results/panel_v2_monthly.csv` | v2 monthly panel of the first panel (4 stations, 4,325 station-months, 1924-03 to 2026-05): label (monthly precipitation sum), lag value, the nine monthly covariates, completeness counts and window flags |
 | `results/panel2/med2v2/panel_monthly.csv` | the same for the second panel (3,661 station-months) |
 | `results_v1/panel_checkpoint.csv` | v1 monthly panel (3,363 station-months, 1938-03 to 2026-02) |
+| `results/refit_v3/test_rows.csv` | station, month, year and label of the 533 test cases of the primary pipeline |
+| `results/eupp/cases.csv.gz` | second case study: station, valid date, week, frost label and forecast scores of 35,935 cases; no temperature |
 | `data/seas5/seas5_station_members.csv` | ECMWF SEAS5 monthly precipitation, 25 members interpolated to the four stations, leads 1–2 (Copernicus Climate Change Service, [doi:10.24381/cds.68dd14c3](https://doi.org/10.24381/cds.68dd14c3)) |
 
 The SEAS5 file and the SEAS5 archives derived from it (`results/json/results_exp33_seas5_*`) are distributed under the [Licence to Use Copernicus Products](https://apps.ecmwf.int/datasets/licences/copernicus/), not CC BY 4.0. Generated using Copernicus Climate Change Service information 2026; neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.
 
-Both v2 panels are written by `scripts/export_monthly_panel.py` from the daily files of `code/etl_v2.py` with the aggregation of the pipeline (`dataset_v2.agregar_mensual_v2`). `tests/manuscript` rebuilds from them the partitions (2,332 / 516 / 529 windows; second panel 1,694 / 528 / 884), the thresholds ($P_{60}$ = 29.9 mm and 28.2 mm) and every test label of the archived predictions.
+The EUPPBench scores derive from the ESSD benchmark output data (CC BY 4.0, [doi:10.5281/zenodo.7798350](https://doi.org/10.5281/zenodo.7798350)). The frost labels derive from station observations ([doi:10.5281/zenodo.7708362](https://doi.org/10.5281/zenodo.7708362); sources RMIB, Météo-France, ZAMG, KNMI and DWD) and are not covered by CC BY 4.0; see `LICENSE-DATA`.
+
+Both v2 panels are written by `scripts/export_monthly_panel.py` from the daily files of `code/etl_v2.py` with the aggregation of the pipeline (`dataset_v2.agregar_mensual_v2`). `tests/manuscript` rebuilds from them the partitions (archived pipeline: 2,332 / 516 / 529 windows; second panel 1,694 / 528 / 884), the thresholds ($P_{60}$ = 29.9 mm and 28.2 mm) and every test label of the archived predictions.
 
 ---
 
@@ -382,3 +386,4 @@ Cite the manuscript and the archived release on Zenodo: [doi:10.5281/zenodo.2445
 * **Code:** [MIT License](LICENSE)
 * **Data and text:** [CC BY 4.0](LICENSE-DATA), subject to the AEMET attribution above
 * **SEAS5 data** (`data/seas5/`, `results/json/results_exp33_seas5_*`): Licence to Use Copernicus Products (see `LICENSE-DATA`)
+* **EUPPBench case study** (`results/eupp/`): scores derived from CC BY 4.0 forecasts; frost labels not covered by CC BY 4.0 (see `LICENSE-DATA`)
