@@ -48,7 +48,7 @@ def main():
             ax.spines[s].set_visible(False)
     for ax in axes[-1]:
         ax.set_xlabel('Rows per cluster m')
-    fig.supylabel('MDE (normal approx., Monte Carlo SD)', fontsize=8, x=0.005)
+    fig.supylabel('Minimum detectable difference (AUC)', fontsize=8, x=0.005)
     h, lab = axes[0, 0].get_legend_handles_labels()
     h.append(plt.Line2D([], [], color=MUTED, lw=0.9, ls=(0, (1, 2)))); lab.append('$N^{-1/2}$ from m = 12')
     fig.legend(h, lab, loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=5, frameon=False, fontsize=8,

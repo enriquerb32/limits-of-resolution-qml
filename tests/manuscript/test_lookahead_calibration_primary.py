@@ -56,8 +56,8 @@ def test_truncation_test_and_reach() -> None:
     reach = A47["interpolation_reach"]["archived"]
     assert reach["filled_station_months"] == 54
     assert reach["windows_with_filled_last_month"] == {"train": 24, "val": 2, "test": 0}
-    in_text(SUPP_TEXT, "54 station-months", "24 training, 2 validation windows", "533 test windows instead of 529")
-    in_text(MAIN_TEXT, "24 training and 2 validation windows")
+    in_text(SUPP_TEXT, "54 station-months", "24 training, 2 validation cases", "533 test cases instead of 529")
+    in_text(MAIN_TEXT, "24 training and 2 validation cases")
 
 
 def test_label_completeness_and_p60_set() -> None:
@@ -72,9 +72,9 @@ def test_label_completeness_and_p60_set() -> None:
     assert {k: v for k, v in reach["labelled_months_with_missing_days"].items() if v} == {"test": 1}
     in_text(
         SUPP_TEXT,
-        "2{,}847 labelled months up to 1996",
+        "2{,}847 labeled months up to 1996",
         "Alicante 699, Barcelona 809, San Javier 629, Valencia 710",
-        "all 528 labelled validation months",
+        "all 528 labeled validation months",
     )
 
 

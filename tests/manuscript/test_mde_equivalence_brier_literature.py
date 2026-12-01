@@ -90,7 +90,7 @@ def test_moved_tables_and_summary() -> None:
         assert f"\\label{{{label}}}" in SUPP_TEXT, label
     assert "\\label{tab:teacher_main}" in MAIN_TEXT  # the refit's planted-signal table
     assert "\\appendix" not in MAIN_TEXT
-    rows = table_rows(TEX, "tab:verdicts")
+    rows = table_rows(SUPP, "tab:verdicts")  # moved to the supplement
     assert len([k for k in rows if k != "Statement"]) == 12
     status = {k: v[-1] for k, v in rows.items() if k != "Statement"}
     assert not any("Exploratory" in s for s in status.values())
@@ -99,7 +99,7 @@ def test_moved_tables_and_summary() -> None:
     assert status["Random Forest above LSTM+QNN"] == "Metric-dependent (not resolved)"
     in_text(
         MAIN_TEXT,
-        "Different intervals support different kinds of statement",
+        "our verdicts are statements about these models as trained",
         "an interval that includes both seed and test-sampling variance excludes zero",
         "just below the 0.78--0.91 measured on our panel",
     )
@@ -262,7 +262,7 @@ def test_literature_table() -> None:
         assert c["checked_against"].startswith("published") == (marks[key] == "P"), key
     in_text(
         MAIN_TEXT,
-        "the most favourable reading for a claim of similarity, judged by its margin, and the least conservative "
+        "the most favorable reading for a claim of similarity, judged by its margin, and the least conservative "
         "for excluding zero",
         "four of the five studies report per-model uncertainties",
         "and $\\pm0.020$ to $\\pm0.046$ in the worst case of rounding",
@@ -280,10 +280,10 @@ def test_literature_table() -> None:
     in_text(
         MAIN_TEXT,
         "margins of $\\pm0.010$ to $\\pm0.040$ AUC ($\\pm0.015$ to $\\pm0.046$ with a correlation of 0.5",
-        "In two of them the interval excludes zero in favour of the classical model at a correlation of 0.75",
+        "In two of them the interval excludes zero in favor of the classical model at a correlation of 0.75",
         "we screened 18 QML studies",
         "of the 14 binary-classification studies, 5 (four of them in particle physics)",
-        "equivalence margins of up to $\\pm0.04$ AUC",
+        "true differences of $\\pm0.010$ to $\\pm0.040$ AUC are considered negligible",
         "none of the eight comparisons reports an interval",
     )
     assert "6 of 8" not in MAIN_TEXT and "none reports it" not in MAIN_TEXT
@@ -323,8 +323,7 @@ def test_cancellation_simulation_claims() -> None:
     assert e62["FROZEN_RANDOM-LSTM_QNN"]["resolved_floor"] and e62["RF-QTL_FIXED"]["resolved_floor"]
     in_text(
         MAIN_TEXT,
-        "with a ratio of 0.72 or less (the larger of the two low ratios observed in the archived analysis), it covers the "
-        "true difference at only 0.78--0.90",
+        "with a cluster/iid ratio of 0.72 or less, it covers at only 0.78--0.90",
         "either show what causes it or decide with the larger of the two",
     )
     in_text(

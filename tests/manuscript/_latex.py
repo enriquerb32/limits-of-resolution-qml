@@ -48,8 +48,13 @@ def numbers(cell: str) -> list[Printed]:
 
 
 def table_rows(tex: Path, label: str) -> dict[str, list[str]]:
-    """Rows of the table carrying ``\\label{label}``, keyed by their cleaned first cell."""
+    """Rows of the table carrying ``\\label{label}``, keyed by their cleaned first cell.
+
+    A table that is not in ``supp.tex`` is looked up in the record of archived analyses.
+    """
     text = _read(tex)
+    if f"\\label{{{label}}}" not in text and tex.name == "supp.tex":
+        text = _read(tex.with_name("archived_analyses.tex"))
     pos = text.index(f"\\label{{{label}}}")
     start = text.rindex("\\begin{table", 0, pos)
     end = text.index("\\end{table", pos)

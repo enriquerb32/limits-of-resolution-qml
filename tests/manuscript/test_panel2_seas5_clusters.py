@@ -56,7 +56,7 @@ def test_p60_period() -> None:
     }
     in_text(
         MAIN_TEXT,
-        "the 60th percentile of monthly precipitation pooled across the 2{,}847 labelled station-months up to 1996",
+        "the 60th percentile of monthly precipitation pooled across the 2{,}847 labeled station-months up to 1996",
     )
     in_text(
         SUPP_TEXT,
@@ -89,7 +89,7 @@ def test_panel2_cr2_mde_claims() -> None:
     assert r3(b["pairs"]["FOURIER2-LSTM_QNN"]["mde_cr2_second"]) == "0.006"
     in_text(
         MAIN_TEXT,
-        "overlapped the observed range (0.019--0.035)",
+        "For six of the seven comparisons, the observed MDEs were 0.019--0.035; the Fourier-2 contrast was 0.006.",
         "the actual CR2 MDEs were 1.36--1.67 times larger",
     )
     in_text(SUPP_TEXT, "only that of \\texttt{Fourier-2} against the hybrid (0.006)")  # in S
@@ -127,7 +127,7 @@ def test_seas5_text_claims() -> None:
         "SEAS5 is not distinguished from the climatology ($-0.010$, CR2 $[-0.038,+0.019]$)",
         "changes the AUC by $-0.008$ to $-0.001$ (CR2 $p\\ge0.25$)",
     )
-    in_text(SUPP_TEXT, "At lead 2 an increment of 0.010--0.019 would have been detected with probability 0.8")
+    in_text(SUPP_TEXT, "At lead 2 the estimated MDE of an increment is 0.010--0.019 AUC")
     in_text(SUPP_TEXT, "CR2 $p\\ge0.25$ at lead 2 and $p\\ge0.62$ at lead 1")  # in S
     assert "The statistical models add nothing to it" not in MAIN_TEXT
 
@@ -319,7 +319,7 @@ def test_clusters_rows_claims() -> None:
         "The fitted crossover is about 110 rows per group under year$\\times$station effects, and 290--460 rows",
         "Across all 128 simulated designs, CR2 maintains 0.930--0.967 coverage and a 3.3--7.0\\,\\% false-positive rate",
         "DeLong, by contrast, produces up to 17.6\\,\\% false positives",
-        "independent information, not row count, sets the resolution",
+        "the number of groups, not the number of rows, sets the floor of resolution",
     )
     assert "Clusters, not rows" not in MAIN_TEXT and "not of rows" not in MAIN_TEXT
 
@@ -360,5 +360,5 @@ def test_panel2_truncation() -> None:
     )
     in_text(
         SUPP_TEXT,
-        "Its truncation test finds two test windows that the archived imputation makes eligible with later data",
+        "are eligible only because the archived interpolation fills a covariate gap from later months",
     )

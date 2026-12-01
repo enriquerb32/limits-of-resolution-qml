@@ -12,7 +12,10 @@ TEX = ROOT / "paper" / "main.tex"
 SUPP = ROOT / "paper" / "supp.tex"
 RES = ROOT / "results"
 MAIN_TEXT = TEX.read_text(encoding="utf-8")
-SUPP_TEXT = SUPP.read_text(encoding="utf-8")
+# the record of archived analyses (sections and tables numbered A) counts as part of the supplement
+RECORD = ROOT / "paper" / "archived_analyses.tex"
+SUPP_ONLY_TEXT = SUPP.read_text(encoding="utf-8")
+SUPP_TEXT = SUPP_ONLY_TEXT + "\n" + RECORD.read_text(encoding="utf-8")
 
 
 @cache

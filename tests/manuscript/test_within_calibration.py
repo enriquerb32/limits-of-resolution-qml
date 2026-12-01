@@ -58,7 +58,7 @@ def test_ranges_in_text() -> None:
     same = [x for x in R["rows"] if x["delta_design"] == 0.02 and x["scenario"] != "dipole"]  # equal truth on both metrics
     iu, pooled = [x["iu_resolved"] for x in same], [x["rejection"]["pooled"]["cr2_bm"] for x in same]
     assert [round(100 * f(v)) for v in (iu, pooled) for f in (min, max)] == [11, 20, 19, 29]
-    in_text(MAIN_TEXT, "in 11--20\\,\\% of test sets, against 19--29\\,\\% for the pooled AUC alone")
+    in_text(MAIN_TEXT, "is resolved in only 11--20\\,\\% of test sets")
     st = load("refit_v3/analysis.json")["stations"]
     w = {k: v["pos"] * (v["n"] - v["pos"]) for k, v in st.items()}
     share = [round(100 * w[k] / sum(w.values())) for k in ("Barcelona", "Alicante", "Valencia", "San_Javier")]
@@ -68,7 +68,8 @@ def test_ranges_in_text() -> None:
     se = [x["mean_se_cr2"]["pooled"] for x in same]
     fam = [v["pooled"]["se_cr2"] for f in load("refit_v3/analysis.json")["families"].values() for v in f.values()]
     assert [round(f(v), 3) for v in (se, fam) for f in (min, max)] == [0.013, 0.018, 0.003, 0.009]
-    in_text(MAIN_TEXT, "their paired standard error on the pooled AUC is 0.003--0.009, against 0.013--0.018")
+    in_text(SUPP_TEXT, "have a paired standard error on the pooled AUC of 0.013--0.018")
+    in_text(SUPP_TEXT, "whereas the fitted models of the refit have 0.003--0.009")
     c = R["within_truth_check"]
     assert round(c["monte_carlo"], 4) == 0.0196 and round(c["mc_se"], 4) == 0.0003
     in_text(SUPP_TEXT, "gives 0.0196 (standard error 0.0003) for an analytic 0.0200")

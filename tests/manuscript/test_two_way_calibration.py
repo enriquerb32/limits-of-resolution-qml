@@ -45,5 +45,6 @@ def test_claims_in_text() -> None:
     assert (round(min(plus), 3), round(max(plus), 3)) == (0.950, 0.964)
     null = [100 * x["rejection"][m]["years_seeds"] for x in ind if x["delta"] == 0 for m in both]
     assert (round(min(null)), round(max(null))) == (6, 8)
-    in_text(MAIN_TEXT, "it covers at 0.922--0.943 with independent years", "covers at 0.950--0.964")
+    in_text(SUPP_TEXT, "percentile interval covers at 0.922--0.943 on the two metrics", "covers at 0.950--0.964")
+    assert "this interval is somewhat too narrow" in MAIN_TEXT
     in_text(SUPP_TEXT, "rejects a null difference in 6--8\\,\\% of replications")

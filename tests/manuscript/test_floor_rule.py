@@ -24,8 +24,8 @@ def test_floor_trigger() -> None:
     assert MAIN_TEXT.count("0.71") >= 2
     in_text(
         MAIN_TEXT,
-        "whenever the ratio is at or below 0.71 (the 5th percentile of the ratio simulated on this test design with "
-        "independent cases)",
+        "the ratio is at or below 0.71, and no mechanism explains the low ratio. The 0.71 is the 5th percentile of the "
+        "ratio simulated on this test design with independent cases",
         "(here a ratio of 0.71 or less, the 5th percentile of the ratio in simulations of the same test set "
         "with independent cases)",
         "either show what causes it or decide with the larger of the two",
@@ -107,7 +107,7 @@ def test_section_openings_and_literature_table() -> None:
         MAIN_TEXT,
         "CR2 covered the true difference across the three model comparisons at 0.90--0.98, whereas "
         "DeLong covered it at only 0.51--0.89",
-        "while CR2 with 19 clusters is far more reliable than assuming independent rows, it is not exact",
+        "CR2 with 19 clusters is therefore far more reliable than an interval that assumes independent rows, but it is not exact",
     )
     lit = SUPP_TEXT.split("\\label{tab:literature}")[1].split("\\end{table}")[0]
     assert "adjustbox" not in lit and "\\begin{tabularx}{\\textwidth}" in lit  # legible at text size, not scaled
@@ -115,18 +115,18 @@ def test_section_openings_and_literature_table() -> None:
 
 def test_claim_wording() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    assert "AUC differences of a few hundredths" in abstract
+    assert "differences of a few hundredths in the area under the ROC curve (AUC)" in abstract
     assert "independently of these results" not in MAIN_TEXT and "independently of these results" not in SUPP_TEXT
     in_text(
         MAIN_TEXT,
-        "In the published comparisons we reanalysed",
+        "assuming independent cases, holds only if true differences of $\\pm0.010$ to $\\pm0.040$ AUC are considered negligible",
         "Nothing in our reporting protocol is specific to precipitation",
-        "so it is a pre-registration of the new runs, not a blind confirmation",
-        "\\emph{protocol plus software}",
+        "so it pre-specifies the new runs but is not a blind confirmation",
+        "\\emph{protocol and its software}",
         "for both metrics and for the joint decision rule",
     )
-    title = MAIN_TEXT.split("\\title{")[1].split("\n")[0]
-    assert "Validated" not in title and "A Protocol and Software for Clustered Test Sets" in title
+    title = MAIN_TEXT.split("\\title{")[1].split("\n")[0].replace("\\\\ ", " ")
+    assert "Validated" not in title and "When Can a Small Benchmark Tell Two Models Apart? A Protocol and Software for Clustered Test Sets" in title
     in_text(SUPP_TEXT, "it was not chosen from the equivalence results, but it was not blind to them")
     for marker in ("XXALL", "XXTRIG", "XXCR2", "XXBRIER"):
         assert marker not in MAIN_TEXT, marker
@@ -136,17 +136,16 @@ def test_primary_floor_separation_and_scope() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     # the abstract cites the corrected design (deposited truth); the recorded v1 design stays in Sec. 4.3 and S
     assert "contained the true difference in as few as 51\\,\\% of test sets" in abstract
-    assert "The cluster-robust intervals that the protocol selects reached at least 90\\,\\%" in abstract
+    assert "CR2 intervals covered it in 90--98\\,\\% in the main contrasts, with at most 1.9\\,\\% wrong signs" in abstract
     assert "semi-synthetic benchmark with grouped test cases" in abstract
     assert "pre-deposited truth" not in MAIN_TEXT
     assert "94--99.8" not in abstract
     assert "41--63" not in MAIN_TEXT
     fig1 = MAIN_TEXT.split("\\node[prim=13.6cm, below=of holm] (dec)")[1].split("\\draw")[0]
-    dec, rob = fig1.split("(rob)")
-    assert "floored" not in dec and "CR2 floored at DeLong" in rob  # the floor is robustness, not the decision
+    assert "floored" not in fig1 and "here it is a sensitivity check" in MAIN_TEXT  # the floor does not decide
     in_text(
         MAIN_TEXT,
-        "serves as a sensitivity check here; on another design the trigger has to be calibrated first",
+        "so here it is a sensitivity check",
     )
     assert "could have been detected" not in MAIN_TEXT
     in_text(SUPP_TEXT, "In this paper the unfloored CR2 interval, fixed before the rule existed, decides")

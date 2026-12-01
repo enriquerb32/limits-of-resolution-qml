@@ -53,5 +53,9 @@ def test_claims() -> None:
     bad = _cov(GROUPS["AR(1), year times station"], "pooled")
     assert (round(min(bad), 3), round(max(bad), 3)) == (0.898, 0.912)
     in_text(MAIN_TEXT, "CR2 covers at 0.946--0.959 on the pooled and 0.952--0.966 on the within-station AUC")
-    in_text(MAIN_TEXT, "at most 3.0\\,\\% of simulated test sets")
+    in_text(SUPP_TEXT, "in 1.6--3.0\\,\\% of replications")
+    se_ind = [x["mean_se_cr2"]["pooled"] for x in ind]
+    assert (round(min(se_ind), 4), round(max(se_ind), 3)) == (0.0035, 0.012)
+    assert "until their paired standard error is 0.0035--0.012 with independent years" in SUPP_TEXT
+    assert "so does the exception of AR(1) years with year$\\times$station effects" in MAIN_TEXT  # tab:hc_cal, AR(1)
     in_text(SUPP_TEXT, "0.898--0.912")

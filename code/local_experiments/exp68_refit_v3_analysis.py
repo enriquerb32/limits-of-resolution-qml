@@ -3,7 +3,7 @@
 exp68_refit_v3_analysis.py - refit v3, section 3: inference on the first panel with the two co-primary metrics
 =============================================================================================================
 Plan: audit/refit_plan_v3.txt (commit adfcd21, doi:10.5281/zenodo.24466944), section 3. Reads only outputs of this
-run (results/refit_v3/final_*, results/json/results_rerun_train_only_canonical_probs.npz, v2_tuned_params.json) and the
+run (results/refit_v3/final_*, the refit's results_rerun_train_only_canonical_probs.npz and v2_tuned_params.json; see TREES) and the
 input data; run in the clean worktree with LOR_DATASET=v2 V2_CAUSAL=1 (refit_v3_run.py --phase analysis).
 
   * Co-primary metrics: the pooled AUC and the within-station AUC (pairs of the same station; per-station AUCs
@@ -53,6 +53,10 @@ FAMILIES = {'classical': [('RF', 'XGB'), ('RF', 'PureLSTM'), ('XGB', 'PureLSTM')
 SECONDARY = [('LSTM_QNN', 'FROZEN_RANDOM'), ('LSTM_QNN', 'FROZEN_IDENTITY'), ('QTL_CLASSICAL', 'QTL_FIXED'),
              ('QTL_TENSOR1', 'QTL_FIXED'), ('RF', 'QTL_FIXED'), ('PureLSTM', 'QTL_FIXED'), ('XGB', 'LSTM_QNN')]
 ALPHA, MARGIN, FLOOR_TRIGGER, B = 0.05, 0.01, 0.71, 2000
+# Tree predictions and tuned parameters of the refit. In the clean run worktree the trees phase wrote them to
+# results/json; in the repository they are archived in results/refit_v3/trees (results/json holds the archived
+# pipeline's trees, on 529 rows).
+TREES = os.path.join(OUT, 'trees') if os.path.isdir(os.path.join(OUT, 'trees')) else os.path.join(ROOT, 'results', 'json')
 
 
 def load():
@@ -64,7 +68,7 @@ def load():
         z = np.load(os.path.join(OUT, f'final_{m}_probs.npz'))
         assert np.array_equal(z['y_te'], y), m
         P[m], V[m] = z['test'], z['val']
-    t = np.load(os.path.join(ROOT, 'results', 'json', 'results_rerun_train_only_canonical_probs.npz'))
+    t = np.load(os.path.join(TREES, 'results_rerun_train_only_canonical_probs.npz'))
     assert np.array_equal(t['y_te'].astype(int), y)
     P['RF'], P['XGB'] = t['train_only_RF_probs'], t['train_only_XGB_probs']
     V['RF'], V['XGB'] = tree_val_probs(ds, P['RF'], P['XGB'])
@@ -79,6 +83,7 @@ def load():
 def tree_val_probs(ds, rf_te, xgb_te):
     """Validation probabilities of the stored trees: refit with the same seeds; the test probabilities must match."""
     import dataset_v2
+    dataset_v2.TUNED = os.path.join(TREES, 'v2_tuned_params.json')
     from sklearn.impute import SimpleImputer
     imp = SimpleImputer(strategy='mean').fit(ds.X_sk)
     Xt, Xv, Xe = imp.transform(ds.X_sk), imp.transform(ds.X_va.numpy()), imp.transform(ds.X_te.numpy())
@@ -91,6 +96,23 @@ def tree_val_probs(ds, rf_te, xgb_te):
         assert np.allclose(xg.predict_proba(Xe)[:, 1], xgb_te[s], atol=1e-7), f'XGB seed {s} not reproduced'
         rv.append(rf.predict_proba(Xv)[:, 1]); xv.append(xg.predict_proba(Xv)[:, 1])
     return np.array(rv), np.array(xv)
+
+
+def noise_budget(y, P, years, auc):
+    """SE of one pooled AUC (DeLong; calendar-year block bootstrap, B = 500) and seed share, over all 15 seeds.
+
+    The run of 23 November 2026 computed the block SE on the first five seeds only; the stored block fields were
+    replaced after the run by this all-seed computation (Supplement, deviation ix). The year resamples do not depend
+    on the number of seeds, so the first five seeds give the values of the run.
+    """
+    out = {}
+    for m in ('RF', 'XGB', 'PureLSTM', 'LSTM_QNN', 'QTL_FIXED'):
+        se_iid = float(np.mean([delong_covariance(y, s)[1][0, 0] ** 0.5 for s in P[m]]))
+        se_blk = float(np.mean(cluster_bootstrap_aucs(y, P[m], years, n_boot=500, random_state=1).std(0, ddof=1)))
+        sd = auc[m]['pooled_sd']
+        out[m] = dict(mean=auc[m]['pooled'], sd_seed=sd, se_iid=se_iid, se_block=se_blk,
+                      share_iid=sd ** 2 / (sd ** 2 + se_iid ** 2), share_block=sd ** 2 / (sd ** 2 + se_blk ** 2))
+    return out
 
 
 def tost(r, margin=MARGIN):
@@ -193,14 +215,7 @@ def main():
         print(f"{m:16s} pooled {pa.mean():.4f} (sd {res['auc'][m]['pooled_sd']:.4f})  within {wa.mean():.4f}",
               flush=True)
     # 2. noise budget for one AUC
-    res['noise_budget'] = {}
-    for m in ('RF', 'XGB', 'PureLSTM', 'LSTM_QNN', 'QTL_FIXED'):
-        se_iid = float(np.mean([delong_covariance(y, s)[1][0, 0] ** 0.5 for s in P[m]]))
-        se_blk = float(np.mean(cluster_bootstrap_aucs(y, P[m][:5], years, n_boot=500, random_state=1).std(0, ddof=1)))
-        sd = res['auc'][m]['pooled_sd']
-        res['noise_budget'][m] = dict(mean=res['auc'][m]['pooled'], sd_seed=sd, se_iid=se_iid, se_block=se_blk,
-                                      share_iid=sd ** 2 / (sd ** 2 + se_iid ** 2),
-                                      share_block=sd ** 2 / (sd ** 2 + se_blk ** 2))
+    res['noise_budget'] = noise_budget(y, P, years, res['auc'])
     # 3. families with Holm per metric, intersection-union verdicts
     res['families'] = {}
     for fam, pairs in FAMILIES.items():

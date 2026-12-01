@@ -79,17 +79,15 @@ def test_main_paired_table() -> None:
             m = v[metric]
             expected = [
                 m["delta"],
-                _p(m["p_delong"]),
                 *m["ci_cr2"],
                 _p(m["p_cr2"]),
                 *m["ci_years_seeds"],
                 m["ratio_cr1_iid"],
                 m["mde_cr2"],
-                m["mde_delong"],
             ]
-            _check(_nums(cells[1:7]), expected, f"{label} {metric}")
+            _check(_nums(cells[1:6]), expected, f"{label} {metric}")
             if j == 0:
-                tag = cells[7].strip()
+                tag = cells[6].strip()
                 assert tag.startswith(_verdict(v)) or (tag == "--" and v["verdict"] == "not resolved"), (label, tag)
     rf_xgb = ROWS["RF-XGB"]
     assert rf_xgb["pooled"]["resolved_holm"] and not rf_xgb["within"]["resolved_holm"]
@@ -230,8 +228,8 @@ def test_supplement_brier_table() -> None:
     assert (round(max(bss), 3), round(min(bss), 3)) == (-0.006, -0.047)
     in_text(
         MAIN_TEXT,
-        "(negative Brier skill scores of $-0.006$ to $-0.047$)",
-        "(CR2 $p=0.002\\text{--}0.048$, secondary comparisons not corrected for multiplicity)",
+        "(Brier skill scores of $-0.006$ to $-0.047$)",
+        "(CR2 $p=0.002\\text{--}0.048$; secondary comparisons, not corrected for multiplicity)",
     )
 
 
@@ -309,10 +307,10 @@ def test_teacher_table() -> None:
     assert all(v == 0 for v in T3["recovery_counts"].values())
     in_text(
         MAIN_TEXT,
-        "the trained circuit is resolved above \\texttt{Linear-4D} in 4 of the 10 configurations and never below it",
+        "The circuit is resolved above \\texttt{Linear-4D} in 4 of the 10 configurations and never below it",
         "\\texttt{Fourier-2} is resolved above the circuit in 5 configurations, \\texttt{Full Fourier-4} in 5, and "
         "\\texttt{Full Fourier-1} in all 10",
-        "\\textbf{no head reaches the 90\\,\\% recovery target for any teacher}",
+        "\\textbf{No head recovered 90\\,\\% of the oracle's margin for any teacher}",
     )
     in_text(SUPP_TEXT, "None of the 50 head--configuration pairs met the recovery criterion")
 
@@ -323,10 +321,10 @@ def test_running_text_numbers() -> None:
     shares = [nb[m]["share_iid"] for m in ("XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
     shares += [nb[m]["share_block"] for m in ("XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
     assert (round(100 * min(shares)), round(100 * max(shares))) == (11, 23)
-    in_text(MAIN_TEXT, "it accounts for 10.8--22.8\\,\\% of the variance")
-    both = [nb[m][s] for m in ("XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED") for s in ("share_iid", "share_block")]
-    assert (round(100 * min(both), 1), round(100 * max(both), 1)) == (10.8, 22.8)
-    in_text(MAIN_TEXT, "of a single run (block to DeLong standard errors)")
+    in_text(MAIN_TEXT, "it accounts for 11--23\\,\\% of the variance of a single run (13.6--22.8\\,\\% with independent months, 10.8--19.0\\,\\% with")
+    iid, block = shares[:4], shares[4:]
+    assert (round(100 * min(iid), 1), round(100 * max(iid), 1)) == (13.6, 22.8)
+    assert (round(100 * min(block), 1), round(100 * max(block), 1)) == (10.8, 19.0)
     blk = [nb[m]["share_block"] for m in ("RF", "XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
     assert (round(100 * min(blk), 1), round(100 * max(blk))) == (1.7, 19)
     in_text(MAIN_TEXT, "1.7--19.0\\,\\% under year-block SEs")
@@ -349,7 +347,7 @@ def test_running_text_numbers() -> None:
         round(min(v["within"]["mde_cr2"] for v in allp), 3),
         round(max(v["within"]["mde_cr2"] for v in allp), 3),
     ) == (0.016, 0.039)
-    in_text(MAIN_TEXT, "0.010--0.019 among LSTM-based models (under independence 0.010--0.029), and 0.016--0.039")
+    in_text(MAIN_TEXT, "0.010--0.019 among LSTM-based models (under independence, 0.010--0.029 over all", "it is 0.016--0.039.")
     inter = fam["interface"]
     within_margin = [v["within"]["smallest_margin"] for v in inter.values()]
     assert (round(min(within_margin), 3), round(max(within_margin), 3)) == (0.013, 0.026)
@@ -373,7 +371,7 @@ def test_running_text_numbers() -> None:
     in_text(MAIN_TEXT, "all other learned models trail by 0.018--0.029 pooled and 0.026--0.041 within")
     loss = [A3["auc"][m]["pooled"] - A3["auc"][m]["within"] for m in A3["auc"] if m != "CLIM"]
     assert (round(min(loss), 3), round(max(loss), 3)) == (0.020, 0.030)
-    in_text(MAIN_TEXT, "every learned model loses 0.020--0.030 AUC")
+    in_text(MAIN_TEXT, "of every learned model is 0.020--0.030 lower than its pooled AUC")
     assert json.loads((RES / "refit_v3" / "audit_analysis.json").read_text(encoding="utf-8"))["passed"]
     for phase in ("trees", "search", "final", "teacher", "teacher_interrupted", "analysis"):
         assert load(f"refit_v3/audit_{phase}.json")["passed"], phase
@@ -430,14 +428,14 @@ def test_corrected_interpretations() -> None:
         MAIN_TEXT,
         "Under our training and selection protocol, the variational circuit extracted less of the planted signal than "
         "linear models built on explicit trigonometric features",
-        "Resolved before Holm, not after (passes Holm on pooled AUC only)",
+        "As trained: resolved before Holm only. Procedure: not resolved",
     )
     w = [v["within"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
     assert (round(min(w), 3), round(max(w), 3)) == (0.016, 0.039)
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     p = [v["pooled"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
     assert (round(min(p + w), 3), round(max(p + w), 3)) == (0.010, 0.039)  # abstract: 0.010--0.039 over both metrics
-    assert "The estimated detectable differences, per metric and unadjusted, are 0.010--0.039 AUC between" in abstract
+    assert "The estimated detectable differences are 0.010--0.039 AUC between" in abstract
     vc = {k: [v[k]["mde_cr2"] for v in A3["vs_climatology"].values()] for k in ("pooled", "within")}
     ranges = [round(f(vc[k]), 3) for k in ("pooled", "within") for f in (min, max)]
     assert ranges == [0.032, 0.043, 0.038, 0.059]
@@ -446,7 +444,7 @@ def test_corrected_interpretations() -> None:
     adv = {k: -min(v[k]["ci_cr2"][0] for v in A3["families"]["interface"].values()) for k in ("pooled", "within")}
     assert (round(adv["pooled"], 3), round(adv["within"], 3)) == (0.015, 0.021)
     in_text(MAIN_TEXT, "of at most 0.015 AUC on the pooled metric and 0.021 within stations")
-    in_text(MAIN_TEXT, "the MDE is 0.010--0.027 AUC on the pooled metric", "0.016--0.039 on the within-station AUC")
+    in_text(MAIN_TEXT, "the MDE on the pooled AUC is 0.010--0.027", "On the within-station AUC it is 0.016--0.039")
 
 
 # ------------------------------------------------------------------ pilot quoted as a diagnostic

@@ -1,0 +1,239 @@
+{
+ "n_clusters": 19,
+ "contrasts": {
+  "RF-XGB": {
+   "family": "classical",
+   "pooled": {
+    "delta": 0.01619368449707359,
+    "p_cr2": 0.00016458312271620582,
+    "p_sign_flip": 0.0003204345703125,
+    "p_always_floored": 0.0021919145749960613,
+    "years_same_sign": 17
+   },
+   "within": {
+    "delta": 0.014663167104112085,
+    "p_cr2": 0.019546595570619243,
+    "p_sign_flip": 0.020298004150390625,
+    "p_always_floored": 0.05141995642660042,
+    "years_same_sign": 14
+   }
+  },
+  "RF-PureLSTM": {
+   "family": "classical",
+   "pooled": {
+    "delta": 0.018043321861206607,
+    "p_cr2": 0.06670256915676341,
+    "p_sign_flip": 0.05841827392578125,
+    "p_always_floored": 0.0785789099237898,
+    "years_same_sign": 13
+   },
+   "within": {
+    "delta": 0.015975503062117258,
+    "p_cr2": 0.17951647889854028,
+    "p_sign_flip": 0.17676162719726562,
+    "p_always_floored": 0.25684886697665277,
+    "years_same_sign": 8
+   }
+  },
+  "XGB-PureLSTM": {
+   "family": "classical",
+   "pooled": {
+    "delta": 0.0018496373641330166,
+    "p_cr2": 0.8397422257134884,
+    "p_sign_flip": 0.84722900390625,
+    "p_always_floored": 0.8423352456197305,
+    "years_same_sign": 8
+   },
+   "within": {
+    "delta": 0.001312335958005173,
+    "p_cr2": 0.9063358564778359,
+    "p_sign_flip": 0.907745361328125,
+    "p_always_floored": 0.9200062070911488,
+    "years_same_sign": 8
+   }
+  },
+  "RF-LSTM_QNN": {
+   "family": "hybrid",
+   "pooled": {
+    "delta": 0.02340313830718077,
+    "p_cr2": 0.02054561076502522,
+    "p_sign_flip": 0.01776123046875,
+    "p_always_floored": 0.035755092546533716,
+    "years_same_sign": 11
+   },
+   "within": {
+    "delta": 0.025893846602508153,
+    "p_cr2": 0.06300185581788928,
+    "p_sign_flip": 0.06589889526367188,
+    "p_always_floored": 0.08268147560471308,
+    "years_same_sign": 13
+   }
+  },
+  "CTRL_LINEAR4D-LSTM_QNN": {
+   "family": "hybrid",
+   "pooled": {
+    "delta": -0.0008662427813100892,
+    "p_cr2": 0.8951172839327795,
+    "p_sign_flip": 0.8960075378417969,
+    "p_always_floored": 0.8951172839327795,
+    "years_same_sign": 8
+   },
+   "within": {
+    "delta": 0.001143190434529151,
+    "p_cr2": 0.9157055046562184,
+    "p_sign_flip": 0.916351318359375,
+    "p_always_floored": 0.9157055046562184,
+    "years_same_sign": 9
+   }
+  },
+  "PureLSTM-LSTM_QNN": {
+   "family": "hybrid",
+   "pooled": {
+    "delta": 0.005359816445974164,
+    "p_cr2": 0.39862640865975907,
+    "p_sign_flip": 0.4044609069824219,
+    "p_always_floored": 0.39862640865975907,
+    "years_same_sign": 12
+   },
+   "within": {
+    "delta": 0.009918343540390895,
+    "p_cr2": 0.3379261234868399,
+    "p_sign_flip": 0.342987060546875,
+    "p_always_floored": 0.3379261234868399,
+    "years_same_sign": 12
+   }
+  },
+  "FOURIER1-LSTM_QNN": {
+   "family": "interface",
+   "pooled": {
+    "delta": 0.003074141048824419,
+    "p_cr2": 0.5107154759186316,
+    "p_sign_flip": 0.5075149536132812,
+    "p_always_floored": 0.5107154759186316,
+    "years_same_sign": 11
+   },
+   "within": {
+    "delta": 0.01123942840478287,
+    "p_cr2": 0.1917496304843763,
+    "p_sign_flip": 0.18963241577148438,
+    "p_always_floored": 0.1917496304843763,
+    "years_same_sign": 12
+   }
+  },
+  "FOURIER2-LSTM_QNN": {
+   "family": "interface",
+   "pooled": {
+    "delta": -0.0028738649400144034,
+    "p_cr2": 0.560433289838369,
+    "p_sign_flip": 0.5594749450683594,
+    "p_always_floored": 0.560433289838369,
+    "years_same_sign": 10
+   },
+   "within": {
+    "delta": 0.002960046660834159,
+    "p_cr2": 0.7117991582882128,
+    "p_sign_flip": 0.7137489318847656,
+    "p_always_floored": 0.7117991582882128,
+    "years_same_sign": 12
+   }
+  },
+  "FOURIER3-LSTM_QNN": {
+   "family": "interface",
+   "pooled": {
+    "delta": 0.0011491570903574555,
+    "p_cr2": 0.8099957315140539,
+    "p_sign_flip": 0.8088302612304688,
+    "p_always_floored": 0.8099957315140539,
+    "years_same_sign": 11
+   },
+   "within": {
+    "delta": 0.008941382327209202,
+    "p_cr2": 0.22766864219443966,
+    "p_sign_flip": 0.24091720581054688,
+    "p_always_floored": 0.22766864219443966,
+    "years_same_sign": 10
+   }
+  },
+  "FOURIER4-LSTM_QNN": {
+   "family": "interface",
+   "pooled": {
+    "delta": 0.0049349588753426765,
+    "p_cr2": 0.3011078899993461,
+    "p_sign_flip": 0.2943534851074219,
+    "p_always_floored": 0.3011078899993461,
+    "years_same_sign": 12
+   },
+   "within": {
+    "delta": 0.014394867308253345,
+    "p_cr2": 0.02130617346662299,
+    "p_sign_flip": 0.023235321044921875,
+    "p_always_floored": 0.03837219105502311,
+    "years_same_sign": 13
+   }
+  },
+  "FOURIER_FULL1-LSTM_QNN": {
+   "family": "interface",
+   "pooled": {
+    "delta": 0.007073829940306031,
+    "p_cr2": 0.11580367811043452,
+    "p_sign_flip": 0.10535049438476562,
+    "p_always_floored": 0.11580367811043452,
+    "years_same_sign": 14
+   },
+   "within": {
+    "delta": 0.014578594342374074,
+    "p_cr2": 0.04271297118375303,
+    "p_sign_flip": 0.04007720947265625,
+    "p_always_floored": 0.04271297118375303,
+    "years_same_sign": 13
+   }
+  },
+  "FOURIER_FULL2-LSTM_QNN": {
+   "family": "interface",
+   "pooled": {
+    "delta": 0.0004618017072079983,
+    "p_cr2": 0.9196668847342065,
+    "p_sign_flip": 0.9197044372558594,
+    "p_always_floored": 0.9196668847342065,
+    "years_same_sign": 11
+   },
+   "within": {
+    "delta": 0.007655293088364212,
+    "p_cr2": 0.16922260279027904,
+    "p_sign_flip": 0.16988372802734375,
+    "p_always_floored": 0.19282093869707262,
+    "years_same_sign": 12
+   }
+  },
+  "FOURIER_FULL4-LSTM_QNN": {
+   "family": "interface",
+   "pooled": {
+    "delta": -0.00455093429776976,
+    "p_cr2": 0.19494052217858557,
+    "p_sign_flip": 0.19266128540039062,
+    "p_always_floored": 0.23854766627236537,
+    "years_same_sign": 11
+   },
+   "within": {
+    "delta": -0.0040011665208514735,
+    "p_cr2": 0.4558073620730997,
+    "p_sign_flip": 0.4492378234863281,
+    "p_always_floored": 0.48598339609660396,
+    "years_same_sign": 8
+   }
+  }
+ },
+ "normal_theory": {
+  "nu": 15.876929769400439,
+  "q05_se_ratio": 0.7042693976302359,
+  "coverage": {
+   "0.72": 0.8318095951264658,
+   "0.59": 0.7494407238220545
+  }
+ },
+ "changed_by_sign_flip": [],
+ "changed_by_always_flooring": [
+  "RF-XGB/within"
+ ],
+ "max_abs_p_difference": 0.013248563616107212
+}

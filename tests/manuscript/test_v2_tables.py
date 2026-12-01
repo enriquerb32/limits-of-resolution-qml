@@ -466,7 +466,7 @@ def test_auc_correlations_in_text() -> None:
     for claim in (
         "On our 516 validation rows (36.6\\,\\% wet)",
         "a standard error of about $\\pm 0.025$",
-        "at least 0.030--0.048 AUC",
+        "two configurations is 0.030--0.048 AUC",
     ):
         assert claim in text, claim
 
@@ -496,23 +496,23 @@ def test_first_panel_reproduces_partition_and_labels() -> None:
     assert panel["n"] == [2332, 516, 529]  # archived panel; the causal panel of the refit has 533 test windows
     text = MAIN_TEXT
     assert (
-        "training spans 1938--1996 (2{,}332 windows), validation spans 1997--2007 (516 windows), and the test set "
-        "spans 2008--2026 (533 windows," in text
+        "training spans 1938--1996 (2{,}332 cases), validation spans 1997--2007 (516 cases), and the test set "
+        "spans 2008--2026 (533 cases," in text
     )
     assert "$P_{60}=\\qty{29.9}{\\milli\\meter}$" in text
     assert Printed(29.9, 1).matches(panel["p60"])
     assert Printed(40.6, 1).matches(100 * panel["prevalence"])
     assert Printed(40.7, 1).matches(100 * A3["n_pos"] / A3["n_test"])
-    assert "(533 windows, of which 40.7\\,\\% are wet)" in text
+    assert "(533 cases, of which 40.7\\,\\% are wet)" in text
     a_b = A3["stations"]["Alicante"]["n"] + A3["stations"]["Barcelona"]["n"]
-    assert Printed(82.7, 1).matches(100 * a_b / A3["n_test"]) and "82.7\\,\\% of the test windows" in text
+    assert Printed(82.7, 1).matches(100 * a_b / A3["n_test"]) and "82.7\\,\\% of the test cases" in text
 
 
 def test_second_panel_reproduces_partition_and_labels() -> None:
     panel = _panel(RES / "panel2" / "med2v2" / "panel_monthly.csv", RES / "panel2" / "med2v2" / "test_meta_pooled.csv")
     assert panel["same_rows"] and panel["same_labels"]
     assert panel["n"][0] == 1694 and panel["n"][2] == PANEL2["n_test"] == 884
-    assert "The test set has 884 windows (34.7\\,\\% positive under the pooled label)" in SUPP_TEXT
+    assert "The test set has 884 cases (34.7\\,\\% positive under the pooled label)" in SUPP_TEXT
     assert "884 test station-months across the same 19 years" in MAIN_TEXT
     assert Printed(34.7, 1).matches(100 * panel["prevalence"])
 

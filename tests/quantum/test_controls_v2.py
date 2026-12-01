@@ -29,6 +29,7 @@ qml = pytest.importorskip("pennylane")
 ROOT = Path(__file__).resolve().parents[2]
 TEX = ROOT / "paper" / "main.tex"
 SUPP = ROOT / "paper" / "supp.tex"
+RECORD = ROOT / "paper" / "archived_analyses.tex"
 N_Q = 4
 
 
@@ -131,14 +132,14 @@ def _printed_sizes(path: Path, label: str) -> dict[str, int]:
 
 
 def test_control_sizes_match_table(code: SimpleNamespace) -> None:
-    # every control is in the complete table of the supplement (the former main-text subset, tab:case, is there);
-    # the main text quotes the parameter count of Linear-4D
-    sizes = _printed_sizes(SUPP, "tab:case_all")
+    # every control is in the complete table of the record of archived analyses; the supplement quotes the total
+    # parameter count of Linear-4D (tab:core_spec)
+    sizes = _printed_sizes(RECORD, "tab:case_all")
     assert "\\label{tab:case}" not in TEX.read_text(encoding="utf-8")
-    assert "2{,}609 parameters against 2{,}613" in TEX.read_text(encoding="utf-8")
+    assert "linear output; 2{,}609" in SUPP.read_text(encoding="utf-8")
     lin = code.core.LinearControl4D(in_dim=35)
     backbone = n_trainable(lin) - 20
-    assert n_trainable(lin) == 2609  # Section 2: "2,609 parameters against 2,613"
+    assert n_trainable(lin) == 2609  # S tab:core_spec
     assert sizes["Linear-4D control"] == 20
     for d in (1, 2, 3, 4):
         model = code.e27.FourierControl4D(in_dim=35, n_q=N_Q, degree=d)

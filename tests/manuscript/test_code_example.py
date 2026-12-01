@@ -20,4 +20,7 @@ def test_example_runs(tmp_path, monkeypatch) -> None:
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         exec(compile(code, "example", "exec"), {})
-    assert out.getvalue().strip().endswith(("True", "False"))
+    lines = out.getvalue().strip().splitlines()
+    assert lines[0].endswith(("True", "False"))
+    assert len(lines) == 7  # the report, then three scenarios at two true differences
+    assert all(0.8 < float(line.split()[-2]) <= 1.0 for line in lines[1:])
