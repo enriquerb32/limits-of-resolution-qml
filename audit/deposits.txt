@@ -20,3 +20,20 @@ refit_plan_v3.txt  (refit v3 of the first panel, plan amended after the circuit-
   git blob     0a7efff0f94f54a054d05cd347b3335defe870ed
   SHA-256      af10258ea877b4670fdbc3acb3064d2635fe72df187730a2ee2732d3ecfbd893
   Deposited 2026-11-23, before any run of the refit.
+
+plan_eupp.txt and local_exp79_eupp_calibration.json  (second case study, EUPPBench frost: plan, and calibration of step A)
+  Zenodo DOI   10.5281/zenodo.24729004   https://doi.org/10.5281/zenodo.24729004
+  concept DOI  10.5281/zenodo.24729003
+  published    2026-12-01T19:46:17 UTC ('created' of the API; 'modified' 0.3 s later; revision 3)
+  licence      CC BY 4.0; record and files public, no embargo
+  commits      d35176d (plan), c6ff82a (calibration and thresholds), da1566d (analysis script)
+  plan_eupp.txt                      15845 bytes
+    git blob   1a2ab1251c146abb17da541fefe8a9ce551fab1d
+    MD5        be92ded011a8e0df47b7e23e9baf1178 (listed by the API)
+    SHA-256    6d7fd20405ab13ed3b4de7f67ae4d9464c2d931a260b7f42de9f52a594043c19
+  local_exp79_eupp_calibration.json  12651 bytes (LF, as stored in git)
+    git blob   98395ade23cfa20da68634cb616e8ff00fcec3bb
+    MD5        be534740fc2c06e97d6b71fa50132b71 (listed by the API)
+    SHA-256    809e70466a1b94ec9fb401630b7848562e41d3659506852c700b2a6b15412399
+  Both files were downloaded from the record on 2026-12-01: MD5 and SHA-256 equal those of the committed files.
+  Deposited 2026-12-01, after steps A and B, before the analysis script was run on observed labels.
