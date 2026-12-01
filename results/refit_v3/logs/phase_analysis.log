@@ -1,0 +1,5 @@
+﻿[2026-11-25T23:27:40] phase analysis: 1 jobs, 1 workers
+  start analysis
+  done analysis (3.4 min, exit 0)
+audit analysis: PASS | 168 files, 4 written in this phase, 32 read under results/checkpoints/logs_v2, 0 older than the run, 0 old files read
+[2026-11-25T23:31:05] phase analysis finished, audit exit 0

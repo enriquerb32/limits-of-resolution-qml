@@ -1,0 +1,14 @@
+LINEAR4D selected0_auc0.7_draw0   oracle 0.701 mean test AUC 0.616
+LINEAR4D selected0_auc0.7_draw1   oracle 0.699 mean test AUC 0.591
+LINEAR4D selected0_auc0.85_draw0  oracle 0.852 mean test AUC 0.670
+LINEAR4D selected0_auc0.85_draw1  oracle 0.849 mean test AUC 0.687
+LINEAR4D teacher0_auc0.7          oracle 0.701 mean test AUC 0.616
+LINEAR4D teacher0_auc0.85         oracle 0.852 mean test AUC 0.670
+LINEAR4D teacher1_auc0.7          oracle 0.700 mean test AUC 0.577
+LINEAR4D teacher1_auc0.85         oracle 0.848 mean test AUC 0.664
+LINEAR4D teacher2_auc0.7          oracle 0.699 mean test AUC 0.522
+LINEAR4D teacher2_auc0.85         oracle 0.850 mean test AUC 0.599
+LINEAR4D teacher3_auc0.7          oracle 0.697 mean test AUC 0.557
+LINEAR4D teacher3_auc0.85         oracle 0.849 mean test AUC 0.613
+LINEAR4D null_draw0               oracle nan mean test AUC 0.493
+LINEAR4D null_draw1               oracle nan mean test AUC 0.481

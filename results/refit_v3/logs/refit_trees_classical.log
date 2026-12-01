@@ -1,0 +1,35 @@
+seed  0 RF 0.6796 XGB 0.6553 RF_untuned 0.6766 XGB_untuned 0.6667
+seed  1 RF 0.6852 XGB 0.6701 RF_untuned 0.6746 XGB_untuned 0.6549
+seed  2 RF 0.6807 XGB 0.6644 RF_untuned 0.6734 XGB_untuned 0.6594
+seed  3 RF 0.6811 XGB 0.6750 RF_untuned 0.6739 XGB_untuned 0.6567
+seed  4 RF 0.6823 XGB 0.6533 RF_untuned 0.6743 XGB_untuned 0.6549
+seed  5 RF 0.6859 XGB 0.6727 RF_untuned 0.6758 XGB_untuned 0.6567
+seed  6 RF 0.6804 XGB 0.6709 RF_untuned 0.6805 XGB_untuned 0.6476
+seed  7 RF 0.6794 XGB 0.6607 RF_untuned 0.6737 XGB_untuned 0.6671
+seed  8 RF 0.6819 XGB 0.6722 RF_untuned 0.6740 XGB_untuned 0.6454
+seed  9 RF 0.6802 XGB 0.6771 RF_untuned 0.6738 XGB_untuned 0.6514
+seed 10 RF 0.6844 XGB 0.6760 RF_untuned 0.6790 XGB_untuned 0.6483
+seed 11 RF 0.6856 XGB 0.6685 RF_untuned 0.6815 XGB_untuned 0.6658
+seed 12 RF 0.6910 XGB 0.6464 RF_untuned 0.6819 XGB_untuned 0.6467
+seed 13 RF 0.6786 XGB 0.6595 RF_untuned 0.6808 XGB_untuned 0.6501
+seed 14 RF 0.6814 XGB 0.6731 RF_untuned 0.6732 XGB_untuned 0.6415
+WARNING: no core archive yet; train_only_LSTM missing (run exp17 first, then this script again)
+{
+ "RF": {
+  "mean": 0.6825254233992494,
+  "sd": 0.0033134432013378428
+ },
+ "XGB": {
+  "mean": 0.6663317389021759,
+  "sd": 0.009330141374452906
+ },
+ "RF_untuned": {
+  "mean": 0.6764665850006805,
+  "sd": 0.00329945272632228
+ },
+ "XGB_untuned": {
+  "mean": 0.6542135759979779,
+  "sd": 0.00798929110807372
+ }
+}
+wrote C:\Users\enriq\Documents\lor-v3-refit\results\json\results_rerun_train_only_canonical_probs.npz

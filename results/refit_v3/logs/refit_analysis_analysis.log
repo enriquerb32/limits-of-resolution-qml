@@ -1,0 +1,52 @@
+PureLSTM         pooled 0.6645 (sd 0.0103)  within 0.6398
+LSTM_QNN         pooled 0.6591 (sd 0.0095)  within 0.6298
+QTL_FIXED        pooled 0.6561 (sd 0.0129)  within 0.6268
+CTRL_LINEAR4D    pooled 0.6583 (sd 0.0062)  within 0.6310
+FOURIER1         pooled 0.6622 (sd 0.0075)  within 0.6411
+FOURIER2         pooled 0.6562 (sd 0.0092)  within 0.6328
+FOURIER3         pooled 0.6603 (sd 0.0050)  within 0.6388
+FOURIER4         pooled 0.6641 (sd 0.0061)  within 0.6442
+FOURIER_FULL1    pooled 0.6662 (sd 0.0069)  within 0.6444
+FOURIER_FULL2    pooled 0.6596 (sd 0.0061)  within 0.6375
+FOURIER_FULL4    pooled 0.6546 (sd 0.0109)  within 0.6258
+FROZEN_RANDOM    pooled 0.6603 (sd 0.0112)  within 0.6317
+FROZEN_IDENTITY  pooled 0.6494 (sd 0.0168)  within 0.6195
+QTL_CLASSICAL    pooled 0.6614 (sd 0.0064)  within 0.6412
+QTL_TENSOR1      pooled 0.6598 (sd 0.0155)  within 0.6366
+RF               pooled 0.6825 (sd 0.0033)  within 0.6557
+XGB              pooled 0.6663 (sd 0.0093)  within 0.6411
+CLIM             pooled 0.6848 (sd 0.0000)  within 0.6675
+classical RF-XGB                       pooled +0.0162 p 0.000 | within +0.0147 p 0.020 | resolved
+classical RF-PureLSTM                  pooled +0.0180 p 0.067 | within +0.0160 p 0.180 | not resolved
+classical XGB-PureLSTM                 pooled +0.0018 p 0.840 | within +0.0013 p 0.906 | not resolved
+hybrid    RF-LSTM_QNN                  pooled +0.0234 p 0.021 | within +0.0259 p 0.063 | metric-dependent
+hybrid    CTRL_LINEAR4D-LSTM_QNN       pooled -0.0009 p 0.895 | within +0.0011 p 0.916 | not resolved
+hybrid    PureLSTM-LSTM_QNN            pooled +0.0054 p 0.399 | within +0.0099 p 0.338 | not resolved
+interface CTRL_LINEAR4D-LSTM_QNN       pooled -0.0009 p 0.895 | within +0.0011 p 0.916 | not resolved
+interface FOURIER1-LSTM_QNN            pooled +0.0031 p 0.511 | within +0.0112 p 0.192 | not resolved
+interface FOURIER2-LSTM_QNN            pooled -0.0029 p 0.560 | within +0.0030 p 0.712 | not resolved
+interface FOURIER3-LSTM_QNN            pooled +0.0011 p 0.810 | within +0.0089 p 0.228 | not resolved
+interface FOURIER4-LSTM_QNN            pooled +0.0049 p 0.301 | within +0.0144 p 0.021 | metric-dependent
+interface FOURIER_FULL1-LSTM_QNN       pooled +0.0071 p 0.116 | within +0.0146 p 0.043 | metric-dependent
+interface FOURIER_FULL2-LSTM_QNN       pooled +0.0005 p 0.920 | within +0.0077 p 0.169 | not resolved
+interface FOURIER_FULL4-LSTM_QNN       pooled -0.0046 p 0.195 | within -0.0040 p 0.456 | not resolved
+secondary LSTM_QNN-FROZEN_RANDOM       pooled -0.0012 p 0.737 | within -0.0019 p 0.738 | not resolved
+secondary LSTM_QNN-FROZEN_IDENTITY     pooled +0.0097 p 0.010 | within +0.0103 p 0.055 | metric-dependent
+secondary QTL_CLASSICAL-QTL_FIXED      pooled +0.0053 p 0.314 | within +0.0144 p 0.084 | not resolved
+secondary QTL_TENSOR1-QTL_FIXED        pooled +0.0038 p 0.450 | within +0.0098 p 0.170 | not resolved
+secondary RF-QTL_FIXED                 pooled +0.0264 p 0.002 | within +0.0289 p 0.010 | resolved
+secondary PureLSTM-QTL_FIXED           pooled +0.0084 p 0.214 | within +0.0130 p 0.106 | not resolved
+secondary XGB-LSTM_QNN                 pooled +0.0072 p 0.359 | within +0.0112 p 0.300 | not resolved
+secondary RF-CLIM                      pooled -0.0023 p 0.834 | within -0.0118 p 0.414 | not resolved
+secondary XGB-CLIM                     pooled -0.0185 p 0.131 | within -0.0264 p 0.058 | not resolved
+secondary PureLSTM-CLIM                pooled -0.0203 p 0.155 | within -0.0277 p 0.088 | not resolved
+secondary CTRL_LINEAR4D-CLIM           pooled -0.0265 p 0.085 | within -0.0365 p 0.082 | not resolved
+secondary LSTM_QNN-CLIM                pooled -0.0257 p 0.075 | within -0.0377 p 0.023 | metric-dependent
+secondary QTL_FIXED-CLIM               pooled -0.0287 p 0.021 | within -0.0407 p 0.006 | resolved
+Brier RF             Platt 0.2171 vs clim 0.2157  BSS -0.006  CR2 p 0.632
+Brier XGB            Platt 0.2221 vs clim 0.2157  BSS -0.030  CR2 p 0.048
+Brier PureLSTM       Platt 0.2209 vs clim 0.2157  BSS -0.024  CR2 p 0.082
+Brier CTRL_LINEAR4D  Platt 0.2246 vs clim 0.2157  BSS -0.041  CR2 p 0.016
+Brier LSTM_QNN       Platt 0.2243 vs clim 0.2157  BSS -0.040  CR2 p 0.023
+Brier QTL_FIXED      Platt 0.2259 vs clim 0.2157  BSS -0.047  CR2 p 0.002
+wrote C:\Users\enriq\Documents\lor-v3-refit\results\refit_v3\analysis.json | quantum contribution claimed: False

@@ -1,0 +1,15 @@
+[2026-11-25T12:55:30] phase teacher: 6 jobs, 6 workers
+  start teacher_CIRCUIT
+  start teacher_LINEAR4D
+  start teacher_FOURIER2
+  start teacher_FOURIER_FULL1
+  start teacher_FOURIER_FULL4
+  done teacher_LINEAR4D (0.8 min, exit 0)
+  done teacher_FOURIER2 (0.8 min, exit 0)
+  done teacher_FOURIER_FULL1 (0.8 min, exit 0)
+  done teacher_FOURIER_FULL4 (0.8 min, exit 0)
+  done teacher_CIRCUIT (550.9 min, exit 0)
+  start teacher_combine
+  done teacher_combine (0.5 min, exit 0)
+audit teacher: PASS | 163 files, 40 written in this phase, 15 read under results/checkpoints/logs_v2, 0 older than the run, 0 old files read
+[2026-11-25T22:06:56] phase teacher finished, audit exit 0

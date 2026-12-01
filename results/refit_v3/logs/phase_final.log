@@ -1,0 +1,33 @@
+﻿[2026-11-23T17:00:08] phase final: 15 jobs, 6 workers
+  start PureLSTM
+  start LSTM_QNN
+  start CTRL_LINEAR4D
+  start FOURIER1
+  start FOURIER2
+  start FOURIER3
+  done CTRL_LINEAR4D (57.5 min, exit 0)
+  start FOURIER4
+  done PureLSTM (63.8 min, exit 0)
+  start QTL_FIXED
+  done FOURIER2 (72.9 min, exit 0)
+  start FOURIER_FULL1
+  done FOURIER1 (77.3 min, exit 0)
+  start FOURIER_FULL2
+  done FOURIER3 (83.0 min, exit 0)
+  start FOURIER_FULL4
+  done FOURIER_FULL1 (29.1 min, exit 0)
+  start FROZEN_RANDOM
+  done FOURIER_FULL2 (56.3 min, exit 0)
+  start FROZEN_IDENTITY
+  done QTL_FIXED (86.6 min, exit 0)
+  start QTL_CLASSICAL
+  done FOURIER_FULL4 (83.3 min, exit 0)
+  start QTL_TENSOR1
+  done QTL_CLASSICAL (18.3 min, exit 0)
+  done FOURIER4 (114.4 min, exit 0)
+  done QTL_TENSOR1 (13.3 min, exit 0)
+  done LSTM_QNN (261.3 min, exit 0)
+  done FROZEN_RANDOM (173.4 min, exit 0)
+  done FROZEN_IDENTITY (151.7 min, exit 0)
+audit final: PASS | 106 files, 62 written in this phase, 26 read under results/checkpoints/logs_v2, 0 older than the run, 0 old files read
+[2026-11-23T21:45:20] phase final finished, audit exit 0

@@ -1,0 +1,7 @@
+﻿[2026-11-23T14:49:28] phase trees: 2 jobs, 1 workers
+  start tune
+  done tune (0.7 min, exit 0)
+  start classical
+  done classical (0.6 min, exit 0)
+audit trees: PASS | 7 files, 7 written in this phase, 1 read under results/checkpoints/logs_v2, 0 older than the run, 0 old files read
+[2026-11-23T14:50:43] phase trees finished, audit exit 0

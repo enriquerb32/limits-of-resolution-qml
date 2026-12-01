@@ -1,0 +1,10 @@
+﻿[2026-11-23T21:45:56] phase teacher: 6 jobs, 6 workers
+  start teacher_CIRCUIT
+  start teacher_LINEAR4D
+  start teacher_FOURIER2
+  start teacher_FOURIER_FULL1
+  start teacher_FOURIER_FULL4
+  done teacher_FOURIER_FULL1 (12.2 min, exit 0)
+  done teacher_LINEAR4D (14.0 min, exit 0)
+  done teacher_FOURIER2 (19.0 min, exit 0)
+  done teacher_FOURIER_FULL4 (25.4 min, exit 0)

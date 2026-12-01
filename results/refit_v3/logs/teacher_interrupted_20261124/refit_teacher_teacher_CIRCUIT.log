@@ -1,0 +1,7 @@
+CIRCUIT selected0_auc0.7_draw0   oracle 0.701 mean test AUC 0.588
+CIRCUIT selected0_auc0.7_draw1   oracle 0.699 mean test AUC 0.586
+CIRCUIT selected0_auc0.85_draw0  oracle 0.852 mean test AUC 0.711
+CIRCUIT selected0_auc0.85_draw1  oracle 0.849 mean test AUC 0.698
+CIRCUIT teacher0_auc0.7          oracle 0.701 mean test AUC 0.588
+CIRCUIT teacher0_auc0.85         oracle 0.852 mean test AUC 0.711
+CIRCUIT teacher1_auc0.7          oracle 0.700 mean test AUC 0.590

@@ -1,0 +1,4 @@
+rows train/val/test = 2332/516/533 | P60 = 29.90 mm
+RF: {'n_estimators': 250, 'max_depth': 5, 'min_samples_split': 19, 'min_samples_leaf': 10, 'max_features': 'log2'} | validation AUC 0.7013
+XGB: {'learning_rate': 0.042210403664038464, 'max_depth': 4, 'min_child_weight': 1.8240842189572837, 'subsample': 0.7344974027124631, 'colsample_bytree': 0.6181204504381861, 'reg_lambda': 0.0010960299783058824, 'gamma': 4.983631893924921} | validation AUC 0.7191
+wrote C:\Users\enriq\Documents\lor-v3-refit\results\json\v2_tuned_params.json

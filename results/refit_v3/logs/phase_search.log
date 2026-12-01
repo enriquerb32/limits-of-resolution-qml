@@ -1,0 +1,25 @@
+﻿[2026-11-23T14:51:01] phase search: 11 jobs, 6 workers
+  start PureLSTM
+  start LSTM_QNN
+  start CTRL_LINEAR4D
+  start FOURIER1
+  start FOURIER2
+  start FOURIER3
+  done PureLSTM (31.1 min, exit 0)
+  start QTL_FIXED
+  done FOURIER1 (40.2 min, exit 0)
+  start FOURIER4
+  done FOURIER2 (41.0 min, exit 0)
+  start FOURIER_FULL1
+  done CTRL_LINEAR4D (45.9 min, exit 0)
+  start FOURIER_FULL2
+  done FOURIER3 (51.1 min, exit 0)
+  start FOURIER_FULL4
+  done FOURIER_FULL1 (37.9 min, exit 0)
+  done FOURIER_FULL2 (40.1 min, exit 0)
+  done FOURIER4 (54.6 min, exit 0)
+  done FOURIER_FULL4 (50.5 min, exit 0)
+  done QTL_FIXED (71.7 min, exit 0)
+  done LSTM_QNN (128.6 min, exit 0)
+audit search: PASS | 43 files, 35 written in this phase, 1 read under results/checkpoints/logs_v2, 0 older than the run, 0 old files read
+[2026-11-23T16:59:37] phase search finished, audit exit 0

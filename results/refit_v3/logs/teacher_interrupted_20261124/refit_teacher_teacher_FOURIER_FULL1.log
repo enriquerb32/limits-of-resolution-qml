@@ -1,0 +1,14 @@
+FOURIER_FULL1 selected0_auc0.7_draw0   oracle 0.701 mean test AUC 0.658
+FOURIER_FULL1 selected0_auc0.7_draw1   oracle 0.699 mean test AUC 0.631
+FOURIER_FULL1 selected0_auc0.85_draw0  oracle 0.852 mean test AUC 0.786
+FOURIER_FULL1 selected0_auc0.85_draw1  oracle 0.849 mean test AUC 0.756
+FOURIER_FULL1 teacher0_auc0.7          oracle 0.701 mean test AUC 0.658
+FOURIER_FULL1 teacher0_auc0.85         oracle 0.852 mean test AUC 0.786
+FOURIER_FULL1 teacher1_auc0.7          oracle 0.700 mean test AUC 0.647
+FOURIER_FULL1 teacher1_auc0.85         oracle 0.848 mean test AUC 0.763
+FOURIER_FULL1 teacher2_auc0.7          oracle 0.699 mean test AUC 0.618
+FOURIER_FULL1 teacher2_auc0.85         oracle 0.850 mean test AUC 0.741
+FOURIER_FULL1 teacher3_auc0.7          oracle 0.697 mean test AUC 0.662
+FOURIER_FULL1 teacher3_auc0.85         oracle 0.849 mean test AUC 0.807
+FOURIER_FULL1 null_draw0               oracle nan mean test AUC 0.514
+FOURIER_FULL1 null_draw1               oracle nan mean test AUC 0.494
