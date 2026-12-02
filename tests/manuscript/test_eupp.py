@@ -40,8 +40,11 @@ def test_table() -> None:
             assert len(printed) == len(e), (f, cell)
             assert all(n.matches(v) for n, v in zip(printed, e, strict=True)), (f, cell, e)
         k = C[f]
-        label = VERDICT[k["verdict"]] + (", E" if k["exploratory"] else ", robust" if k["verdict"] == "resolved" else "")
-        assert cells[5].replace("$^{\\ast}$", "") == label and ("ast" in cells[5]) == k["score_dependent"], f
+        assert cells[5].replace("$^{\\ast}$", "") == VERDICT[k["verdict"]], f
+        assert ("ast" in cells[5]) == k["score_dependent"], f
+        four = {"resolved": "R", "resolved before Holm only": "(R)", "metric-dependent": "MD", "not resolved": "--"}
+        assert cells[6] == four[k["blocks"]["4 weeks"]["verdict"]], f
+        assert k["blocks"]["2 weeks"]["verdict"] == k["verdict"], f  # caption: unchanged with two-week clusters
 
 
 def test_claims() -> None:

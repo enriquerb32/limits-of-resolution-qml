@@ -262,8 +262,8 @@ def test_literature_table() -> None:
         assert c["checked_against"].startswith("published") == (marks[key] == "P"), key
     in_text(
         MAIN_TEXT,
-        "the most favorable reading for a claim of similarity, judged by its margin, and the least conservative "
-        "for excluding zero",
+        "Both choices narrow the intervals, favoring a claim of similarity judged by its margin, though a higher "
+        "correlation would narrow them further",
         "four of the five studies report per-model uncertainties",
         "and $\\pm0.020$ to $\\pm0.046$ in the worst case of rounding",
     )
@@ -324,7 +324,7 @@ def test_cancellation_simulation_claims() -> None:
     in_text(
         MAIN_TEXT,
         "with a cluster/iid ratio of 0.72 or less, it covers at only 0.78--0.90",
-        "either show what causes it or decide with the larger of the two",
+        "report the larger of the two as a sensitivity check. This is a diagnostic, not a validated replacement rule",
     )
     in_text(
         SUPP_TEXT,

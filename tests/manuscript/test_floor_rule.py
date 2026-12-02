@@ -24,11 +24,13 @@ def test_floor_trigger() -> None:
     assert MAIN_TEXT.count("0.71") >= 2
     in_text(
         MAIN_TEXT,
-        "the ratio is at or below 0.71, and no mechanism explains the low ratio. The 0.71 is the 5th percentile of the "
+        "the ratio is at or below 0.71. We treat this as a diagnostic and sensitivity check, not as a validated "
+        "replacement rule: a low ratio can be legitimate, and DeLong can also underestimate under dependence. "
+        "The 0.71 is the 5th percentile of the "
         "ratio simulated on this test design with independent cases",
         "(here a ratio of 0.71 or less, the 5th percentile of the ratio in simulations of the same test set "
         "with independent cases)",
-        "either show what causes it or decide with the larger of the two",
+        "report the larger of the two as a sensitivity check. This is a diagnostic, not a validated replacement rule",
     )
     in_text(SUPP_TEXT, "0.708 in 20{,}000 replications (median 0.975; 1st and 10th percentiles 0.61 and 0.76)")
 
@@ -136,7 +138,7 @@ def test_primary_floor_separation_and_scope() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     # the abstract cites the corrected design (deposited truth); the recorded v1 design stays in Sec. 4.3 and S
     assert "contained the true difference in as few as 51\\,\\% of test sets" in abstract
-    assert "CR2 intervals covered it in 90--98\\,\\% in the main contrasts, with at most 1.9\\,\\% wrong signs" in abstract
+    assert "CR2 intervals covered it in 90--98\\,\\% (nominal 95\\,\\%) in the main contrasts, with at most 1.9\\,\\% wrong signs" in abstract
     assert "semi-synthetic benchmark with grouped test cases" in abstract
     assert "pre-deposited truth" not in MAIN_TEXT
     assert "94--99.8" not in abstract

@@ -67,6 +67,25 @@ def _paired_rows(label: str) -> list[tuple[str, list[str]]]:
     return out
 
 
+def _holm_adjusted(ps: dict[str, float]) -> dict[str, float]:
+    order = sorted(ps, key=ps.__getitem__)
+    out, running = {}, 0.0
+    for i, k in enumerate(order):
+        running = max(running, min(1.0, (len(order) - i) * ps[k]))
+        out[k] = running
+    return out
+
+
+def _main_table_tag(key: str) -> str:
+    """Verdict after Holm on the joint p-value, with the uncorrected verdict as a superscript."""
+    fams = load("local_exp70_joint_holm.json")["families"]
+    fam = next(f for f in fams.values() if key in f)
+    adj = _holm_adjusted({k: v["p_joint"] for k, v in fam.items()})[key]
+    after = "R" if fam[key]["resolved_joint_holm"] else "--"
+    sup = {"resolved": "$^{a}$", "metric-dependent": "$^{b}$", "not resolved": ""}[ROWS[key]["verdict"]]
+    return f"{after}{sup} ({adj:.3f})"
+
+
 def test_main_paired_table() -> None:
     lines = _paired_rows("tab:paired_ci")
     assert len(lines) == 2 * len(MAIN_PAIRS)
@@ -87,8 +106,7 @@ def test_main_paired_table() -> None:
             ]
             _check(_nums(cells[1:6]), expected, f"{label} {metric}")
             if j == 0:
-                tag = cells[6].strip()
-                assert tag.startswith(_verdict(v)) or (tag == "--" and v["verdict"] == "not resolved"), (label, tag)
+                assert cells[6].strip() == _main_table_tag(key), (label, cells[6])
     rf_xgb = ROWS["RF-XGB"]
     assert rf_xgb["pooled"]["resolved_holm"] and not rf_xgb["within"]["resolved_holm"]
     assert not any(ROWS[k].get("resolved_after_holm") for k in MAIN_PAIRS.values())
