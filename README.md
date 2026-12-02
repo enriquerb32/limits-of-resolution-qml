@@ -2,6 +2,8 @@
 
 Code, data and reproducibility package for **"When Can a Small Benchmark Tell Two Models Apart? A Protocol and Software for Clustered Test Sets" (formerly "Limits of Resolution in Small Machine-Learning Benchmarks", the name that the repository and the earlier Zenodo records keep)** (Enrique Real, ORCID [0009-0006-3862-9797](https://orcid.org/0009-0006-3862-9797)).
 
+The reusable software is the Python package **`benchres`** (for *benchmark resolution*; in `src/benchres/`), which is not specific to quantum models. The repository keeps its original QML-specific name, `limits-of-resolution-qml`, for provenance, and the package keeps its former name, `qml_resolution`, as an alias, because the deposited plans, archived scripts and logs use it. New code should `import benchres`.
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24451522.svg)](https://doi.org/10.5281/zenodo.24451522)
 [![CI](https://github.com/enriquerb32/limits-of-resolution-qml/actions/workflows/ci.yml/badge.svg)](https://github.com/enriquerb32/limits-of-resolution-qml/actions/workflows/ci.yml)
 [![Reproducibility](https://github.com/enriquerb32/limits-of-resolution-qml/actions/workflows/reproducibility.yml/badge.svg)](https://github.com/enriquerb32/limits-of-resolution-qml/actions/workflows/reproducibility.yml)

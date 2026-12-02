@@ -461,7 +461,7 @@ def test_corrected_interpretations() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     p = [v["pooled"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
     assert (round(min(p + w), 3), round(max(p + w), 3)) == (0.010, 0.039)  # abstract: 0.010--0.039 over both metrics
-    assert "The approximate marginal detectable differences are 0.010--0.039 AUC between" in abstract
+    assert "uncertain by a factor of about two with 19 groups, are 0.010--0.039 AUC between" in abstract
     vc = {k: [v[k]["mde_cr2"] for v in A3["vs_climatology"].values()] for k in ("pooled", "within")}
     ranges = [round(f(vc[k]), 3) for k in ("pooled", "within") for f in (min, max)]
     assert ranges == [0.032, 0.043, 0.038, 0.059]

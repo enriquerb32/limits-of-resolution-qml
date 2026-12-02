@@ -103,3 +103,13 @@ def test_supplement_claims() -> None:
         "three of five differences were resolved" in MAIN_TEXT
         and sum(c["resolved_after_holm"] for c in R["family"].values()) == 3
     )
+
+
+def test_resolved_directions_pass_bonferroni() -> None:
+    """The deposited joint-Holm rule is confirmatory here; the resolved ones also pass Bonferroni (sign errors)."""
+    resolved = {f: c for f, c in R["family"].items() if c["resolved_after_holm"]}
+    assert sorted(resolved) == ["F1", "F4", "F5"]
+    assert all(c["p_joint"] < 0.05 / len(R["family"]) for c in resolved.values())
+    assert round(max(c["p_joint"] for c in resolved.values()), 4) == 0.0071
+    assert "the deposited rule already applied Holm to the joint $p$-value" in MAIN_TEXT
+    assert "(joint $p\\le0.0071<0.05/5$)" in MAIN_TEXT
