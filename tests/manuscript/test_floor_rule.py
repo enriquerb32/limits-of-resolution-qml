@@ -7,7 +7,7 @@ and statements kept in the supplement.
 
 from __future__ import annotations
 
-from _archive import MAIN_TEXT, SUPP_TEXT, in_text, load
+from _archive import MAIN_TEXT, ROOT, SUPP_TEXT, in_text, load
 
 E63 = load("local_exp63_floor_threshold.json")
 A3 = load("refit_v3/analysis.json")
@@ -28,10 +28,12 @@ def test_floor_trigger() -> None:
         "replacement rule: a low ratio can be legitimate, and DeLong can also underestimate under dependence. "
         "The 0.71 is the 5th percentile of the "
         "ratio simulated on this test design with independent cases",
-        "(here a ratio of 0.71 or less, the 5th percentile of the ratio in simulations of the same test set "
-        "with independent cases)",
-        "report the larger of the two as a sensitivity check. This is a diagnostic, not a validated replacement rule",
+        "Report a clustered standard error far below the independent one as a warning, with the larger as a "
+        "sensitivity check",
     )
+    protocol = (ROOT / "docs" / "protocol.md").read_text(encoding="utf-8")
+    assert "a\n   ratio of 0.71 or less, the 5th percentile of the ratio in simulations" in protocol
+    assert "This is a diagnostic, not a validated replacement\n   rule" in protocol
     in_text(SUPP_TEXT, "0.708 in 20{,}000 replications (median 0.975; 1st and 10th percentiles 0.61 and 0.76)")
 
 
@@ -125,7 +127,7 @@ def test_claim_wording() -> None:
         "Nothing in our reporting protocol is specific to precipitation",
         "so it pre-specifies the new runs but is not a blind confirmation",
         "\\emph{protocol and its software}",
-        "for both metrics and for the joint decision rule",
+        "simulations of the study's own test set and of other numbers of groups and rows",
     )
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0].replace("\\\\ ", " ")
     assert "Validated" not in title and "When Can a Small Benchmark Tell Two Models Apart? A Protocol and Software for Clustered Test Sets" in title
@@ -144,10 +146,7 @@ def test_primary_floor_separation_and_scope() -> None:
     assert "94--99.8" not in abstract
     assert "41--63" not in MAIN_TEXT
     fig1 = MAIN_TEXT.split("\\node[prim=13.6cm, below=of holm] (dec)")[1].split("\\draw")[0]
-    assert "floored" not in fig1 and "here it is a sensitivity check" in MAIN_TEXT  # the floor does not decide
-    in_text(
-        MAIN_TEXT,
-        "so here it is a sensitivity check",
-    )
+    assert "floored" not in fig1  # the floor does not decide
+    in_text(MAIN_TEXT, "as a sensitivity check, the DeLong standard error replaces the CR2 one")
     assert "could have been detected" not in MAIN_TEXT
     in_text(SUPP_TEXT, "In this paper the unfloored CR2 interval, fixed before the rule existed, decides")

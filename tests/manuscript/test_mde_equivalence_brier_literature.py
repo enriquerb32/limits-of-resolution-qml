@@ -100,11 +100,13 @@ def test_moved_tables_and_summary() -> None:
     in_text(
         MAIN_TEXT,
         "our verdicts are statements about these models as trained",
-        "an interval that includes both seed and test-sampling variance excludes zero",
         "just below the 0.78--0.91 measured on our panel",
     )
-    in_text(SUPP_TEXT, "Pre-Analysis Plan Template")
+    # the full protocol and the plan template live in the repository, cited from Table 1 and the supplement
+    protocol = (ROOT / "docs" / "protocol.md").read_text(encoding="utf-8")
+    assert "an interval that includes both seed and test-sampling variance excludes zero" in protocol
     assert (ROOT / "docs" / "pre_analysis_plan_template.md").exists()
+    in_text(MAIN_TEXT, "\\protect\\path{docs/protocol.md}", "\\protect\\path{docs/pre_analysis_plan_template.md}")
     in_text(
         MAIN_TEXT,
         "not a new statistical estimator",
@@ -324,7 +326,7 @@ def test_cancellation_simulation_claims() -> None:
     in_text(
         MAIN_TEXT,
         "with a cluster/iid ratio of 0.72 or less, it covers at only 0.78--0.90",
-        "report the larger of the two as a sensitivity check. This is a diagnostic, not a validated replacement rule",
+        "not as a validated replacement rule: a low ratio can be legitimate",
     )
     in_text(
         SUPP_TEXT,
@@ -334,7 +336,7 @@ def test_cancellation_simulation_claims() -> None:
         "keeps the coverage at 0.92--0.99 in those replications and makes the interval conservative overall "
         "(0.96--0.99)",
         "($p$ from 0.041 to 0.204) and against \\texttt{LSTM+QNN} (0.031 to 0.107)",
-        "Simulation of Within-Year Cancellation",
+        "Simulation of Within-Year Cancellation, Floor and Sign-Flip Test",
         "give median ratios of 1.05--2.45",
         "is at most 0.033",
         "lowers the median ratio to 0.83--0.97",
@@ -346,8 +348,8 @@ def test_protocol_as_main_contribution() -> None:
     assert "From archived predictions, labels and groups, the package separates" in abstract
     in_text(
         MAIN_TEXT,
-        "Its statistical items require test predictions, labels, cluster identifiers and training seeds",
-        "It applies to any metric that can be written, to first order, as an average of per-case contributions",
+        "It needs test predictions, labels, cluster identifiers and training seeds",
+        "applies to any metric that is, to first order, an average of per-case contributions",
     )
     for label in ("tab:controls", "fig:architecture", "tab:literature"):  # in S
         assert f"\\label{{{label}}}" in SUPP_TEXT and f"\\label{{{label}}}" not in MAIN_TEXT, label
