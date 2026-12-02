@@ -6,8 +6,8 @@ authors:
     given-names: "Enrique"
     orcid: "https://orcid.org/0009-0006-3862-9797"
     affiliation: "Independent Researcher, Alicante, Spain"
-version: "2.2.0"
-date-released: "2026-11-23"
+version: "2.3.0"
+date-released: "2026-12-02"
 doi: "10.5281/zenodo.24451522"
 identifiers:
   - type: doi

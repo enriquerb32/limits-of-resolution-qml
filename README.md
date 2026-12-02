@@ -80,7 +80,7 @@ print("year-block CI", percentile_ci(block), "years x seeds CI", percentile_ci(t
 print("jackknife", jackknife_delta(y, rf, hybrid, years).ci())
 ```
 
-Is the interval calibrated on this test design? (no model needed; a few seconds without strata)
+How well does the interval cover on this test design, under the simulated forms of dependence? (No model needed; about 10 s on a laptop for the 533-row, 19-year layout of the paper, without strata.)
 
 ```python
 from benchres import calibrate_design, stratum_base_rates
@@ -199,6 +199,7 @@ Plan: `audit/refit_plan_v3.txt` (doi:10.5281/zenodo.24466944). The run used a cl
 | `tab:refit_vs_archived` | Archived pipeline against the refit on the 529 common windows | `results/local_exp69_archived_vs_refit_v3.json` | `exp69_archived_vs_refit_v3.py --v3 <refit results/>` |
 | §3.3, §5.4, S deviation (viii) | Joint-$p$ Holm sensitivity (max of the two co-primary $p$-values; not in the plan) | `results/local_exp70_joint_holm.json` | `exp70_joint_holm.py` (reads `results/refit_v3/analysis.json` only) |
 | S `app:two_stations`, deviation table | Declared families on Alicante and Barcelona only (441 test cases; not in the plan, requested in review) | `results/local_exp82_two_stations.json` | `exp82_two_stations.py` (seconds; archived predictions only) |
+| S `sec:lookahead` (label completeness), deviation table | Missing days in the target months of the 533 test cases of the refit (all complete; exp47 covered the 529 of the archived pipeline) | `results/local_exp83_label_completeness_533.json` | `exp83_label_completeness_533.py` with `LOR_DATASET=v2` (about a minute) |
 
 ### 6.2 Archived pipeline, design calibrations and external benchmark
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "benchres"
-version = "2.2.0"
+version = "2.3.0"
 description = "Statistical resolution of small ML benchmarks with grouped test cases: paired DeLong, CR2 cluster-robust inference and minimum detectable differences"
 readme = "README.md"
 requires-python = ">=3.11"

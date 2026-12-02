@@ -1,0 +1,72 @@
+{
+ "n": 533,
+ "all_label_ok": true,
+ "missing_days_hist": {
+  "0": 533
+ },
+ "test_rows_incomplete": 0,
+ "test_negatives_incomplete": 0,
+ "incomplete_rows": [],
+ "auc_all_vs_complete_rows": {
+  "CTRL_LINEAR4D": {
+   "all": 0.6582560423107586,
+   "complete": null
+  },
+  "FOURIER1": {
+   "all": 0.6621964261408931,
+   "complete": null
+  },
+  "FOURIER2": {
+   "all": 0.6562484201520543,
+   "complete": null
+  },
+  "FOURIER3": {
+   "all": 0.6602714421824262,
+   "complete": null
+  },
+  "FOURIER4": {
+   "all": 0.6640572439674114,
+   "complete": null
+  },
+  "FOURIER_FULL1": {
+   "all": 0.6661961150323747,
+   "complete": null
+  },
+  "FOURIER_FULL2": {
+   "all": 0.6595840867992767,
+   "complete": null
+  },
+  "FOURIER_FULL4": {
+   "all": 0.654571350794299,
+   "complete": null
+  },
+  "FROZEN_IDENTITY": {
+   "all": 0.6493806996052811,
+   "complete": null
+  },
+  "FROZEN_RANDOM": {
+   "all": 0.6603190806743278,
+   "complete": null
+  },
+  "LSTM_QNN": {
+   "all": 0.6591222850920687,
+   "complete": null
+  },
+  "PureLSTM": {
+   "all": 0.6644821015380429,
+   "complete": null
+  },
+  "QTL_CLASSICAL": {
+   "all": 0.6614196270586634,
+   "complete": null
+  },
+  "QTL_FIXED": {
+   "all": 0.6560889770363024,
+   "complete": null
+  },
+  "QTL_TENSOR1": {
+   "all": 0.6598417235411929,
+   "complete": null
+  }
+ }
+}
