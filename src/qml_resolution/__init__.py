@@ -19,7 +19,7 @@ from benchres import *  # noqa: F403
 from benchres import __all__ as __all__
 from benchres import __version__ as __version__
 
-for _name in ("_validation", "auc", "calibration", "power", "resampling"):
+for _name in ("_validation", "auc", "calibration", "decision", "power", "resampling"):
     _module = importlib.import_module(f"benchres.{_name}")
     sys.modules[f"{__name__}.{_name}"] = _module
     globals()[_name] = _module

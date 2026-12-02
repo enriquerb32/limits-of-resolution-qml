@@ -34,6 +34,7 @@ from benchres.calibration import (
     default_scenarios,
     stratum_base_rates,
 )
+from benchres.decision import JointVerdict, joint_holm
 from benchres.power import (
     design_effect,
     hanley_mcneil_se,
@@ -64,6 +65,7 @@ __all__ = [
     "ClusterRobustResult",
     "DeLongComponents",
     "JackknifeResult",
+    "JointVerdict",
     "PairedTest",
     "Scenario",
     "__version__",
@@ -80,6 +82,7 @@ __all__ = [
     "design_effect",
     "hanley_mcneil_se",
     "jackknife_delta",
+    "joint_holm",
     "mde",
     "mde_factor",
     "paired_delong",

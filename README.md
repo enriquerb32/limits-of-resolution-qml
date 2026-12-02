@@ -96,6 +96,7 @@ for c in calibrate_design(years, y.mean()):                      # 1,000 simulat
 | `benchres.auc` | `rank_auc`, `delong_components`, `delong_covariance`, `paired_delong` (one run or S seeds per model) |
 | `benchres.resampling` | `cluster_bootstrap_aucs`, `cluster_bootstrap_delta` (paired; optional seed resampling), `jackknife_delta`, `percentile_ci` |
 | `benchres.calibration` | `calibrate_design` (coverage, false positives and power of CR2 and DeLong on simulated test sets with the layout of the study; item 3 of the protocol), `Scenario`, `default_scenarios`, `stratum_base_rates` |
+| `benchres.decision` | `holm`, `joint_holm` (Holm on the joint p-value of several co-primary metrics within a declared family; `JointVerdict`) |
 | `benchres.power` | `mde`, `mde_factor`, `hanley_mcneil_se`, `paired_mde_hanley_mcneil`, `seed_share` |
 
 ---

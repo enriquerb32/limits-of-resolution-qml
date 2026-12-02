@@ -12,7 +12,8 @@ seed-mean AUCs with
   procedures; not given for pairs that share a fitted component, whose seeds are not independent, nor for a model
   with a single run that is not declared deterministic,
 * the cluster/iid ratio, the nominal DeLong MDE and the MDE of the primary procedure,
-* Holm-adjusted primary p-values within a declared family,
+* Holm-adjusted primary p-values within a declared family (for several co-primary metrics,
+  :func:`benchres.decision.joint_holm` applies Holm to the joint p-value of each comparison),
 * a power curve under declared assumptions: the primary standard error, optionally rescaled to another test
   size by ``sqrt(n / n_target)`` (which assumes that added cases bring independent information and that the
   covariance between models is unchanged).
@@ -40,6 +41,7 @@ from scipy.stats import nct
 from scipy.stats import t as student_t
 
 from benchres.auc import paired_delong, rank_auc
+from benchres.decision import holm as holm  # re-exported: report.holm predates benchres.decision
 from benchres.power import mde
 from benchres.resampling import (
     ClusterRobustResult,
@@ -109,19 +111,6 @@ def mde_t(se: float, df: float, alpha: float = 0.05, power: float = 0.80) -> flo
     This is the usual approximation of the noncentral t; :func:`power_t` gives the exact power.
     """
     return float((student_t.ppf(1 - alpha / 2, df) + student_t.ppf(power, df)) * se)
-
-
-def holm(pvalues: Sequence[float]) -> list[float]:
-    """Holm step-down adjusted p-values, in the input order."""
-    p = np.asarray(pvalues, dtype=np.float64)
-    order = np.argsort(p)
-    m = p.size
-    adj = np.empty(m)
-    running = 0.0
-    for rank, i in enumerate(order):
-        running = max(running, min(1.0, (m - rank) * p[i]))
-        adj[i] = running
-    return adj.tolist()
 
 
 def _seed_result(
