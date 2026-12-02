@@ -24,7 +24,7 @@ def test_floor_trigger() -> None:
     assert MAIN_TEXT.count("0.71") >= 2
     in_text(
         MAIN_TEXT,
-        "the ratio is at or below 0.71. We treat this as a diagnostic and sensitivity check, not as a validated "
+        "the ratio is at or below 0.71. This is a diagnostic, not a validated "
         "replacement rule: a low ratio can be legitimate, and DeLong can also underestimate under dependence. "
         "The 0.71 is the 5th percentile of the "
         "ratio simulated on this test design with independent cases",
@@ -120,7 +120,8 @@ def test_section_openings_and_literature_table() -> None:
 
 def test_claim_wording() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    assert "differences of a few hundredths in the area under the ROC curve (AUC)" in abstract
+    opening = "differences of a few hundredths in the area under the receiver operating characteristic curve (AUC)"
+    assert opening in abstract
     assert "independently of these results" not in MAIN_TEXT and "independently of these results" not in SUPP_TEXT
     in_text(
         MAIN_TEXT,

@@ -405,7 +405,7 @@ def test_abstract_claims() -> None:
         "as little as 0.845 with a prevalence dipole between stations",
     )
     words = re.sub(r"\$[^$]*\$", "X", abstract.split("\\bigskip")[0]).split()
-    assert len(words) <= 200, len(words)
+    assert len(words) <= 250, len(words)  # MLST asks for at most 300; we keep a margin
 
 
 # ------------------------------------------------------------------ further numbers of the text

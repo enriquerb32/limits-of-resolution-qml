@@ -330,7 +330,7 @@ def test_cancellation_simulation_claims() -> None:
     in_text(
         MAIN_TEXT,
         "with a cluster/iid ratio of 0.72 or less, it covers at only 0.78--0.90",
-        "not as a validated replacement rule: a low ratio can be legitimate",
+        "not a validated replacement rule: a low ratio can be legitimate",
     )
     in_text(
         SUPP_TEXT,
