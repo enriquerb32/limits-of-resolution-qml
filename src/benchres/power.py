@@ -12,7 +12,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.stats import norm
 
-from qml_resolution._validation import check_open_unit
+from benchres._validation import check_open_unit
 
 
 def mde_factor(alpha: float = 0.05, power: float = 0.80) -> float:

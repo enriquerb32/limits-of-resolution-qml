@@ -5,7 +5,7 @@ make_resolution_plot.py - Figure 2 of the v2 paper: minimum detectable AUC diffe
 Reads the empirical resolution curve written by code/local_experiments/exp43_v2_tables.py
 (results/local_exp43_v2_tables.json, key 'resolution_curve': median 80 %-power DeLong MDE over 60 random
 subsets of test years per size) and draws it on log-log axes with the Hanley-McNeil approximation
-(qml_resolution.paired_mde_hanley_mcneil; prevalence 0.406, AUC 0.68, correlation 0.75) as a reference line.
+(benchres.paired_mde_hanley_mcneil; prevalence 0.406, AUC 0.68, correlation 0.75) as a reference line.
 The exact values are in Table S10 of the Supplement (label tab:resolution).
 
 Usage (from the repository root):
@@ -23,7 +23,7 @@ import numpy as np  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'src'))
-from qml_resolution import paired_mde_hanley_mcneil  # noqa: E402
+from benchres import paired_mde_hanley_mcneil  # noqa: E402
 
 TABLES = os.path.join(ROOT, 'results', 'local_exp43_v2_tables.json')
 MINUS = '−'

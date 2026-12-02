@@ -18,7 +18,7 @@ import pytest
 from _archive import MAIN_TEXT, RES, SUPP, SUPP_TEXT, TEX, in_text, load
 from _latex import Printed, numbers, table_rows
 
-from qml_resolution import paired_mde_hanley_mcneil
+from benchres import paired_mde_hanley_mcneil
 
 S42 = load("local_exp42_v2_summary.json")
 T43 = load("local_exp43_v2_tables.json")
@@ -332,7 +332,7 @@ def _first_panel_probs() -> dict[str, np.ndarray]:
 
 
 def test_second_panel_table() -> None:
-    from qml_resolution import mde, paired_delong
+    from benchres import mde, paired_delong
 
     rows = {k: v for k, v in table_rows(SUPP, "tab:panel2").items() if k != "Comparison"}
     assert set(rows) == set(PANEL2_ROWS)

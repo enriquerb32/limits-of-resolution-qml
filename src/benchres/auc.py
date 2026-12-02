@@ -18,7 +18,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.stats import norm, rankdata
 
-from qml_resolution._validation import as_labels, as_score_matrix, check_open_unit
+from benchres._validation import as_labels, as_score_matrix, check_open_unit
 
 _MIN_VARIANCE = 1e-18
 
@@ -113,7 +113,7 @@ def delong_covariance(y: ArrayLike, scores: ArrayLike) -> tuple[NDArray[np.float
     """Return the AUCs ``(k,)`` and their DeLong covariance matrix ``(k, k)``.
 
     Test rows are treated as independent; with clustered test data (for example,
-    station-months grouped by year) compare with :func:`~qml_resolution.cluster_bootstrap_delta`.
+    station-months grouped by year) compare with :func:`~benchres.cluster_bootstrap_delta`.
     """
     comp = delong_components(y, scores)
     return comp.auc, _covariance(comp)

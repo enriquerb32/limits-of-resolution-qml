@@ -1,6 +1,6 @@
 """The library must reproduce the archived statistics of both versions of the paper.
 
-These tests tie `qml_resolution` to the archived numbers: if a refactor changes a DeLong standard
+These tests tie `benchres` to the archived numbers: if a refactor changes a DeLong standard
 error, a jackknife or a bootstrap interval, they fail.
 
 * v2 (``results/``, the current manuscript): references written by ``exp42_v2_summary.py`` and
@@ -18,7 +18,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from qml_resolution import cluster_bootstrap_delta, jackknife_delta, mde, paired_delong, percentile_ci, rank_auc
+from benchres import cluster_bootstrap_delta, jackknife_delta, mde, paired_delong, percentile_ci, rank_auc
 
 ROOT = Path(__file__).resolve().parents[2]
 

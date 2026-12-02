@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from qml_resolution import (
+from benchres import (
     cluster_bootstrap_delta,
     hanley_mcneil_se,
     jackknife_delta,

@@ -31,8 +31,8 @@ from numpy.typing import ArrayLike, NDArray
 from scipy.special import expit, logit
 from scipy.stats import norm
 
-from qml_resolution._validation import as_clusters, as_labels, check_open_unit
-from qml_resolution.resampling import (
+from benchres._validation import as_clusters, as_labels, check_open_unit
+from benchres.resampling import (
     ClusterRobustResult,
     RandomState,
     _rng,

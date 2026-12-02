@@ -24,8 +24,8 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.stats import t as student_t
 
-from qml_resolution._validation import as_clusters, as_labels, as_paired, as_score_matrix, check_open_unit
-from qml_resolution.auc import _rank_auc_unchecked, delong_components
+from benchres._validation import as_clusters, as_labels, as_paired, as_score_matrix, check_open_unit
+from benchres.auc import _rank_auc_unchecked, delong_components
 
 RandomState = np.random.Generator | int | None
 

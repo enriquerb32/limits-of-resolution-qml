@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from qml_resolution.resampling import _cluster_robust
+from benchres.resampling import _cluster_robust
 
 ROOT = Path(__file__).resolve().parents[2]
 

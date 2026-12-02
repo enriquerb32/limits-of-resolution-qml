@@ -19,7 +19,7 @@ Code, data and reproducibility package for **"When Can a Small Benchmark Tell Tw
 
 The repository has two parts:
 
-* **`qml_resolution`** (`src/`): a small, typed and fully tested Python library for the inference the paper relies on: rank AUC, seed-averaged paired DeLong tests, cluster bootstrap and jackknife for clustered test sets, and minimum detectable differences. It depends only on NumPy and SciPy and can be used in any benchmark that stores test-set scores.
+* **`benchres`** (`src/`): a small, typed and fully tested Python library for the inference the paper relies on: rank AUC, seed-averaged paired DeLong tests, cluster bootstrap and jackknife for clustered test sets, and minimum detectable differences. It depends only on NumPy and SciPy and can be used in any benchmark that stores test-set scores. It was called `qml_resolution` until December 2026; that name is kept as an alias (`src/qml_resolution/`, the same modules), so the archived scripts in `code/`, the deposited plans and the logs that name it still run, but new code should `import benchres`.
 * **The research pipeline** (`code/`, `scripts/`, `results/`): data processing, the classical and hybrid quantum models (PennyLane + PyTorch), the 15-seed experiments, and every analysis behind the tables of the paper, with the archived per-seed test probabilities.
 
 ---
@@ -65,7 +65,7 @@ pip install -e ".[dev]"     # + test, lint and type-check tools
 
 ```python
 import numpy as np
-from qml_resolution import paired_delong, cluster_bootstrap_delta, percentile_ci, jackknife_delta, mde
+from benchres import paired_delong, cluster_bootstrap_delta, percentile_ci, jackknife_delta, mde
 
 z = np.load("results/json/results_hybrids_trainonly_fixet0_p60_28.1_probs.npz")
 y, years = z["y_te"], np.load("results/years_te.npy")
@@ -83,7 +83,7 @@ print("jackknife", jackknife_delta(y, rf, hybrid, years).ci())
 Is the interval calibrated on this test design? (no model needed; a few seconds without strata)
 
 ```python
-from qml_resolution import calibrate_design, stratum_base_rates
+from benchres import calibrate_design, stratum_base_rates
 
 for c in calibrate_design(years, y.mean()):                      # 1,000 simulated test sets per row
     print(f"{c.scenario:26s} delta={c.delta:.2f}  coverage CR2 {c.coverage_cr2:.3f}  DeLong {c.coverage_delong:.3f}")
@@ -93,10 +93,10 @@ for c in calibrate_design(years, y.mean()):                      # 1,000 simulat
 
 | Module | Contents |
 |---|---|
-| `qml_resolution.auc` | `rank_auc`, `delong_components`, `delong_covariance`, `paired_delong` (one run or S seeds per model) |
-| `qml_resolution.resampling` | `cluster_bootstrap_aucs`, `cluster_bootstrap_delta` (paired; optional seed resampling), `jackknife_delta`, `percentile_ci` |
-| `qml_resolution.calibration` | `calibrate_design` (coverage, false positives and power of CR2 and DeLong on simulated test sets with the layout of the study; item 3 of the protocol), `Scenario`, `default_scenarios`, `stratum_base_rates` |
-| `qml_resolution.power` | `mde`, `mde_factor`, `hanley_mcneil_se`, `paired_mde_hanley_mcneil`, `seed_share` |
+| `benchres.auc` | `rank_auc`, `delong_components`, `delong_covariance`, `paired_delong` (one run or S seeds per model) |
+| `benchres.resampling` | `cluster_bootstrap_aucs`, `cluster_bootstrap_delta` (paired; optional seed resampling), `jackknife_delta`, `percentile_ci` |
+| `benchres.calibration` | `calibrate_design` (coverage, false positives and power of CR2 and DeLong on simulated test sets with the layout of the study; item 3 of the protocol), `Scenario`, `default_scenarios`, `stratum_base_rates` |
+| `benchres.power` | `mde`, `mde_factor`, `hanley_mcneil_se`, `paired_mde_hanley_mcneil`, `seed_share` |
 
 ---
 
@@ -149,7 +149,7 @@ How the claims of the manuscript are tied to the archives:
 
 * `tests/manuscript/test_v2_tables.py` reads the numbers **as printed** in the numerical main-text tables, the abstract and the running text of `paper/main.tex` and checks that each one is the rounding of the archived value (`results/local_exp42_v2_summary.json`, `local_exp43_v2_tables.json`, `local_exp33_seas5_orig.json`, `local_exp32_panel2_med2v2.json`, `test_meta.csv`). Editing a number in the paper without changing the archive, or the reverse, fails the suite.
 * `tests/test_reproducibility.py` regenerates `local_exp42_v2_summary.json` and `local_exp43_v2_tables.json` from the archived per-seed probabilities and requires agreement to $10^{-12}$ (about 10 minutes).
-* `tests/regression/` checks the `qml_resolution` library against those archives (its DeLong, AUC and jackknife implementations are independent of the scripts).
+* `tests/regression/` checks the `benchres` library against those archives (its DeLong, AUC and jackknife implementations are independent of the scripts).
 * `scripts/build_traceability_v2.py` writes `audit/03_traceability_v2.csv` (47 claims of the v2 text and the Supplement). `scripts/build_traceability.py` writes `audit/01_traceability_v1.csv` for the v1 manuscript against `results_v1/` (98 claims).
 
 ### Retraining (long-running, optional)
@@ -220,7 +220,7 @@ Items are given by their LaTeX label in `paper/main.tex` (M), `paper/supp.tex` (
 | S `app:panel2` (lookahead); M `sec:replication` | Truncation test of the second panel; `tab:panel2` without the two windows eligible only with later data | `results/local_exp56_panel2_truncation.json`, `results/exp56_panel2_truncation_rows.csv` | `LOR_DATASET=v2 exp56_panel2_truncation.py` (~1.5 h) | — |
 | S `tab:verdicts` | Summary of the verdicts: evidence, robustness and status | — (compiled from the tables and figures it cites) | — | — |
 | M `sec:design`; A `tab:mde_ci`, `tab:tost` | Uncertainty of the CR2 MDE ($\chi^2_\nu$ and year bootstrap); TOST at $\pm0.01$ of the circuits against their interface controls | `results/local_exp57_mde_ci_equivalence.json` | `exp57_mde_ci_equivalence.py` (~1 min) | — |
-| S `tab:hm_mde` | Hanley–McNeil MDE by test size and prevalence | — | `qml_resolution.paired_mde_hanley_mcneil` | — |
+| S `tab:hm_mde` | Hanley–McNeil MDE by test size and prevalence | — | `benchres.paired_mde_hanley_mcneil` | — |
 | A `fig:resolution`, `tab:resolution` | Empirical resolution curve (supplement) | `results/local_exp43_v2_tables.json` (`resolution_curve`) | `exp43_v2_tables.py results`; figure: `scripts/make_resolution_plot.py` | as `tab:case_all` |
 | A `tab:case_all` | 15-seed AUC of every model and control | `results/local_exp42_v2_summary.json` (`models`) | `exp42_v2_summary.py results` | `exp17`, `exp27_controls.py`, `exp30_fourier_full.py` |
 | A `tab:controls`, `tab:controls_more`, `tab:qtl_paired` | `LSTM+QNN` against Random Forest, the LSTM, Linear-4D, Fourier surrogates and frozen circuits (`tab:controls`, `tab:controls_more`); `LSTM+QTL` and its controls (`tab:qtl_paired`) | `results/local_exp42_v2_summary.json` (`pairs`) | `exp42_v2_summary.py results` | as `tab:case_all` |
@@ -239,9 +239,9 @@ Items are given by their LaTeX label in `paper/main.tex` (M), `paper/supp.tex` (
 | M `sec:reference`, `sec:replication`; S `app:fewclusters` | CR2 for the SEAS5 contrasts and for the second panel; clusters of 1–3 consecutive years | `results/local_seas5_cr2.json`, `results/local_panel2_cr2.json`, `results/local_cr2_block_sensitivity.json` | `exp51_review_extras.py` | — |
 | A `app:emulation`, `tab:common_angles` | Exact emulation of the 15 trained circuits from a 9⁴ grid; heads trained on the frozen angles of each seed | `results/local_exp52_emulation_substitution.json`, `results/json/results_exp52_common_angles_probs.npz` | `exp52_emulation_substitution.py --part E S` (~2.5 h; needs `checkpoints/exp31/`) | — |
 | M `sec:external`; S `app:external`; A `tab:external` | External benchmark (California Housing, spatial cells); design recorded in `audit/prediction_external.txt` before any fit | `results/local_exp53_external_benchmark.json` | `exp53_external_benchmark.py` (~10 min; data downloaded to `data/external/`, not redistributed) | — |
-| M `sec:external`; S `tab:mde_decomp` | Post hoc decomposition of the a priori MDE of the semi-synthetic benchmark: unequal cluster sizes (`qml_resolution.design_effect`), Hanley–McNeil vs DeLong, implied intraclass correlation (not in the record) | `results/local_exp72_mde_unequal_clusters.json` | `exp72_mde_unequal_clusters.py` (seconds; reads the archived exp65 outputs only) | — |
+| M `sec:external`; S `tab:mde_decomp` | Post hoc decomposition of the a priori MDE of the semi-synthetic benchmark: unequal cluster sizes (`benchres.design_effect`), Hanley–McNeil vs DeLong, implied intraclass correlation (not in the record) | `results/local_exp72_mde_unequal_clusters.json` | `exp72_mde_unequal_clusters.py` (seconds; reads the archived exp65 outputs only) | — |
 | S `app:fewclusters` (influential years); `tab:panel2`, primary column | Influential years for the primary verdicts; CR2 on the second panel | `results/local_cr2_leave_one_year.json`, `results/local_panel2_cr2.json` | `exp51_review_extras.py` | — |
-| A `tab:brier_inference` | CR2 inference on the Brier score, as trained and after Platt recalibration; Holm within the primary families | `results/local_exp58_brier_inference.json` | `exp58_brier_inference.py` (`qml_resolution.cluster_robust_brier_delta`) | — |
+| A `tab:brier_inference` | CR2 inference on the Brier score, as trained and after Platt recalibration; Holm within the primary families | `results/local_exp58_brier_inference.json` | `exp58_brier_inference.py` (`benchres.cluster_robust_brier_delta`) | — |
 | M `sec:conclude`; S `tab:literature`, A `tab:literature_screened` | Published QML-versus-classical AUC comparisons: approximate 95 % interval, smallest equivalence margin and MDE (paired Hanley–McNeil at the printed test size); search, inclusion and studies screened but not usable | `results/local_exp60_literature_reanalysis.json` | `exp60_literature_reanalysis.py` (values transcribed from the arXiv versions and search queries, listed in the script) | — |
 | **Limitations** (pressure records) | AEMET OpenData against the datosclima-based panel: daily pressure of San Javier and Valencia, 2008–2026 | `results/local_exp59_aemet_opendata_pressure.csv` | — | `exp59_aemet_opendata_check.py` (needs an AEMET OpenData key in `~/.aemet_key` and network access) |
 | S `app:cancellation_sim`, `tab:cancellation_sim` | Cancellation mechanisms between stations; coverage of DeLong, CR1, CR2 and floored CR2 conditional on the observed cluster/iid ratio | `results/local_exp61_cancellation_calibration.json` | `exp61_cancellation_calibration.py --reps-search 1000 --reps 20000` (~20 min) | — |
@@ -251,13 +251,13 @@ Items are given by their LaTeX label in `paper/main.tex` (M), `paper/supp.tex` (
 | M `sec:sampling`; S `tab:two_way_cal` | Calibration of the years × seeds bootstrap and of CR2 with the seed variance added (not in the plan) | `results/local_exp73_two_way_calibration.json` | `exp73_two_way_calibration.py --reps 4000 --B 999` (~30 min) | — |
 | M `sec:simulation`; S `tab:sign_flip` | Sign-flip test over years on the declared contrasts of the refit, always-floored CR2 and conditional coverage of a *t* interval in normal theory (not in the plan) | `results/local_exp76_sign_flip_conditional.json` | `exp76_sign_flip_conditional.py` (seconds) | — |
 | S `tab:years_needed`; M `sec:design_implications` | Test years needed for an 80 %-power MDE of 0.01 and 0.02 AUC (planning arithmetic, not in the plan) | `results/local_exp77_years_needed.json` | `exp77_years_needed.py` (seconds) | — |
-| S `app:fewclusters` (package function) | `qml_resolution.calibrate_design` against the archived calibrations (not in the plan) | `results/local_exp78_package_calibration.json` | `exp78_package_calibration.py --reps 4000` (~11 min) | — |
+| S `app:fewclusters` (package function) | `benchres.calibrate_design` against the archived calibrations (not in the plan) | `results/local_exp78_package_calibration.json` | `exp78_package_calibration.py --reps 4000` (~11 min) | — |
 | M `tab:software` | What the closest existing tools cover | — (compiled from their documentation) | — | — |
 | M `sec:eupp`, `tab:eupp`; S `app:eupp` | EUPPBench frost case study (plan `audit/plan_eupp.txt`; deviations `audit/deviations_eupp.txt`) | `results/local_exp79_eupp_calibration.json`, `results/local_exp80_eupp_analysis.json`, `results/local_exp81_eupp_classification.json`, `results/eupp/cases.csv.gz` | `exp81_eupp_classification.py`, `scripts/make_eupp_tables.py` (seconds) | `exp79_eupp_calibration.py`, `exp80_eupp_analysis.py --real` (data: `eupp_download.py`; exp80 refuses to run again) |
 | M `sec:external`; S `tab:external-v2` | Semi-synthetic external benchmark; design and reference values deposited before the small tests | `audit/truth_external_v2.json`, `results/json/results_exp65_external_v2_score.json` | `exp65_external_v2.py --step truth`, then `--step score` | — |
 | M `tab:protocol` | Full wording of the ten-item protocol | `docs/protocol.md` | — | — |
 | M `tab:protocol` | Template of a pre-analysis plan | `docs/pre_analysis_plan_template.md` | — | — |
-| M `tab:protocol` as a tool; code example of `sec:software` | Protocol report from archived predictions | — | `python -m qml_resolution.report scores.npz --clusters years --pair A:B ...` | — |
+| M `tab:protocol` as a tool; code example of `sec:software` | Protocol report from archived predictions | — | `python -m benchres.report scores.npz --clusters years --pair A:B ...` | — |
 | **Supplement** | Tuning (`exp40_v2_tune.py` → `results/json/v2_tuned_params.json`), shot noise (`exp31`), circuit spectrum (`exp34`), few-cluster inference (`exp35`), cancellation (`exp37`), teacher-circuit control (`exp38`), panel-matched simulation (`exp15` → `results/json/results_exp15_panel_sim.json`), known-truth simulation figure (`scripts/make_paper_figs.py --results results_v1 --only sim`); further checks: XGBoost trees per seed (`exp44_xgb_iterations.py` → `results/json/xgb_best_iterations.json`; needs the daily data), cluster/iid by period and without 2026 (`exp45_cluster_periods.py` → `results/local_exp45_cluster_periods.json`), empirical AUC correlations and validation resolution (`exp46_auc_correlation.py` → `results/local_exp46_auc_correlation.json`) | `results/local_exp3*.json` | see the script names | — (checked by `scripts/build_traceability_v2.py`, not by the table tests) |
 
 The lookahead, calibration and primary-procedure rows are checked by `tests/manuscript/test_lookahead_calibration_primary.py`. `V2_CAUSAL=1` switches `dataset_v2.py` to the causal imputation (default 0 reproduces the archived results).
@@ -278,7 +278,7 @@ The table and figure numbers below refer to the **v1** manuscript and its archiv
 | **Table 8** | Paired comparisons with the other three hybrids | `python code/local_experiments/exp10_paired_ci.py --extra results/json/results_hybrids_trainonly_fixet0_p60_28.1_probs.npz --pairs RF_2273-LSTM_PIQNN RF_2273-LBL_QNN RF_2273-LSTM_QTL CTRL_LINEAR4D-LSTM_PIQNN CTRL_LINEAR4D-LBL_QNN CTRL_LINEAR4D-LSTM_QTL PureLSTM-LSTM_PIQNN PureLSTM-LBL_QNN QTL_EXTRACTOR-LSTM_QTL --out results/json/results_exp10_hybrids_fixet0.json` | `results/json/results_exp10_hybrids_fixet0.json` |
 | **Table 9** | 15-seed Brier score, skill against climatology, ECE | `python code/local_experiments/exp21_brier_trainonly.py` | `results/local_exp21_brier_trainonly.json` |
 | **Table 10** | Pooled and within-station AUC | `python code/local_experiments/exp23_within_station_auc.py` | `results/local_exp23_within_station_auc.json` |
-| **Table 11** | Hanley–McNeil MDE by test size and prevalence | `qml_resolution.paired_mde_hanley_mcneil` (checked in `tests/unit/test_power.py`) | — |
+| **Table 11** | Hanley–McNeil MDE by test size and prevalence | `benchres.paired_mde_hanley_mcneil` (checked in `tests/unit/test_power.py`) | — |
 | **Table 12** | Empirical resolution curve from subsets of test years (~15 min) | `python code/local_experiments/exp24_resolution_curve.py` | `results/local_exp24_resolution_curve.json` |
 | **Section 4 seed shares, jackknife** | Seed shares of differences, year jackknife, extra climatologies | `python code/local_experiments/exp16_block_c.py --core results/json/results_hybrids_trainonly_fixet0_p60_28.1_probs.npz --out results/local_exp16_block_c_fixet0.json` | `results/local_exp16_block_c_fixet0.json` |
 | **Limitations (block length)** | Circular moving-block bootstrap, blocks of 1–4 years | `python code/local_experiments/exp19_block_length.py --core results/json/results_hybrids_trainonly_fixet0_p60_28.1_probs.npz --out results/local_exp19_block_length_fixet0.json` | `results/local_exp19_block_length_fixet0.json` |
@@ -300,7 +300,7 @@ The table and figure numbers below refer to the **v1** manuscript and its archiv
 
 ```
 .
-├── src/qml_resolution/      reusable inference library (typed, 100 % test coverage)
+├── src/benchres/      reusable inference library (typed, 100 % test coverage)
 │   ├── auc.py               rank AUC, DeLong components, (seed-averaged) paired DeLong
 │   ├── resampling.py        cluster bootstrap (one- and two-way), jackknife, percentile CIs
 │   └── power.py             MDE, Hanley-McNeil, seed share
@@ -308,7 +308,7 @@ The table and figure numbers below refer to the **v1** manuscript and its archiv
 │   ├── main.py              orchestrator of the canonical pipeline
 │   ├── etl.py, fisica.py, features.py              ingestion, physical features, windows, split
 │   ├── modelos_clasicos.py, modelos_cuanticos.py   RF / XGBoost / LSTM; variational circuits (PennyLane)
-│   └── local_experiments/   one script per analysis; statistics delegate to qml_resolution
+│   └── local_experiments/   one script per analysis; statistics delegate to benchres (through its former name, qml_resolution)
 ├── tests/
 │   ├── unit/                library vs independent oracles (scikit-learn AUC, O(mn) DeLong, paper values)
 │   ├── regression/          library vs archived results of the paper (DeLong, bootstrap, jackknife)
@@ -322,7 +322,7 @@ The table and figure numbers below refer to the **v1** manuscript and its archiv
 └── audit/                   traceability matrices and the predictions recorded before the analyses
 ```
 
-**Why `code/` is frozen.** The checkpoints in `checkpoints/` are PyTorch pickles that reference the module names of `code/` (Spanish names such as `modelos_cuanticos`, matching the feature glossary of the Supplement). Renaming or restructuring those modules would break the archived checkpoints, so new, reusable functionality lives in `src/qml_resolution` and the pipeline calls into it. The refactor of the statistical scripts was checked against the archived outputs: `exp7`, `exp8`, `exp10`, `exp13`, `exp16` and `exp22` reproduce their archived JSON files to within $5 \times 10^{-14}$.
+**Why `code/` is frozen.** The checkpoints in `checkpoints/` are PyTorch pickles that reference the module names of `code/` (Spanish names such as `modelos_cuanticos`, matching the feature glossary of the Supplement). Renaming or restructuring those modules would break the archived checkpoints, so new, reusable functionality lives in `src/benchres` and the pipeline calls into it. The refactor of the statistical scripts was checked against the archived outputs: `exp7`, `exp8`, `exp10`, `exp13`, `exp16` and `exp22` reproduce their archived JSON files to within $5 \times 10^{-14}$.
 
 ---
 

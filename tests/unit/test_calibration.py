@@ -1,4 +1,4 @@
-"""Unit tests for the simulated calibration of a test-set design (qml_resolution.calibration)."""
+"""Unit tests for the simulated calibration of a test-set design (benchres.calibration)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from scipy.stats import norm
 
-from qml_resolution import (
+from benchres import (
     Scenario,
     calibrate_design,
     cluster_robust_delta,
@@ -14,7 +14,7 @@ from qml_resolution import (
     rank_auc,
     stratum_base_rates,
 )
-from qml_resolution import calibration as cal
+from benchres import calibration as cal
 
 YEARS = np.repeat(np.arange(19), 28)
 STATIONS = np.tile(np.repeat(["a", "b"], 14), 19)

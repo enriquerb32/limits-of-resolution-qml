@@ -1,4 +1,4 @@
-"""Unit tests for the protocol report (qml_resolution.report)."""
+"""Unit tests for the protocol report (benchres.report)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from qml_resolution import report as rp
+from benchres import report as rp
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -62,7 +62,7 @@ def test_report_structure_holm_and_shared(data: tuple) -> None:
 
 
 def test_seed_variance(data: tuple) -> None:
-    from qml_resolution import cluster_robust_delta, rank_auc, with_seed_variance
+    from benchres import cluster_robust_delta, rank_auc, with_seed_variance
 
     y, scores, g = data
     a = rp.Assumptions(n_boot=20)
@@ -96,7 +96,7 @@ def test_seed_variance_reproduces_the_refit() -> None:
     """CR2 + seeds of every refit contrast with stored predictions, on both metrics (S tab:cr2_seeds)."""
     import csv
 
-    from qml_resolution import cluster_robust_within_delta, with_seed_variance, within_auc
+    from benchres import cluster_robust_within_delta, with_seed_variance, within_auc
 
     v3 = ROOT / "results" / "refit_v3"
     with (v3 / "test_rows.csv").open(newline="", encoding="utf-8") as fh:

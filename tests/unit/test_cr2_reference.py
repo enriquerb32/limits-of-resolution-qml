@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from qml_resolution.resampling import _cluster_robust, bell_mccaffrey_df
+from benchres.resampling import _cluster_robust, bell_mccaffrey_df
 
 
 def _inv_sqrt_sym(m: np.ndarray) -> np.ndarray:

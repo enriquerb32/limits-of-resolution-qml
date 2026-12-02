@@ -2,7 +2,7 @@
 
 Fill this in **before any test prediction is seen**, commit it, and deposit it where the timestamp is not under your
 control (Zenodo, OSF). Every item is a decision that the reporting protocol ([protocol.md](protocol.md); Table 1 of
-the paper) treats as substantive. The inferential items can be run with `python -m qml_resolution.report`.
+the paper) treats as substantive. The inferential items can be run with `python -m benchres.report`.
 
 Date and deposit identifier: ______
 
@@ -39,9 +39,9 @@ data and the search.
 
 ## 6. Resolution
 - MDE of each primary comparison from test size, prevalence, assumed AUC and correlation
-  (`qml_resolution.paired_mde_hanley_mcneil`), times the square root of the design effect,
+  (`benchres.paired_mde_hanley_mcneil`), times the square root of the design effect,
   √(1 + ((1 + CV²) m̄ − 1) ρ), for clusters of mean size m̄ and coefficient of variation CV
-  (`qml_resolution.design_effect`). The design effect multiplies the variance, not the standard error; critical
+  (`benchres.design_effect`). The design effect multiplies the variance, not the standard error; critical
   values are kept under that approximation. A decision with CR2 adds the factor (t₀.₉₇₅,ν + t₀.₈₀,ν)/2.80.
 - State whether the MDE is adjusted for multiplicity and whether it refers to one metric or to the joint decision:
 - Range of ρ considered and how the MDE changes across it (on the paper's external benchmark the a priori MDE was

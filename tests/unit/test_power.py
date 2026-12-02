@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from qml_resolution import hanley_mcneil_se, mde, mde_factor, paired_mde_hanley_mcneil, seed_share
+from benchres import hanley_mcneil_se, mde, mde_factor, paired_mde_hanley_mcneil, seed_share
 
 
 def test_mde_factor_standard_design() -> None:
@@ -80,14 +80,14 @@ def test_invalid_arguments(func, kwargs) -> None:  # type: ignore[no-untyped-def
 
 # ------------------------------------------------------------------ design effect
 def test_design_effect_equal_sizes_is_kish() -> None:
-    from qml_resolution import design_effect
+    from benchres import design_effect
 
     assert design_effect([20] * 10, 0.05) == pytest.approx(1 + 19 * 0.05)
     assert design_effect([20] * 10, 0.05, unequal=False) == pytest.approx(1 + 19 * 0.05)
 
 
 def test_design_effect_unequal_sizes_eldridge() -> None:
-    from qml_resolution import design_effect
+    from benchres import design_effect
 
     m = np.array([10, 20, 30, 60])
     cv2 = m.var() / m.mean() ** 2
@@ -99,7 +99,7 @@ def test_design_effect_unequal_sizes_eldridge() -> None:
 
 @pytest.mark.parametrize("sizes, icc", [([], 0.1), ([[2, 3]], 0.1), ([0, 3], 0.1), ([5, 5], 1.0), ([5, 5], -1.0)])
 def test_design_effect_rejects_bad_input(sizes: list, icc: float) -> None:
-    from qml_resolution import design_effect
+    from benchres import design_effect
 
     with pytest.raises(ValueError):
         design_effect(sizes, icc)

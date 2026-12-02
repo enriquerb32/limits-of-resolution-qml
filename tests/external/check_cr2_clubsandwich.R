@@ -1,7 +1,7 @@
 # Compare the package's CR2 standard error and Bell-McCaffrey df with clubSandwich.
 # Usage: Rscript tests/external/check_cr2_clubsandwich.R DIR   (DIR written by tests/external/cr2_fixture.py)
 # For an intercept-only lm on z = N * psi, the CR2 SE of the intercept and the Satterthwaite df of clubSandwich
-# (default working model: identity) must equal se_cr2 and df of qml_resolution.
+# (default working model: identity) must equal se_cr2 and df of benchres.
 suppressPackageStartupMessages({
   library(clubSandwich)
   library(jsonlite)

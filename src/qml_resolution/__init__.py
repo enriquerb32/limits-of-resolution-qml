@@ -1,93 +1,25 @@
-"""Statistical resolution tools for small machine-learning benchmarks.
+"""Former name of :mod:`benchres`, kept so that archived scripts and deposited plans still run.
 
-This package holds the inference used in the paper *When Can a Small Benchmark Tell Two
-Models Apart?*: rank AUC, (seed-averaged) paired DeLong tests,
-cluster bootstrap and jackknife for clustered test sets, minimum detectable
-differences, and the simulated calibration of the intervals on a test-set design. It depends only on
-NumPy and SciPy, so it can be reused in any benchmark that stores test-set scores.
+New code should import :mod:`benchres`. Every submodule of :mod:`benchres` is also available here under its old name,
+as the same module object (for example ``qml_resolution.resampling``), except ``qml_resolution.report``, a thin
+module that re-exports :mod:`benchres.report` so that ``python -m qml_resolution.report`` still runs.
 
-Example
--------
->>> import numpy as np
->>> from qml_resolution import paired_delong, mde
->>> rng = np.random.default_rng(0)
->>> y = rng.integers(0, 2, 500)
->>> a = y + rng.normal(size=(15, 500))   # 15 seeds of model A
->>> b = y + rng.normal(size=(15, 500))   # 15 seeds of model B
->>> test = paired_delong(y, a, b)
->>> round(mde(test.se) / test.se, 2)
-2.8
+>>> import benchres, qml_resolution
+>>> qml_resolution.cluster_robust_delta is benchres.cluster_robust_delta
+True
+>>> import qml_resolution.resampling, benchres.resampling
+>>> qml_resolution.resampling is benchres.resampling
+True
 """
 
-from qml_resolution.auc import (
-    DeLongComponents,
-    PairedTest,
-    delong_components,
-    delong_covariance,
-    paired_delong,
-    rank_auc,
-)
-from qml_resolution.calibration import (
-    CalibrationRow,
-    Scenario,
-    calibrate_design,
-    default_scenarios,
-    stratum_base_rates,
-)
-from qml_resolution.power import (
-    design_effect,
-    hanley_mcneil_se,
-    mde,
-    mde_factor,
-    paired_mde_hanley_mcneil,
-    seed_share,
-)
-from qml_resolution.resampling import (
-    ClusterRobustResult,
-    JackknifeResult,
-    bell_mccaffrey_df,
-    cluster_bootstrap_aucs,
-    cluster_bootstrap_delta,
-    cluster_robust_brier_delta,
-    cluster_robust_delta,
-    cluster_robust_within_delta,
-    jackknife_delta,
-    percentile_ci,
-    with_seed_variance,
-    within_auc,
-)
+import importlib
+import sys
 
-__version__ = "2.2.0"
+from benchres import *  # noqa: F403
+from benchres import __all__ as __all__
+from benchres import __version__ as __version__
 
-__all__ = [
-    "CalibrationRow",
-    "ClusterRobustResult",
-    "DeLongComponents",
-    "JackknifeResult",
-    "PairedTest",
-    "Scenario",
-    "__version__",
-    "bell_mccaffrey_df",
-    "calibrate_design",
-    "cluster_bootstrap_aucs",
-    "cluster_bootstrap_delta",
-    "cluster_robust_brier_delta",
-    "cluster_robust_delta",
-    "cluster_robust_within_delta",
-    "default_scenarios",
-    "delong_components",
-    "delong_covariance",
-    "design_effect",
-    "hanley_mcneil_se",
-    "jackknife_delta",
-    "mde",
-    "mde_factor",
-    "paired_delong",
-    "paired_mde_hanley_mcneil",
-    "percentile_ci",
-    "rank_auc",
-    "seed_share",
-    "stratum_base_rates",
-    "with_seed_variance",
-    "within_auc",
-]
+for _name in ("_validation", "auc", "calibration", "power", "resampling"):
+    _module = importlib.import_module(f"benchres.{_name}")
+    sys.modules[f"{__name__}.{_name}"] = _module
+    globals()[_name] = _module

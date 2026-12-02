@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from qml_resolution import (
+from benchres import (
     bell_mccaffrey_df,
     cluster_bootstrap_aucs,
     cluster_bootstrap_delta,
@@ -121,7 +121,7 @@ def test_pair_count_path_is_bit_identical_to_ranking(
     clustered: tuple[np.ndarray, ...], monkeypatch: pytest.MonkeyPatch, ties: bool
 ) -> None:
     """The O(G^2) Mann-Whitney path and the rank path give the same floats, ties included."""
-    from qml_resolution import resampling
+    from benchres import resampling
 
     y, a, b, g = clustered
     if ties:
@@ -153,7 +153,7 @@ def test_requires_two_clusters() -> None:
 
 
 def test_within_auc_is_pair_weighted_mean_of_stratum_aucs(clustered: tuple[np.ndarray, ...]) -> None:
-    from qml_resolution import within_auc
+    from benchres import within_auc
 
     y, a, _, g = clustered
     strata = g % 4
@@ -169,7 +169,7 @@ def test_within_auc_is_pair_weighted_mean_of_stratum_aucs(clustered: tuple[np.nd
 
 
 def test_within_delta_with_one_stratum_equals_pooled(clustered: tuple[np.ndarray, ...]) -> None:
-    from qml_resolution import cluster_robust_within_delta
+    from benchres import cluster_robust_within_delta
 
     y, a, b, g = clustered
     pooled = cluster_robust_delta(y, a, b, g)
@@ -179,7 +179,7 @@ def test_within_delta_with_one_stratum_equals_pooled(clustered: tuple[np.ndarray
 
 
 def test_within_delta_se_agrees_with_cluster_bootstrap() -> None:
-    from qml_resolution import cluster_robust_within_delta, within_auc
+    from benchres import cluster_robust_within_delta, within_auc
 
     rng = np.random.default_rng(11)
     n_g, per = 30, 24
@@ -205,7 +205,7 @@ def test_within_delta_se_agrees_with_cluster_bootstrap() -> None:
 
 
 def test_cluster_robust_brier_delta() -> None:
-    from qml_resolution import cluster_robust_brier_delta
+    from benchres import cluster_robust_brier_delta
 
     rng = np.random.default_rng(3)
     n = 240

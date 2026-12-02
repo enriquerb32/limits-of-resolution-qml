@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from qml_resolution import delong_components, delong_covariance, paired_delong, rank_auc
+from benchres import delong_components, delong_covariance, paired_delong, rank_auc
 
 roc_auc_score = pytest.importorskip("sklearn.metrics").roc_auc_score
 
