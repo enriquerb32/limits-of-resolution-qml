@@ -29,8 +29,16 @@ def test_table() -> None:
         for rho in (0.93, 0.97, 0.99):
             c = [x for x in cells if x["rho"] == rho]
             want = f"{label}, rho = {rho}".split()
-            key = next(k for k in rows if k.replace("$", "").replace("\\times", " times ").replace("\\rho", " rho ")
-                       .replace("=", " = ").split() == want)
+            key = next(
+                k
+                for k in rows
+                if k.replace("$", "")
+                .replace("\\times", " times ")
+                .replace("\\rho", " rho ")
+                .replace("=", " = ")
+                .split()
+                == want
+            )
             se = [x["mean_se_cr2"]["pooled"] for x in c]
             iu = [x["iu_resolved_wrong_or_null"] for x in c if x["delta_design"] == 0]
             expected = [(f(se), 4) for f in (min, max)]

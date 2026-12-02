@@ -339,6 +339,7 @@ viii & Holm on joint $p$-values (\Cref{app:joint_proof}), used as the multiplici
 -- & Sign-flip test and conditional coverage (\Cref{app:sign_flip}) & After results & No decision changes; flooring every standard error would change one \\
 -- & Value 0.71 of the floor trigger (the floor itself is in the plan as a sensitivity analysis) & Before results, from the archived run & Sensitivity check \\
 -- & Years needed for a target difference (\Cref{tab:years_needed}) & After results & Planning only \\
+-- & Declared families on Alicante and Barcelona only (\Cref{app:two_stations}) & After results, in review & No verdict changes \\
 -- & Decomposition of the external \emph{a priori} MDE (\Cref{tab:mde_decomp}; not in its record) & After results & Explanatory \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{Second case study (plan \href{https://doi.org/10.5281/zenodo.24729004}{doi:10.5281/zenodo.24729004}; \path{audit/deviations_eupp.txt})}} \\
@@ -589,6 +590,11 @@ A learned model adds skill to operational ECMWF SEAS5 at lead 2 & \Cref{A-tab:se
 \bottomrule
 \end{tabularx}}
 \end{table}
+
+\subsection{Two Stations Only}
+\label{app:two_stations}
+
+The estimand refers to new years with the observed station mix, in which Alicante and Barcelona supply 82.7\,\% of the test cases (\Cref{M-sec:estimand}). As a sensitivity analysis requested after the results and not in the plan (\path{exp82_two_stations.py}; archived predictions only, no retraining), we repeated the CR2 inference for the 14 contrasts of the three declared families on the 441 test cases of these two stations (19 calendar years). No contrast is resolved after Holm on the joint $p$-value, as on all four stations. Random Forest against XGBoost is again the only one resolved individually ($+0.014$ pooled, $p=0.001$; $+0.015$ within stations, $p=0.024$; Holm-adjusted joint $p=0.072$). Random Forest against \texttt{LSTM+QNN} stays metric-dependent ($p=0.046$ pooled, $0.071$ within stations), and the circuit is not resolved above or below any interface control on both metrics. The null results therefore do not depend on the two stations with short records.
 
 \subsection{Comparison with the Archived Pipeline}
 

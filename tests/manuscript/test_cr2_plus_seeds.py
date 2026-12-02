@@ -39,7 +39,10 @@ def test_claims() -> None:
     more = [k for k, v in cells.items() if _excl(v["ci_years_seeds"]) and not _excl(v["ci_cr2_seeds"])]
     less = [k for k, v in cells.items() if not _excl(v["ci_years_seeds"]) and _excl(v["ci_cr2_seeds"])]
     assert sorted(more) == [("RF-PureLSTM", "pooled"), ("XGB-CLIM", "within")] and less == []
-    width = [(v["ci_cr2_seeds"][1] - v["ci_cr2_seeds"][0]) - (v["ci_years_seeds"][1] - v["ci_years_seeds"][0]) for v in cells.values()]
+    width = [
+        (v["ci_cr2_seeds"][1] - v["ci_cr2_seeds"][0]) - (v["ci_years_seeds"][1] - v["ci_years_seeds"][0])
+        for v in cells.values()
+    ]
     assert min(width) < 0 < max(width)  # each interval is the narrower one for some contrasts
     in_text(MAIN_TEXT, "would change no verdict about a training procedure")
     in_text(MAIN_TEXT, "the two disagree on zero only for two contrasts, on one metric each")

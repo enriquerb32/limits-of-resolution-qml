@@ -36,11 +36,15 @@ def test_table() -> None:
     for label, sc in NAMES.items():
         a, b = CELLS[(sc, 0.0)], CELLS[(sc, 0.02)]
         expected = [
-            a["coverage"]["pooled"]["cr2_bm"], b["coverage"]["pooled"]["cr2_bm"],
-            a["coverage"]["within"]["cr2_bm"], b["coverage"]["within"]["cr2_bm"],
-            a["coverage"]["within"]["delong"], b["coverage"]["within"]["delong"],
+            a["coverage"]["pooled"]["cr2_bm"],
+            b["coverage"]["pooled"]["cr2_bm"],
+            a["coverage"]["within"]["cr2_bm"],
+            b["coverage"]["within"]["cr2_bm"],
+            a["coverage"]["within"]["delong"],
+            b["coverage"]["within"]["delong"],
             a["iu_resolved_wrong_or_null"],
-            b["iu_resolved"], b["rejection"]["pooled"]["cr2_bm"],
+            b["iu_resolved"],
+            b["rejection"]["pooled"]["cr2_bm"],
         ]
         printed = [n for c in rows[label] for n in numbers(c)]
         assert len(printed) == len(expected), label
@@ -55,7 +59,9 @@ def test_ranges_in_text() -> None:
     assert round(min(iu0), 3) == 0.018 and round(max(iu0), 3) == 0.031
     in_text(MAIN_TEXT, "covers the within-station difference at 0.943--0.961 in all 14 cells", "at most 3.1\\,\\%")
     in_text(SUPP_TEXT, "in 1.8--3.1\\,\\% of replications")
-    same = [x for x in R["rows"] if x["delta_design"] == 0.02 and x["scenario"] != "dipole"]  # equal truth on both metrics
+    same = [
+        x for x in R["rows"] if x["delta_design"] == 0.02 and x["scenario"] != "dipole"
+    ]  # equal truth on both metrics
     iu, pooled = [x["iu_resolved"] for x in same], [x["rejection"]["pooled"]["cr2_bm"] for x in same]
     assert [round(100 * f(v)) for v in (iu, pooled) for f in (min, max)] == [11, 20, 19, 29]
     in_text(MAIN_TEXT, "is resolved in only 11--20\\,\\% of test sets")

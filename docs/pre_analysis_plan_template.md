@@ -9,7 +9,7 @@ Date and deposit identifier: ______
 ## 1. Estimand
 - Metric (e.g. ROC AUC, Brier score):
 - Single run or mean over S seeds (S = ):
-- Population of test cases (e.g. new years at the same sites):
+- Population of test cases (e.g. new years with the observed mix of sites; say whether this is meant to stand for real future periods):
 - Conditioned on (training data, fitted models):
 
 ## 2. Statements and the interval that decides each

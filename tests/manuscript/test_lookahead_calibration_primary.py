@@ -141,9 +141,7 @@ def test_primary_calibration_claims() -> None:
         round(min(r["coverage"]["delong"] for r in indep), 2) == 0.85
         or round(min(r["coverage"]["delong"] for r in indep), 3) == 0.845
     )
-    dl = {
-        n: [r["coverage"]["delong"] for r in C48["rows"] if r["scenario"] == n] for n in ("station_year", "dipole")
-    }
+    dl = {n: [r["coverage"]["delong"] for r in C48["rows"] if r["scenario"] == n] for n in ("station_year", "dipole")}
     assert (round(100 * min(dl["station_year"])), round(100 * max(dl["station_year"]))) == (87, 92)
     assert min(dl["dipole"]) == pytest.approx(0.845, abs=5e-4)
     in_text(MAIN_TEXT, "DeLong covers at 0.87--0.92 when weather affects stations differently")

@@ -137,7 +137,7 @@ The protocol answers three questions (\Cref{fig:inference_map}). Which cases are
   arr/.style={-{Stealth[length=2.2mm]}, draw=inkgray, line width=0.6pt},
   q/.style={font=\small\itshape, text=inkgray, align=center, text width=4.2cm, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}}]
 \node[wide] (data) {\textbf{Input:} test predictions of two models, several seeds each, on the same test cases, with cluster labels};
-\node[wide, below=of data] (est) {\textbf{1. Estimand:} the difference of seed-mean metrics for \emph{new clusters} (here, new years at the same stations)};
+\node[wide, below=of data] (est) {\textbf{1. Estimand:} the difference of seed-mean metrics for \emph{new clusters} (here, new years with the observed mix of stations)};
 \node[q, below=6mm of est, xshift=-4.7cm] (qa) {Which cases are in the test set?};
 \node[q, below=6mm of est] (qb) {Which seeds did training use?};
 \node[q, below=6mm of est, xshift=4.7cm] (qc) {Could the design detect a difference?};
@@ -252,11 +252,11 @@ clubSandwich \citep{pustejovsky2018,clubsandwich} & Regression coefficients & --
 \subsection{Estimand}
 \label{sec:estimand}
 
-The quantity to be estimated, the \emph{estimand}, is the difference in AUC between two trained models that we would observe on new years at the same stations, averaged over training seeds. For models $A$ and $B$ with test probabilities $p_{A,s}$, $p_{B,s}$ from seeds $s=1,\dots,S$ ($S=15$), we estimate it by
+The quantity to be estimated, the \emph{estimand}, is the difference in AUC between two trained models that we would observe on new years drawn like the test years, with the observed mix of stations and months, averaged over training seeds. For models $A$ and $B$ with test probabilities $p_{A,s}$, $p_{B,s}$ from seeds $s=1,\dots,S$ ($S=15$), we estimate it by
 \begin{equation}
 \hat\Delta=\frac1S\sum_{s}\widehat{\mathrm{AUC}}(p_{A,s})-\frac1S\sum_{s}\widehat{\mathrm{AUC}}(p_{B,s}).
 \end{equation}
-Both models are scored on the same test cases, so the comparison is paired \citep{diebold1995,delsole2014} and much of the shared difficulty of the cases cancels. We assume that new years contain stations and months in the same proportions as the test period, an idealization, since two stations contribute no test cases after 2011 and 2012. The statement concerns these trained models: it leaves out the variation due to the choice of training set, which can dominate comparisons of learning algorithms \citep{bates2024}. The corrected $t$ test of \citet{nadeau2003} addresses repeated train--test splits, not one fixed test set. Averaging the AUCs of the seeds, not their predictions, estimates what a typical single-run benchmark reports.
+Both models are scored on the same test cases, so the comparison is paired \citep{diebold1995,delsole2014} and much of the shared difficulty of the cases cancels. The generalization is therefore to that observed mix, in which Alicante and Barcelona supply 82.7\,\% of the test cases, not to real future years: two stations contribute no test cases after 2011 and 2012, and only four of the 19 years include all four stations. A sensitivity analysis restricted to Alicante and Barcelona is in \Cref{S-app:two_stations}. The statement concerns these trained models: it leaves out the variation due to the choice of training set, which can dominate comparisons of learning algorithms \citep{bates2024}. The corrected $t$ test of \citet{nadeau2003} addresses repeated train--test splits, not one fixed test set. Averaging the AUCs of the seeds, not their predictions, estimates what a typical single-run benchmark reports.
 
 The case study uses two co-primary metrics. A wet month is defined by the same precipitation threshold at every station, but some stations are much wetter than others, so a pooled AUC can be high partly because a model recognizes which station a case comes from \citep{hamill2006}. The second metric, the \emph{within-station AUC}, compares only wet and dry months of the same station. It is the average of the per-station AUCs weighted by their number of wet--dry pairs, $n_{\text{pos}}n_{\text{neg}}$; here Barcelona and Alicante carry 53\,\% and 42\,\% of the weight, Valencia 3\,\% and San Javier 2\,\%. It does not remove the seasonal cycle within a station.
 
@@ -564,7 +564,7 @@ The same limit applies to the validation set. On our 516 validation rows (36.6\,
 \subsection{Limitations}
 \label{sec:limitations}
 
-\emph{Inference.} Our intervals rely on 19 calendar years, only four of which include all four stations, so the MDE is uncertain by a factor of about two, and no interval covers the variation of the training set. CR2 undercovers when correlated years combine with year$\times$station effects, and the joint rule has little power for differences of 0.02. The plan and the $\pm 0.01$ margin came after the archived analysis. We did not evaluate generalized linear mixed models or Bayesian comparisons.
+\emph{Inference.} Our intervals rely on 19 calendar years, only four of which include all four stations; they refer to new years with the observed station mix, not to real future years. The MDE is uncertain by a factor of about two, and no interval covers the variation of the training set. CR2 undercovers when correlated years combine with year$\times$station effects, and the joint rule has little power for differences of 0.02. The plan and the $\pm 0.01$ margin came after the archived analysis. We did not evaluate generalized linear mixed models or Bayesian comparisons.
 
 \emph{Training and quantum scope.} Most selected neural settings lie at an end of the epoch range, although early stopping halted circuit training after 36--62 of the allowed 200 epochs. We did not test whether other optimizers, initializations, selection by cross-entropy or tuning on the planted labels would let the circuit recover the planted signals. Our circuits have 4 qubits, are simulated without hardware noise \citep{wang2021noise} and sit behind a four-dimensional bottleneck.
 

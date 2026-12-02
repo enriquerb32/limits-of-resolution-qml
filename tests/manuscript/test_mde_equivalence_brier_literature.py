@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from _archive import MAIN_TEXT, RES, ROOT, SUPP, SUPP_TEXT, TEX, in_text, load
+from _archive import MAIN_TEXT, RES, ROOT, SUPP, SUPP_TEXT, in_text, load
 from _latex import numbers, table_rows
 
 E57 = load("local_exp57_mde_ci_equivalence.json")
@@ -64,7 +64,11 @@ def test_mde_ci_and_tost_in_text() -> None:
     assert (round(min(boot), 2), round(max(boot), 2)) == (0.45, 1.44)
     pw = m["RF-LSTM_QNN"]["power_at_mde_if_se_at_chi2_bounds"]
     assert (round(pw[0], 2), round(pw[1], 2)) == (0.44, 0.96)
-    in_text(MAIN_TEXT, "the power at the reported MDE would be 0.44 and 0.96", "spans from $0.74\\times$ to $1.52\\times$ its point estimate")
+    in_text(
+        MAIN_TEXT,
+        "the power at the reported MDE would be 0.44 and 0.96",
+        "spans from $0.74\\times$ to $1.52\\times$ its point estimate",
+    )
     in_text(SUPP_TEXT, "0.74--1.52 times the point MDE", "0.45--1.44 times the point MDE", "would be 0.44 or 0.96")
     qnn = [v for k, v in E57["tost"].items() if k.endswith("LSTM_QNN")]
     assert (round(min(v["p_tost"] for v in qnn), 2), round(max(v["p_tost"] for v in qnn), 2)) == (0.11, 0.39)

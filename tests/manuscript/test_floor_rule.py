@@ -111,7 +111,8 @@ def test_section_openings_and_literature_table() -> None:
         MAIN_TEXT,
         "CR2 covered the true difference across the three model comparisons at 0.90--0.98, whereas "
         "DeLong covered it at only 0.51--0.89",
-        "CR2 with 19 clusters is therefore far more reliable than an interval that assumes independent rows, but it is not exact",
+        "CR2 with 19 clusters is therefore far more reliable than an interval that assumes independent rows, "
+        "but it is not exact",
     )
     lit = SUPP_TEXT.split("\\label{tab:literature}")[1].split("\\end{table}")[0]
     assert "adjustbox" not in lit and "\\begin{tabularx}{\\textwidth}" in lit  # legible at text size, not scaled
@@ -131,7 +132,10 @@ def test_claim_wording() -> None:
         "simulations of the study's own test set and of other numbers of groups and rows",
     )
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0].replace("\\\\ ", " ")
-    assert "Validated" not in title and "When Can a Small Benchmark Tell Two Models Apart? A Protocol and Software for Clustered Test Sets" in title
+    assert (
+        "Validated" not in title
+        and "When Can a Small Benchmark Tell Two Models Apart? A Protocol and Software for Clustered Test Sets" in title
+    )
     in_text(SUPP_TEXT, "it was not chosen from the equivalence results, but it was not blind to them")
     for marker in ("XXALL", "XXTRIG", "XXCR2", "XXBRIER"):
         assert marker not in MAIN_TEXT, marker
@@ -141,7 +145,10 @@ def test_primary_floor_separation_and_scope() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     # the abstract cites the corrected design (deposited truth); the recorded v1 design stays in Sec. 4.3 and S
     assert "contained the true difference in as few as 51\\,\\% of test sets" in abstract
-    assert "CR2 intervals covered it in 90--98\\,\\% (nominal 95\\,\\%) in the main contrasts, with at most 1.9\\,\\% wrong signs" in abstract
+    assert (
+        "CR2 intervals covered it in 90--98\\,\\% (nominal 95\\,\\%) in the main contrasts, "
+        "with at most 1.9\\,\\% wrong signs" in abstract
+    )
     assert "semi-synthetic benchmark with grouped test cases" in abstract
     assert "pre-deposited truth" not in MAIN_TEXT
     assert "94--99.8" not in abstract

@@ -58,11 +58,19 @@ def test_claims() -> None:
     assert [f for f in C if C[f]["exploratory"]] == ["F1", "F2", "F4"]
     assert [f for f in C if C[f]["score_dependent"]] == ["F1", "F2", "F3", "F4"]
     cov = {
-        ar: [r[q] for r in CAL["rows"] if r["scenario"].startswith("AR(1)") == ar for q in ("coverage_cr2", "coverage_cr2_within")]
+        ar: [
+            r[q]
+            for r in CAL["rows"]
+            if r["scenario"].startswith("AR(1)") == ar
+            for q in ("coverage_cr2", "coverage_cr2_within")
+        ]
         for ar in (False, True)
     }
     assert (min(cov[False]), max(cov[False])) == (0.930, 0.960) and "0.930--0.960 with independent weeks" in MAIN_TEXT
-    assert (round(min(cov[True]), 2), round(max(cov[True]), 2)) == (0.87, 0.91) and "0.87--0.91 with AR(1) weeks" in MAIN_TEXT
+    assert (round(min(cov[True]), 2), round(max(cov[True]), 2)) == (
+        0.87,
+        0.91,
+    ) and "0.87--0.91 with AR(1) weeks" in MAIN_TEXT
     pred = R["predictions"]
     assert all(pred[f"P{i}"]["held"] for i in range(1, 6))
     assert pred["E1 (not counted)"]["held"] and not pred["E2 (not counted)"]["held"]
@@ -82,9 +90,16 @@ def test_supplement_claims() -> None:
     cr1 = [c[m]["ratio_cr1_iid"] for c in R["family"].values() for m in ("pooled", "within")]
     assert (round(min(cr1), 2), round(max(cr1), 2)) == (1.81, 2.69)
     thr = R["floor_threshold"]
-    assert (round(thr["pooled"], 3), round(thr["within"], 3)) == (0.825, 0.820) and not R["stations_without_both_classes"]
+    assert (round(thr["pooled"], 3), round(thr["within"], 3)) == (0.825, 0.820) and not R[
+        "stations_without_both_classes"
+    ]
     assert R["ar_emos"]["own cases"]["n"] == 33292
     assert not any(x["floored"] for c in R["family"].values() for x in (c["pooled"], c["within"]))
     p = R["predictions"]
-    assert round(p["P1"]["value"], 2) == 2.31 and round(p["P2"]["value"], 4) == 0.0020 and p["P4"]["value"] == ["F2", "F3"]
-    assert "three of five differences were resolved" in MAIN_TEXT and sum(c["resolved_after_holm"] for c in R["family"].values()) == 3
+    assert (
+        round(p["P1"]["value"], 2) == 2.31 and round(p["P2"]["value"], 4) == 0.0020 and p["P4"]["value"] == ["F2", "F3"]
+    )
+    assert (
+        "three of five differences were resolved" in MAIN_TEXT
+        and sum(c["resolved_after_holm"] for c in R["family"].values()) == 3
+    )

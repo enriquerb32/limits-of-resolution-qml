@@ -197,6 +197,7 @@ Plan: `audit/refit_plan_v3.txt` (doi:10.5281/zenodo.24466944). The run used a cl
 | `tab:cr2_seeds` | CR2 with the seed variance added, on the refit contrasts (not in the plan) | `results/local_exp75_cr2_plus_seeds.json` | `exp75_cr2_plus_seeds.py` (seconds; reads `analysis.json` only) |
 | `tab:refit_vs_archived` | Archived pipeline against the refit on the 529 common windows | `results/local_exp69_archived_vs_refit_v3.json` | `exp69_archived_vs_refit_v3.py --v3 <refit results/>` |
 | §3.3, §5.4, S deviation (viii) | Joint-$p$ Holm sensitivity (max of the two co-primary $p$-values; not in the plan) | `results/local_exp70_joint_holm.json` | `exp70_joint_holm.py` (reads `results/refit_v3/analysis.json` only) |
+| S `app:two_stations`, deviation table | Declared families on Alicante and Barcelona only (441 test cases; not in the plan, requested in review) | `results/local_exp82_two_stations.json` | `exp82_two_stations.py` (seconds; archived predictions only) |
 
 ### 6.2 Archived pipeline, design calibrations and external benchmark
 

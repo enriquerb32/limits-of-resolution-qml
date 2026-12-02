@@ -317,7 +317,8 @@ def test_clusters_rows_claims() -> None:
     in_text(
         MAIN_TEXT,
         "The fitted crossover is about 110 rows per group under year$\\times$station effects, and 290--460 rows",
-        "Across all 128 simulated designs, CR2 maintains 0.930--0.967 coverage and a 3.3--7.0\\,\\% false-positive rate",
+        "Across all 128 simulated designs, CR2 maintains 0.930--0.967 coverage "
+        "and a 3.3--7.0\\,\\% false-positive rate",
         "DeLong, by contrast, produces up to 17.6\\,\\% false positives",
         "the number of groups, not the number of rows, sets the floor of resolution",
     )

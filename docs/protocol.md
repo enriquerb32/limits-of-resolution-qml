@@ -8,7 +8,7 @@ The choices in items 1-3, 7 and 9 should be written down before the analysis
 
 1. **Say what is estimated, and fix one interval method in advance.** State whether the result refers to a single
    training run or to an average over seeds, and to which new test cases it should generalize (in the paper, new
-   years at the same stations). Before the analysis, choose one method for the confidence interval that allows test
+   years with the observed mix of stations, not real future years). Before the analysis, choose one method for the confidence interval that allows test
    cases of the same group to err together (in the paper, CR2, a cluster-robust method, with calendar years as
    groups). Report the usual interval that assumes independent cases (DeLong) alongside it, and explain any large
    discrepancy. If the cluster-robust standard error comes out much smaller than the independent one (in the paper, a

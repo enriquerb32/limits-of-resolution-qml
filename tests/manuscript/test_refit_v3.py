@@ -339,7 +339,11 @@ def test_running_text_numbers() -> None:
     shares = [nb[m]["share_iid"] for m in ("XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
     shares += [nb[m]["share_block"] for m in ("XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
     assert (round(100 * min(shares)), round(100 * max(shares))) == (11, 23)
-    in_text(MAIN_TEXT, "it accounts for 11--23\\,\\% of the variance of a single run (13.6--22.8\\,\\% with independent months, 10.8--19.0\\,\\% with")
+    in_text(
+        MAIN_TEXT,
+        "it accounts for 11--23\\,\\% of the variance of a single run "
+        "(13.6--22.8\\,\\% with independent months, 10.8--19.0\\,\\% with",
+    )
     iid, block = shares[:4], shares[4:]
     assert (round(100 * min(iid), 1), round(100 * max(iid), 1)) == (13.6, 22.8)
     assert (round(100 * min(block), 1), round(100 * max(block), 1)) == (10.8, 19.0)
@@ -365,7 +369,11 @@ def test_running_text_numbers() -> None:
         round(min(v["within"]["mde_cr2"] for v in allp), 3),
         round(max(v["within"]["mde_cr2"] for v in allp), 3),
     ) == (0.016, 0.039)
-    in_text(MAIN_TEXT, "0.010--0.019 among LSTM-based models (under independence, 0.010--0.029 over all", "it is 0.016--0.039.")
+    in_text(
+        MAIN_TEXT,
+        "0.010--0.019 among LSTM-based models (under independence, 0.010--0.029 over all",
+        "it is 0.016--0.039.",
+    )
     inter = fam["interface"]
     within_margin = [v["within"]["smallest_margin"] for v in inter.values()]
     assert (round(min(within_margin), 3), round(max(within_margin), 3)) == (0.013, 0.026)
