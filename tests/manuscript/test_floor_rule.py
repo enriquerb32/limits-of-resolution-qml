@@ -123,7 +123,8 @@ def test_claim_wording() -> None:
     assert "independently of these results" not in MAIN_TEXT and "independently of these results" not in SUPP_TEXT
     in_text(
         MAIN_TEXT,
-        "assuming independent cases, holds only if true differences of $\\pm0.010$ to $\\pm0.040$ AUC are considered negligible",
+        "Under an assumed correlation of 0.75 between the two AUCs and independent cases, the smallest margins "
+        "compatible with equivalence would be about $\\pm0.010$ to $\\pm0.040$ AUC",
         "Nothing in our reporting protocol is specific to precipitation",
         "so it pre-specifies the new runs but is not a blind confirmation",
         "\\emph{protocol and its software}",

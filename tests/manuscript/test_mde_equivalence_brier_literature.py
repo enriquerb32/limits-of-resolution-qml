@@ -64,7 +64,7 @@ def test_mde_ci_and_tost_in_text() -> None:
     assert (round(min(boot), 2), round(max(boot), 2)) == (0.45, 1.44)
     pw = m["RF-LSTM_QNN"]["power_at_mde_if_se_at_chi2_bounds"]
     assert (round(pw[0], 2), round(pw[1], 2)) == (0.44, 0.96)
-    in_text(MAIN_TEXT, "between 0.44 and 0.96", "spans from $0.74\\times$ to $1.52\\times$ its point estimate")
+    in_text(MAIN_TEXT, "the power at the reported MDE would be 0.44 and 0.96", "spans from $0.74\\times$ to $1.52\\times$ its point estimate")
     in_text(SUPP_TEXT, "0.74--1.52 times the point MDE", "0.45--1.44 times the point MDE", "would be 0.44 or 0.96")
     qnn = [v for k, v in E57["tost"].items() if k.endswith("LSTM_QNN")]
     assert (round(min(v["p_tost"] for v in qnn), 2), round(max(v["p_tost"] for v in qnn), 2)) == (0.11, 0.39)
@@ -285,7 +285,7 @@ def test_literature_table() -> None:
         "In two of them the interval excludes zero in favor of the classical model at a correlation of 0.75",
         "we screened 18 QML studies",
         "of the 14 binary-classification studies, 5 (four of them in particle physics)",
-        "true differences of $\\pm0.010$ to $\\pm0.040$ AUC are considered negligible",
+        "the smallest margins compatible with equivalence would be about $\\pm0.010$ to $\\pm0.040$ AUC",
         "none of the eight comparisons reports an interval",
     )
     assert "6 of 8" not in MAIN_TEXT and "none reports it" not in MAIN_TEXT
