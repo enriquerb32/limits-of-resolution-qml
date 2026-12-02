@@ -54,7 +54,7 @@ def test_procedure_verdicts() -> None:
     for k, v in E["contrasts"].items():
         assert both(v, "ci_years_seeds") == both(v, "ci_cr2_seeds") == bool(ROWS[k]["procedure_resolved"]), k
     assert not any(ROWS[k]["procedure_resolved"] for k in MAIN_PAIRS.values())
-    in_text(MAIN_TEXT, "No difference here is resolved for a training procedure")
+    in_text(MAIN_TEXT, "no difference here is resolved for a training procedure")
 
 
 def test_claims_supplement() -> None:

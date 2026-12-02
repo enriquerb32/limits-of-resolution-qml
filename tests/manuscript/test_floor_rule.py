@@ -24,9 +24,9 @@ def test_floor_trigger() -> None:
     assert MAIN_TEXT.count("0.71") >= 2
     in_text(
         MAIN_TEXT,
-        "the ratio is at or below 0.71. This is a diagnostic, not a validated "
-        "replacement rule: a low ratio can be legitimate, and DeLong can also underestimate under dependence. "
-        "The 0.71 is the 5th percentile of the "
+        "the ratio is at or below 0.71, a sensitivity check replaces it with the DeLong standard error. "
+        "This rule is a diagnostic, not a validated replacement rule: a low ratio can be legitimate, and DeLong can "
+        "also underestimate under dependence. The value 0.71 is the 5th percentile of the "
         "ratio simulated on this test design with independent cases",
         "Report a clustered standard error far below the independent one as a warning, with the larger as a "
         "sensitivity check",
@@ -128,7 +128,7 @@ def test_claim_wording() -> None:
         "Under an assumed correlation of 0.75 between the two AUCs and independent cases, the smallest margins "
         "compatible with equivalence would be about $\\pm0.010$ to $\\pm0.040$ AUC",
         "Nothing in our reporting protocol is specific to precipitation",
-        "so it pre-specifies the new runs but is not a blind confirmation",
+        "It therefore pre-specifies the new runs but is not a blind confirmation",
         "\\emph{protocol and its software}",
         "simulations of the study's own test set and of other numbers of groups and rows",
     )
@@ -156,6 +156,6 @@ def test_primary_floor_separation_and_scope() -> None:
     assert "41--63" not in MAIN_TEXT
     fig1 = MAIN_TEXT.split("\\node[prim=13.6cm, below=of holm] (dec)")[1].split("\\draw")[0]
     assert "floored" not in fig1  # the floor does not decide
-    in_text(MAIN_TEXT, "as a sensitivity check, the DeLong standard error replaces the CR2 one")
+    in_text(MAIN_TEXT, "a sensitivity check replaces it with the DeLong standard error")
     assert "could have been detected" not in MAIN_TEXT
     in_text(SUPP_TEXT, "In this paper the unfloored CR2 interval, fixed before the rule existed, decides")

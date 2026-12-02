@@ -193,7 +193,7 @@ def test_interface_holm() -> None:
         ps = sorted(v[metric]["p_cr2"] for v in inter.values())
         assert all(p >= 0.05 / (8 - i) for i, p in enumerate(ps[:1])), metric  # the first Holm step fails
         assert not any(v[metric]["resolved_holm"] for v in inter.values()), metric
-    in_text(MAIN_TEXT, "and neither difference survives the Holm correction")
+    in_text(MAIN_TEXT, "Neither difference survives the Holm correction")
     in_text(SUPP_TEXT, "none passes on either metric")
 
 
@@ -352,7 +352,7 @@ def test_protocol_as_main_contribution() -> None:
     assert "From archived predictions, labels and groups, the package separates" in abstract
     in_text(
         MAIN_TEXT,
-        "It needs test predictions, labels, cluster identifiers and training seeds",
+        "It needs only test predictions, labels, cluster identifiers and training seeds",
         "applies to any metric that is, to first order, an average of per-case contributions",
     )
     for label in ("tab:controls", "fig:architecture", "tab:literature"):  # in S

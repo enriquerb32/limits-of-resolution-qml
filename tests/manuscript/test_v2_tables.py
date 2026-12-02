@@ -399,13 +399,13 @@ def test_abstract_claims() -> None:
     # numbers moved from the abstract to the body in the readability pass
     in_text(
         MAIN_TEXT,
-        "For the 533 test cases studied here, this error is about 0.024",
+        "In our first case study, with 533 test cases, this sampling error is about 0.024",
         "4-qubit variational circuit",
         "covers at 0.935--0.975",
         "as little as 0.845 with a prevalence dipole between stations",
     )
     words = re.sub(r"\$[^$]*\$", "X", abstract.split("\\bigskip")[0]).split()
-    assert len(words) <= 250, len(words)  # MLST asks for at most 300; we keep a margin
+    assert len(words) <= 300, len(words)  # MLST: "should not normally be more than 300 words"
 
 
 # ------------------------------------------------------------------ further numbers of the text
@@ -470,7 +470,7 @@ def test_auc_correlations_in_text() -> None:
         assert claim in supp, claim
     for claim in (
         "On our 516 validation rows (36.6\\,\\% wet)",
-        "a standard error of about $\\pm 0.025$",
+        "a standard error of about 0.025",
         "two configurations is 0.030--0.048 AUC",
     ):
         assert claim in text, claim

@@ -100,7 +100,7 @@ def test_supplement_claims() -> None:
         round(p["P1"]["value"], 2) == 2.31 and round(p["P2"]["value"], 4) == 0.0020 and p["P4"]["value"] == ["F2", "F3"]
     )
     assert (
-        "three of five differences were resolved" in MAIN_TEXT
+        "resolved three of five differences after multiplicity correction" in MAIN_TEXT
         and sum(c["resolved_after_holm"] for c in R["family"].values()) == 3
     )
 
