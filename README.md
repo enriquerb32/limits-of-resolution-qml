@@ -190,7 +190,7 @@ Plan: `audit/refit_plan_v3.txt` (doi:10.5281/zenodo.24466944). The run used a cl
 |---|---|---|---|
 | `tab:budget` | Noise budget of one pooled AUC | `results/refit_v3/analysis.json` (`noise_budget`; block fields over all 15 seeds, replaced after the run, Supplement deviation ix) | `exp68_refit_v3_analysis.py` |
 | `tab:paired_ci`, `fig:paired_ci` | Primary families on both co-primary metrics; forest plot | `results/refit_v3/analysis.json` (`families`, `secondary`) | `exp68_refit_v3_analysis.py`; figure: `scripts/make_forest_v3.py` |
-| `tab:teacher_main` | Planted circuit signals, recovery criterion | `results/refit_v3/teacher_summary.json` | `exp67_teacher_v3.py --combine` |
+| S `tab:teacher_main` | Planted circuit signals, recovery criterion | `results/refit_v3/teacher_summary.json` | `exp67_teacher_v3.py --combine` |
 | `tab:refit_search` | Selected settings and epochs run | `results/refit_v3/search_*.json`, `final_*.json` | `exp66_refit_v3.py --step search/final` |
 | `tab:refit_models`, `tab:refit_interface`, `tab:refit_secondary`, `tab:refit_clim`, `tab:refit_brier` | Full refit tables of the supplement | `results/refit_v3/analysis.json` | `exp68_refit_v3_analysis.py`; rows: `scripts/make_refit_tables.py` |
 | — | Station, month, year and label of the 533 test rows, in prediction order (added after the run, not in the manifest) | `results/refit_v3/test_rows.csv` | `export_refit_v3_test_rows.py` (needs the raw daily records; checks the order against `analysis.json`) |

@@ -42,7 +42,7 @@ def test_no_unprotected_path_in_captions() -> None:
 
     for name, text in (("main", MAIN_TEXT), ("supp", SUPP_TEXT)):
         caps = captions(text)
-        assert len(caps) >= 10, name
+        assert len(caps) >= 8, name
         for cap in caps:
             assert not re.search(r"(?<!\\protect)\\path\{", cap), f"{name}: unprotected \\path in caption: {cap[:80]}"
 

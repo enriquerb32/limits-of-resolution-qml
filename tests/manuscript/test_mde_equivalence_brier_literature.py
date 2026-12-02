@@ -92,7 +92,7 @@ def test_moved_tables_and_summary() -> None:
         "app:refit",
     ):
         assert f"\\label{{{label}}}" in SUPP_TEXT, label
-    assert "\\label{tab:teacher_main}" in MAIN_TEXT  # the refit's planted-signal table
+    assert "\\label{tab:teacher_main}" in SUPP_TEXT and "\\label{tab:teacher_main}" not in MAIN_TEXT  # moved to S
     assert "\\appendix" not in MAIN_TEXT
     rows = table_rows(SUPP, "tab:verdicts")  # moved to the supplement
     assert len([k for k in rows if k != "Statement"]) == 12

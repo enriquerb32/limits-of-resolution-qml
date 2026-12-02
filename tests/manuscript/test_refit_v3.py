@@ -303,7 +303,7 @@ def test_teacher_table() -> None:
     )
     null = sorted([r for r in uniq.values() if r["teacher"] is None], key=lambda r: r["draw"])
     assert len(sig) == T3["n_signal_configs"] == 10 and len(null) == 2
-    rows = [(k, v) for k, v in table_rows(TEX, "tab:teacher_main").items() if k.startswith(("Teacher", "Null"))]
+    rows = [(k, v) for k, v in table_rows(SUPP, "tab:teacher_main").items() if k.startswith(("Teacher", "Null"))]
     assert len(rows) == 12
     heads = ("LINEAR4D", "FOURIER2", "FOURIER_FULL1", "FOURIER_FULL4")
     above = dict.fromkeys(heads, 0)

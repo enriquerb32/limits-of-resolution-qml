@@ -518,7 +518,7 @@ def test_second_panel_reproduces_partition_and_labels() -> None:
     assert panel["same_rows"] and panel["same_labels"]
     assert panel["n"][0] == 1694 and panel["n"][2] == PANEL2["n_test"] == 884
     assert "The test set has 884 cases (34.7\\,\\% positive under the pooled label)" in SUPP_TEXT
-    assert "884 test station-months across the same 19 years" in MAIN_TEXT
+    assert "884 test station-months across the same 19 years" in SUPP_TEXT  # condensed in the main text
     assert Printed(34.7, 1).matches(100 * panel["prevalence"])
 
 
