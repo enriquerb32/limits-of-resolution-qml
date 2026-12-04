@@ -38,8 +38,9 @@ def test_printed_output_is_that_of_the_refit(tmp_path, monkeypatch) -> None:
     meta = pd.read_csv(RES / "refit_v3" / "test_rows.csv")
     trees = np.load(RES / "refit_v3" / "trees" / "results_rerun_train_only_canonical_probs.npz")
     lstm = np.load(RES / "refit_v3" / "final_PureLSTM_probs.npz")["test"]
-    np.savez(tmp_path / "scores.npz", y=meta.y_te.values, years=meta.year.values,
-             RF=trees["train_only_RF_probs"], LSTM=lstm)
+    np.savez(
+        tmp_path / "scores.npz", y=meta.y_te.values, years=meta.year.values, RF=trees["train_only_RF_probs"], LSTM=lstm
+    )
     monkeypatch.chdir(tmp_path)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):

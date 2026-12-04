@@ -378,7 +378,7 @@ In the scenarios studied, CR2 with 19 clusters is therefore far more reliable th
 \label{sec:eupp}
 % ============================================================
 
-This case study asks what the protocol reports on published forecasts whose differences may be resolvable; it trains no model. We take archived post-processed ensemble forecasts of frost (2\,m temperature below 0\,$^\circ$C), two days ahead, from the EUPPBench benchmark \citep{demaeyer2023,eupp_output}, at 120 stations in five countries \citep{eupp_stations}, and compare five pairs of forecast methods, F1--F5 (\Cref{tab:eupp}): ensemble model output statistics (EMOS), member-by-member postprocessing (MBM), a distributional regression network (DRN), the neural network ANET (Atmosphere NETwork) and the raw ensemble with a lapse-rate correction (RAW-LR). The test set holds 35{,}935 cases (22.8\,\% with frost) in 45 calendar weeks, which form the clusters. The weeks come from the cold seasons of 2017 and 2018, which span parts of the winters 2016/17 to 2018/19. We rank each forecast by its probability of frost under a normal approximation, $\Phi((273.15-m)/s)$, where $m$ and $s$ are the mean and standard deviation of its 51 members.
+This case study asks what the protocol reports on published forecasts whose differences may be resolvable; it trains no model. We take archived post-processed ensemble forecasts of frost (2\,m temperature below 0\,$^\circ$C), two days ahead, from the EUPPBench benchmark \citep{demaeyer2023,eupp_output}, at 120 stations in five countries \citep{eupp_stations}, and compare five pairs of forecast methods, F1--F5 (\Cref{tab:eupp}): ensemble model output statistics (EMOS), member-by-member postprocessing (MBM), a distributional regression network (DRN), the neural network ANET (Atmosphere Network; \citealp{mlakar2024}) and the raw ensemble with a lapse-rate correction (RAW-LR). The test set holds 35{,}935 cases (22.8\,\% with frost) in 45 calendar weeks, which form the clusters. The weeks come from the cold seasons of 2017 and 2018, which span parts of the winters 2016/17 to 2018/19. We rank each forecast by its probability of frost under a normal approximation, $\Phi((273.15-m)/s)$, where $m$ and $s$ are the mean and standard deviation of its 51 members.
 
 We deposited the plan and the calibration (\href{https://doi.org/10.5281/zenodo.24729004}{doi:10.5281/zenodo.24729004}) before reading any observed label, and ran the analysis once. The deposited rule applies Holm to the joint $p$-value, so the primary verdicts below, with weekly clusters, are prespecified. The plan is not blind: we had seen the published verification results. In the simulated design, CR2 covers at 0.930--0.960 with independent weeks and at 0.87--0.91 with AR(1) weeks. The plan also repeats every contrast with clusters of two and four weeks.
 
@@ -800,6 +800,9 @@ McClean, J. R., Boixo, S., Smelyanskiy, V. N., Babbush, R., \& Neven, H. (2018).
 
 \bibitem[Miller(2024)]{miller2024}
 Miller, E. (2024). Adding error bars to evals: A statistical approach to language model evaluations. arXiv:2411.00640. \url{https://doi.org/10.48550/arXiv.2411.00640}
+
+\bibitem[Mlakar et al.(2024)]{mlakar2024}
+Mlakar, P., Mer\v{s}e, J., \& Faganeli Pucer, J. (2024). Ensemble weather forecast post-processing with a flexible probabilistic neural network approach. \textit{Quarterly Journal of the Royal Meteorological Society}, 150(764), 4156--4177. \url{https://doi.org/10.1002/qj.4809}
 
 \bibitem[Nadeau \& Bengio(2003)]{nadeau2003}
 Nadeau, C., \& Bengio, Y. (2003). Inference for the generalization error. \textit{Machine Learning}, 52(3), 239--281. \url{https://doi.org/10.1023/A:1024068626366}

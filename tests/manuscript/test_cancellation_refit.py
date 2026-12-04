@@ -17,8 +17,11 @@ def test_rf_xgb_example() -> None:
     assert (_pct(p["cross_over_within"]), _pct(w["cross_over_within"])) == (-25, -1)
     assert (round(p["perm_p_lower"], 2), round(w["perm_p_lower"], 2)) == (0.22, 0.58)
     in_text(MAIN_TEXT, "Random Forest against XGBoost, ratios 0.74 and 0.81; permutation $p=0.22$")
-    in_text(SUPP_TEXT, "is $-25$\\,\\% of the within-station term on the pooled AUC and $-1$\\,\\% on the "
-            "within-station AUC", "in 22\\,\\% and 58\\,\\% of permutations")
+    in_text(
+        SUPP_TEXT,
+        "is $-25$\\,\\% of the within-station term on the pooled AUC and $-1$\\,\\% on the within-station AUC",
+        "in 22\\,\\% and 58\\,\\% of permutations",
+    )
 
 
 def test_other_contrasts_and_no_significant_cancellation() -> None:

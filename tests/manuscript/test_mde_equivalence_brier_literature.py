@@ -349,8 +349,10 @@ def test_cancellation_simulation_claims() -> None:
 
 def test_protocol_as_main_contribution() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    assert ("From stored predictions, labels, cluster identifiers and training seeds, \\texttt{benchres} computes"
-            in abstract)
+    assert (
+        "From stored predictions, labels, cluster identifiers and training seeds, \\texttt{benchres} computes"
+        in abstract
+    )
     in_text(
         MAIN_TEXT,
         "The software needs only test predictions, labels, cluster identifiers and training seeds",

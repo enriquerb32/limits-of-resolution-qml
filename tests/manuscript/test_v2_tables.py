@@ -399,7 +399,8 @@ def test_abstract_claims() -> None:
     # numbers moved from the abstract to the body in the readability pass
     in_text(
         MAIN_TEXT,
-        "In the precipitation benchmark (\\Cref{sec:casestudy}), with 533 test cases, this sampling error is about 0.024",
+        "In the precipitation benchmark (\\Cref{sec:casestudy}), with 533 test cases, "
+        "this sampling error is about 0.024",
         "4-qubit variational circuit",
         "covers at 0.935--0.975",
         "as little as 0.845 with a prevalence dipole between stations",

@@ -89,7 +89,8 @@ def test_panel2_cr2_mde_claims() -> None:
     assert r3(b["pairs"]["FOURIER2-LSTM_QNN"]["mde_cr2_second"]) == "0.006"
     in_text(
         MAIN_TEXT,
-        "For six of the seven comparisons, the observed MDEs were 0.019--0.035, and that of the Fourier-2 contrast 0.006.",
+        "For six of the seven comparisons, the observed MDEs were 0.019--0.035, "
+        "and that of the Fourier-2 contrast 0.006.",
         "the actual CR2 MDEs were 1.36--1.67 times larger",
     )
     in_text(SUPP_TEXT, "only that of \\texttt{Fourier-2} against the hybrid (0.006)")  # in S

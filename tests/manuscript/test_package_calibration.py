@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from _archive import MAIN_TEXT, SUPP_TEXT, in_text, load
+from _archive import SUPP_TEXT, in_text, load
 
 R = load("local_exp78_package_calibration.json")
 E71 = load("local_exp71_within_calibration.json")["rows"]
