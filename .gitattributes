@@ -12,3 +12,8 @@
 *.in text eol=lf
 Makefile text eol=lf
 Dockerfile text eol=lf
+
+# Archived outputs and deposited records: store bytes exactly as written, so that
+# the SHA-256 manifests and Zenodo hashes refer to the committed files
+audit/** -text
+results/** -text
