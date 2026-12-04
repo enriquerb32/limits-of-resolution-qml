@@ -111,5 +111,12 @@ def test_resolved_directions_pass_bonferroni() -> None:
     assert sorted(resolved) == ["F1", "F4", "F5"]
     assert all(c["p_joint"] < 0.05 / len(R["family"]) for c in resolved.values())
     assert round(max(c["p_joint"] for c in resolved.values()), 4) == 0.0071
-    assert "the deposited rule already applied Holm to the joint $p$-value" in MAIN_TEXT
+    assert "The deposited rule applies Holm to the joint $p$-value" in MAIN_TEXT
     assert "(joint $p\\le0.0071<0.05/5$)" in MAIN_TEXT
+
+
+def test_frost_base_rate_and_untested_low_rates() -> None:
+    assert (R["n"], R["positives"]) == (35935, 8198)
+    assert round(100 * R["positives"] / R["n"], 1) == 22.8
+    assert "35{,}935 cases (22.8\\,\\% with frost)" in MAIN_TEXT
+    assert "Base rates below about 23\\,\\%, or clusters lacking a class, are untested" in MAIN_TEXT

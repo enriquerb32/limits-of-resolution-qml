@@ -31,7 +31,7 @@ def test_ratio_shares_in_main_text() -> None:
     assert round(100 * max(r["p_ratio_le_0_59"] for r in k19), 1) == 1.2
     assert round(100 * max(r["p_ratio_le_0_72"] for r in k19), 1) == 5.8
     in_text(
-        SUPP_TEXT, "is at most 0.012 in every cell with 19 years, and with a ratio $\\le0.72$ at most 0.058"
+        SUPP_TEXT, "is at most 0.012 in every setting with 19 years, and with a ratio $\\le0.72$ at most 0.058"
     )  # in S
     assert "as low as 0.60 or 0.72 in more than 1.2" not in MAIN_TEXT
 
@@ -89,7 +89,7 @@ def test_panel2_cr2_mde_claims() -> None:
     assert r3(b["pairs"]["FOURIER2-LSTM_QNN"]["mde_cr2_second"]) == "0.006"
     in_text(
         MAIN_TEXT,
-        "For six of the seven comparisons, the observed MDEs were 0.019--0.035; the Fourier-2 contrast was 0.006.",
+        "For six of the seven comparisons, the observed MDEs were 0.019--0.035, and that of the Fourier-2 contrast 0.006.",
         "the actual CR2 MDEs were 1.36--1.67 times larger",
     )
     in_text(SUPP_TEXT, "only that of \\texttt{Fourier-2} against the hybrid (0.006)")  # in S
@@ -124,7 +124,7 @@ def test_seas5_text_claims() -> None:
     )
     in_text(
         MAIN_TEXT,
-        "SEAS5 is not distinguished from the climatology ($-0.010$, CR2 $[-0.038,+0.019]$)",
+        "SEAS5 is not resolved above the climatology ($-0.010$, CR2 $[-0.038,+0.019]$)",
         "changes the AUC by $-0.008$ to $-0.001$ (CR2 $p\\ge0.25$)",
     )
     in_text(SUPP_TEXT, "At lead 2 the estimated MDE of an increment is 0.010--0.019 AUC")
@@ -316,11 +316,11 @@ def test_clusters_rows_claims() -> None:
     assert _fit("iid")[1] <= 0 or _fit("iid")[0] / _fit("iid")[1] > 1000  # no cluster term with independent cases
     in_text(
         MAIN_TEXT,
-        "The fitted crossover is about 110 rows per group under year$\\times$station effects, and 290--460 rows",
+        "The fitted crossover is about 110 rows per cluster under year$\\times$station effects, and 290--460 rows",
         "Across all 128 simulated designs, CR2 maintains 0.930--0.967 coverage "
         "and a 3.3--7.0\\,\\% false-positive rate",
         "DeLong, by contrast, produces up to 17.6\\,\\% false positives",
-        "the number of groups, not the number of rows, sets the floor of resolution",
+        "the number of clusters, not the number of rows, sets the floor of resolution",
     )
     assert "Clusters, not rows" not in MAIN_TEXT and "not of rows" not in MAIN_TEXT
 

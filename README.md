@@ -202,6 +202,33 @@ Plan: `audit/refit_plan_v3.txt` (doi:10.5281/zenodo.24466944). The run used a cl
 | §3.3, §5.4, S deviation (viii) | Joint-$p$ Holm sensitivity (max of the two co-primary $p$-values; not in the plan) | `results/local_exp70_joint_holm.json` | `exp70_joint_holm.py` (reads `results/refit_v3/analysis.json` only) |
 | S `app:two_stations`, deviation table | Declared families on Alicante and Barcelona only (441 test cases; not in the plan, requested in review) | `results/local_exp82_two_stations.json` | `exp82_two_stations.py` (seconds; archived predictions only) |
 | S `sec:lookahead` (label completeness), deviation table | Missing days in the target months of the 533 test cases of the refit (all complete; exp47 covered the 529 of the archived pipeline) | `results/local_exp83_label_completeness_533.json` | `exp83_label_completeness_533.py` with `LOR_DATASET=v2` (about a minute) |
+| §5.2, S `tab:deviations` | Trees re-tuned with 30 trials, the neural models' budget (protocol item 6; not in the plan, requested in review): same settings, same test predictions | `results/local_exp85_trees_30_trials.json`, `results/exp85_trees_30/` | `exp85_trees_30_trials.py` with `LOR_DATASET=v2 V2_CAUSAL=1` and the v2 environment (about 3 min; writes nothing to `results/json` or `results/refit_v3`) |
+
+### 6.1.1 Feature names (Supplement, Table S3)
+
+The supplement names the 35 predictors descriptively; the code uses these tokens (`code/local_experiments/dataset_v2.py`).
+
+| Feature in Table S3 | Code token |
+|---|---|
+| Precipitation lags (12) | `precip_lag_1` … `precip_lag_12` |
+| Pressure variability | `dp_std` |
+| Mean pressure | `pmed` |
+| Diurnal temperature range | `t_rango` |
+| Mean wind speed | `veloc_ms` |
+| Evapotranspiration | `et0_sum` |
+| Summer evapotranspiration | `et0_verano_prev` |
+| Evapotranspiration lags | `et0_lag1m`, `et0_lag3m` |
+| Evaporative deficit | `fao_evapo_deficit` |
+| Pressure-variability ratio × wind speed | `vuln_costera` |
+| Pressure anomaly | `iap` |
+| Wind-gust anomaly | `ia_racha` |
+| Temperature anomaly | `t_anomaly` |
+| Pressure-variability ratio | `ib` |
+| Relative sunshine | `iir` |
+| Three-month change in temperature anomaly | `choque_clausius` |
+| Summer ET₀ × pressure variability | `potencial_convectivo` |
+| Target month (sine, cosine) | `mes_sin`, `mes_cos` |
+| Station indicators | `ciudad_*` |
 
 ### 6.2 Archived pipeline, design calibrations and external benchmark
 

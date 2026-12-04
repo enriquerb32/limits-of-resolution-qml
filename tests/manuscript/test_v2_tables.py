@@ -394,12 +394,12 @@ def test_abstract_claims() -> None:
     assert not any(v["verdict"] == "resolved" for v in fam["interface"].values())
     assert not any(v["verdict"] == "resolved" and v["pooled"]["delta"] > 0 for v in A3["vs_climatology"].values())
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    for claim in ("533 test station-months over 19 years", "0.010--0.039 AUC", "quantum--classical hybrid models"):
+    for claim in ("19 yearly clusters", "0.010--0.039 AUC", "quantum--classical benchmark"):
         assert claim in abstract, claim
     # numbers moved from the abstract to the body in the readability pass
     in_text(
         MAIN_TEXT,
-        "In our first case study, with 533 test cases, this sampling error is about 0.024",
+        "In the precipitation benchmark (\\Cref{sec:casestudy}), with 533 test cases, this sampling error is about 0.024",
         "4-qubit variational circuit",
         "covers at 0.935--0.975",
         "as little as 0.845 with a prevalence dipole between stations",
@@ -465,11 +465,11 @@ def test_auc_correlations_in_text() -> None:
         "0.91 for the two tree ensembles",
         "gives 0.045 and 0.036",
         "empirical MDEs of 0.046 and 0.035",
-        "just below the 0.78--0.91 measured on our panel",  # literature reanalysis, moved to S
+        "just below the 0.78--0.91 measured on the precipitation benchmark",  # literature reanalysis, moved to S
     ):
         assert claim in supp, claim
     for claim in (
-        "On our 516 validation rows (36.6\\,\\% wet)",
+        "On the 516 validation rows of the precipitation benchmark (36.6\\,\\% wet)",
         "a standard error of about 0.025",
         "two configurations is 0.030--0.048 AUC",
     ):

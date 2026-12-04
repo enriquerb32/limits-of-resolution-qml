@@ -26,6 +26,7 @@
 \usepackage[font=small, labelfont=bf, margin=1cm]{caption}
 \usepackage{authblk}
 \usepackage{xurl}
+\usepackage{upquote}% straight quotes in verbatim, so that the printed code runs when copied
 % file paths break only after / and _ (xurl would break them at any letter)
 \DeclareUrlCommand\path{\urlstyle{tt}\Urlmuskip=0mu\relax\def\UrlBreaks{\do\/\do\_\do\-\do\.}\def\UrlBigBreaks{}}
 \usepackage{xr}% xr, not xr-hyper: xr-hyper with cleveref printed the file name after every cross-document reference
@@ -50,6 +51,7 @@
 \definecolor{inkgray}{HTML}{52514E}
 \definecolor{paleblue}{HTML}{EAF2FC}
 \definecolor{palegray}{HTML}{F2F1EE}
+\newsavebox{\codebox}% framed code example and its output (Section 2.1)
 
 
 % Fail compilation if a figure is missing (prevent silent placeholder boxes)
@@ -74,7 +76,7 @@
 
 
 \begin{abstract}
-Small machine-learning benchmarks often rank models by differences of a few hundredths in the area under the receiver operating characteristic curve (AUC) on a few hundred grouped cases. Authors rarely report whether the test set can resolve such differences. We present a reporting protocol and an open-source package, \texttt{benchres}, that answer this question. From archived predictions, labels and groups, the package separates seed variability from test-sampling error, computes small-sample cluster-robust (CR2) intervals, assesses their coverage by simulation on the study's own test design, and estimates the smallest difference the test set can detect. When group effects do not average out, the number of groups, not the number of rows, limits what a benchmark can resolve. We tested the protocol on a semi-synthetic benchmark with grouped test cases and known truth. Intervals assuming independent cases contained the true difference in as few as 51\,\% of test sets and chose the worse model in up to 21.5\,\%. CR2 intervals covered it in 90--98\,\% (nominal 95\,\%) in the main contrasts, with at most 1.9\,\% wrong signs. In a first case study, we refitted classical and quantum--classical hybrid models under a deposited plan to forecast wet months at four Western Mediterranean stations (533 test station-months over 19 years). This test set can detect per-metric differences of about 0.010--0.039 AUC between models and 0.032--0.059 against a climatological reference. With only 19 groups, these detectable differences are themselves uncertain by a factor of about two. No learned model was resolved above this reference. Nor was the quantum circuit resolved above classical controls that take its place. In a second case study, on archived frost forecasts, the protocol resolved three of five differences after multiplicity correction, but only one kept its verdict across all sensitivity checks.
+Machine-learning benchmarks in the sciences often rank models by differences of a few hundredths in the area under the receiver operating characteristic curve (AUC) on a few hundred test cases that come in groups: sites, years or patients. We present a reporting protocol and an open-source Python package, \texttt{benchres}, that estimate which differences such a test set can resolve. From stored predictions, labels, cluster identifiers and training seeds, \texttt{benchres} computes small-sample cluster-robust (CR2) intervals for paired AUC and Brier differences, separates seed variability from test-sampling error, reports the minimum detectable difference and checks interval coverage by simulation on the study's own test design. On a semi-synthetic benchmark with grouped test cases and known truth, with 19 spatial clusters per test set, intervals that assume independent cases contained the true difference in as few as 51\,\% of test sets and picked the worse model in up to 21.5\,\%; CR2 intervals covered it in 90--98\,\% (nominal 95\,\%) in the main contrasts and picked the worse model in at most 1.9\,\%. We then applied the protocol to two case studies under analysis plans deposited in advance. On archived EUPPBench frost forecasts, the protocol resolved three of five differences after multiplicity correction, but only one kept its verdict across the clustering and score choices tested, and all five lay within $\pm0.01$ AUC by unadjusted equivalence tests. In a quantum--classical benchmark that forecasts wet months on 19 yearly clusters, no learned model was resolved above a climatological reference, nor the quantum circuit above classical Fourier controls at its interface. The minimum detectable per-metric differences of about 0.010--0.039 AUC between models are unadjusted for multiplicity, and the decision rule, which needs both metrics, is less sensitive. When cluster effects persist, only more clusters, not more rows or seeds, sharpen a benchmark.
 
 \bigskip
 
@@ -85,42 +87,30 @@ Small machine-learning benchmarks often rank models by differences of a few hund
 \section{Introduction}
 % ============================================================
 
-Many comparisons in machine learning are decided by a difference of a few hundredths in the area under the ROC curve (AUC), measured on a few hundred test cases. Like a microscope, a test set has a resolution: below it, differences blur into noise. We present a reporting protocol and an open-source package, \texttt{benchres}, that estimate which differences a small benchmark with grouped test cases can resolve. The estimate depends on stated assumptions about the grouping.
+Many comparisons in machine learning are decided by a difference of a few hundredths in the area under the ROC curve (AUC), measured on a few hundred test cases. Like a microscope, a test set has a resolution: below it, differences blur into noise. We present a reporting protocol and an open-source package, \texttt{benchres}, that estimate which differences a small benchmark with grouped test cases can resolve.
 
-Benchmark comparisons routinely ignore two sources of uncertainty. The first is training: a single run confounds initialization luck with architectural merit \citep{henderson2018,bouthillier2021}. The second is testing: a score on one fixed test set ignores that set's sampling error \citep{dietterich1998,nadeau2003}. In our first case study, with 533 test cases, this sampling error is about 0.024 AUC for a single model, and training more seeds does not reduce it. When cases come in groups, or \emph{clusters} (sites, years, patients, documents), the error may shrink only when clusters are added, not rows (\Cref{sec:design}). Tools for both sources of uncertainty exist in machine learning \citep{demsar2006,benavoli2017}, forecast verification \citep{hamill1999,mason2002,wilks1997} and survey sampling \citep{kish1965,donner2000}. Yet studies in NLP \citep{card2020,dror2018}, neuroimaging \citep{varoquaux2018} and language-model evaluation \citep{miller2024} find that these tools are rarely applied to the test set of a single benchmark, and our illustrative reanalysis of published QML comparisons agrees (\Cref{S-app:literature}).
+Benchmark comparisons routinely ignore two sources of uncertainty. The first is training: a single run confounds initialization luck with architectural merit \citep{henderson2018,bouthillier2021,madaan2024}. The second is testing: a score on one fixed test set ignores that set's sampling error \citep{dietterich1998,nadeau2003}. In the precipitation benchmark (\Cref{sec:casestudy}), with 533 test cases, this sampling error is about 0.024 AUC for a single model, and training more seeds does not reduce it. When cases come in groups, or \emph{clusters} (sites, years, patients, documents), the error may shrink only when clusters are added, not rows (\Cref{sec:design}). Tools for both sources of uncertainty exist in machine learning \citep{demsar2006,benavoli2017,agarwal2021}, diagnostic medicine \citep{pepe2003}, forecast verification \citep{hamill1999,mason2002,wilks1997,jolliffe2012} and survey sampling \citep{kish1965,donner2000}. Yet studies in NLP \citep{card2020,dror2018}, neuroimaging \citep{varoquaux2018} and language-model evaluation \citep{miller2024} find that these tools are rarely applied to the test set of a single benchmark, and our illustrative reanalysis of published QML comparisons agrees (\Cref{S-app:literature}).
 
-These limits matter especially in quantum machine learning (QML), where benchmarks are small and model comparisons are close. Applied QML studies, including some in weather and climate \citep{schwabe2025op,pastori2026,dasilva2026,fellner2026}, often compare point estimates alone. For instance, \citet{marchisio2026} report a 15.4\,\% lower MSE than a parameter-matched classical neuron, with one value per model. We do not claim that such effects are spurious. Without an interval for the difference, however, a reader cannot tell whether they exceed sampling and training variability.
+Small benchmarks are especially common in emerging applications such as quantum machine learning (QML), where model comparisons are close; climate modelling is one proposed application \citep{schwabe2025op}. Some applied QML studies, including some in weather and climate \citep{pastori2026,dasilva2026}, compare point estimates alone. Others report the spread over seeds but rank models by medians without a test \citep{fellner2026}. Others report one value per model, even for a gain over a parameter-matched classical model \citep{marchisio2026}. We do not claim that such effects are spurious. Without an interval for the difference, however, a reader cannot tell whether they exceed sampling and training variability. Crediting a gain to the circuit itself needs more: the classical baseline may not match its capacity or tuning \citep{bowles2024}, variational training depends strongly on initialization \citep{mcclean2018}, and the natural control is a classical model with the circuit's Fourier frequencies at the same interface \citep{schuld2021fourier,schreiber2023,landman2023}.
 
-A second question arises when a study credits a gain to the quantum circuit itself. The classical baseline may not match the capacity or tuning of the quantum model \citep{bowles2024}, and variational training depends strongly on initialization \citep{mcclean2018}. A direct check exists but is rarely used. A circuit that encodes its inputs as angles computes a truncated Fourier series of them \citep{schuld2021fourier}, so a classical model with the same frequencies is the natural control \citep{schreiber2023,landman2023}.
-
-Our central contribution is a reusable \emph{protocol and its software} for small scientific ML benchmarks. The protocol does three things. It estimates which differences between models a test set can resolve, using only the test design and archived predictions. It separates training-seed uncertainty from test-sampling uncertainty. And it credits a gain to a component only against controls that replace that component alone. The protocol is not a new statistical estimator. Each tool it uses is standard: clustered ROC inference \citep{obuchowski1997}, small-sample cluster-robust variance \citep{bell2002,pustejovsky2018,mackinnon2023}, the design effect \citep{kish1965} and equivalence testing. What is new is how the protocol combines these tools and checks them where the truth is known:
+Our contribution is a reusable \emph{protocol and its software} for small scientific ML benchmarks. The protocol is not a new statistical estimator: each tool it uses is standard, namely clustered ROC inference \citep{obuchowski1997}, small-sample cluster-robust variance \citep{bell2002,pustejovsky2018,mackinnon2023}, the design effect \citep{kish1965} and equivalence testing. What is new is their combination for paired AUC and Brier comparisons, its software and the evidence that it works:
 \begin{enumerate}
-        \item \textbf{A ten-item protocol (\Cref{tab:protocol}) and its software} (\Cref{sec:software}). The software also simulates how well the intervals cover on a given test design under assumed forms of dependence. It needs only test predictions, labels, cluster identifiers and training seeds. It applies to any metric that is, to first order, an average of per-case contributions, such as the pooled AUC, the within-station AUC (\Cref{sec:estimand}) and the Brier score.
-        \item \textbf{Tests where the truth is known} (\Cref{sec:validation}): simulations of the study's own test set and of other numbers of groups and rows, and a semi-synthetic benchmark whose true differences we deposited before drawing any test set.
-        \item \textbf{A demonstration on a quantum--classical benchmark} refitted under a deposited plan (\Cref{sec:casestudy}; \href{https://doi.org/10.5281/zenodo.24466944}{doi:10.5281/zenodo.24466944}), with classical controls that replace the circuit at the same interface and planted signals that test what those controls can detect.
-        \item \textbf{A second case study on archived weather forecasts} (\Cref{sec:eupp}; \href{https://doi.org/10.5281/zenodo.24729004}{doi:10.5281/zenodo.24729004}), where some differences are resolvable. We deposited its plan, including the decision rule, before reading any observed label, so its verdicts are confirmatory under that plan.
+        \item \textbf{A ten-item protocol (\Cref{tab:protocol}) and its software} (\Cref{sec:software}). The software needs only test predictions, labels, cluster identifiers and training seeds, and applies to any metric that is, to first order, an average of per-case contributions, such as the pooled and within-station AUC (\Cref{sec:estimand}) and the Brier score \citep{brier1950}. It derives and validates influence values for the within-station AUC, a stratified AUC, and implements, for these metrics, a simulated check of coverage on the study's own test design (\texttt{calibrate\_design}), as \citet{mackinnon2026} recommends for cluster-robust inference in general.
+        \item \textbf{Tests where the truth is known} (\Cref{sec:validation}): simulations of the study's own test set and of other numbers of clusters and rows, and a semi-synthetic benchmark whose true differences we deposited before drawing any test set.
+        \item \textbf{A case study on archived EUPPBench frost forecasts} (\Cref{sec:eupp}; \href{https://doi.org/10.5281/zenodo.24729004}{doi:10.5281/zenodo.24729004}), whose plan, including the decision rule, we deposited before reading any observed label.
+        \item \textbf{A demonstration on a quantum--classical precipitation benchmark} refitted under a deposited plan (\Cref{sec:casestudy}; \href{https://doi.org/10.5281/zenodo.24466944}{doi:10.5281/zenodo.24466944}), with classical controls that replace the circuit at the same interface.
 \end{enumerate}
-Each of these pieces fills a gap that existing tools leave open. Applying clubSandwich by hand to the clustered AUC of \citet{obuchowski1997} would give a single interval. A small benchmark of trained models needs five more things:
-\begin{itemize}
-    \item influence values for a within-site AUC as well as the pooled one, so that both can be clustered;
-    \item statistics averaged over seeds, with seed and test-sampling variance kept apart;
-    \item a decision over several co-primary metrics, with its multiplicity correction;
-    \item a simulated check of coverage on the study's own test design, with a warning when a standard error comes out small;
-    \item the detectable difference that the interval implies.
-\end{itemize}
-The package supplies all five, and \Cref{sec:validation} tests them where the truth is known. \Cref{sec:protocol} presents the protocol and the software, and \Cref{sec:framework} the statistical framework. \Cref{sec:casestudy,sec:eupp} apply the protocol to two case studies, and \Cref{sec:discussion} discusses what benchmarks of this size can conclude.
 
-The first case study forecasts whether the next month will be wet at four Western Mediterranean stations. It serves as a testbed for evaluation methods, not as an operational forecasting system. Its test set has 533 station-months in 19 calendar years, which form the clusters, and its models differ in AUC by a few hundredths. The quantum models are deliberately small (four qubits, simulated without hardware noise), and theory gives no reason to expect a circuit-specific advantage \citep{schuld2021fourier,schreiber2023}.
-
-\begin{figure}[tbp]
+\begin{figure}[bp]
 \refstepcounter{infobox}\label{box:terms}
 \centering
 \fbox{\begin{minipage}{0.95\textwidth}\small
 \textbf{Box \theinfobox. Terms.}
 \begin{itemize}[leftmargin=1.2em]
-        \item \textbf{Resolved (individually).} The unadjusted 95\,\% interval of the procedure fixed before the analysis (here CR2, \Cref{sec:sampling}) excludes zero. In the case studies, this must hold on both co-primary metrics with the same sign; if it holds on only one, the difference is \emph{metric-dependent}. \textbf{Resolved after correction.} The comparison belongs to a declared family, and its joint $p$-value also passes the Holm correction. Only this verdict supports a claim within the family. Random Forest against XGBoost (\Cref{sec:paired}) is resolved individually but not after correction. \emph{Not resolved} means that a difference is not established, not that the models are equal.
-        \item \textbf{Minimum detectable difference} (MDE; the usual abbreviation of ``minimum detectable effect''). The true difference that the comparison would detect in 80\,\% of similar test sets at the 5\,\% level. It describes the sensitivity of the test set and is not a threshold for an observed difference. All MDEs reported here are approximate and per metric, without multiplicity correction, so the final corrected decision is less sensitive than they suggest. We call them \emph{approximate marginal} MDEs here and simply MDEs elsewhere.
-        \item \textbf{Cluster/iid ratio.} The cluster-robust (CR1) standard error divided by the one that assumes independent cases; values above 1 indicate positive covariation of the contributions of cases within a group.
+        \item \textbf{Resolved (individually).} The unadjusted 95\,\% interval of the procedure fixed before the analysis (here CR2, \Cref{sec:sampling}) excludes zero. In the case studies, this must hold on both co-primary metrics with the same sign; if it holds on only one, the difference is \emph{metric-dependent}: the evidence depends on the metric, not necessarily the effect.
+        \item \textbf{Resolved after correction.} The comparison belongs to a declared family, and its joint $p$-value also passes the Holm correction. Only this verdict supports a claim within the family. \emph{Not resolved} means that a difference is not established, not that the models are equal.
+        \item \textbf{Minimum detectable difference} (MDE). The true difference that the comparison would detect in 80\,\% of similar test sets at the 5\,\% level. It describes the sensitivity of the test set and is not a threshold for an observed difference. All MDEs reported here are approximate and per metric, without multiplicity correction, so the final decision is less sensitive than they suggest (\Cref{sec:simulation}).
+        \item \textbf{Cluster/iid ratio.} The cluster-robust (CR1) standard error divided by the one that assumes independent cases; values above 1 indicate positive covariation of the contributions of cases within a cluster.
 \end{itemize}
 \end{minipage}}
 \end{figure}
@@ -130,7 +120,7 @@ The first case study forecasts whether the next month will be wet at four Wester
 \label{sec:protocol}
 % ============================================================
 
-The protocol answers three questions (\Cref{fig:inference_map}). How much would the difference change with another draw of test cases? A cluster-robust interval measures this sampling error. How much would it change with other training seeds? A bootstrap over clusters and seeds measures this variability. Could the test set detect a difference of the size that matters? The MDE answers this question. \Cref{tab:protocol} lists the ten practices, and \Cref{box:terms} defines three terms.
+When two models are compared on the same test set of grouped cases, the protocol answers three questions (\Cref{fig:inference_map}). How much would the difference change with another draw of test cases? A cluster-robust interval measures this sampling error. How much would it change with other training seeds? An interval that adds the seed variance to the cluster-robust one measures both sources together. Could the test set detect a difference of the size that matters? The MDE answers this question. \Cref{tab:protocol} lists the ten practices, and \Cref{box:terms} defines three terms.
 
 \begin{figure}[tbp]
 \centering
@@ -146,13 +136,13 @@ The protocol answers three questions (\Cref{fig:inference_map}). How much would 
   arr/.style={-{Stealth[length=2.2mm]}, draw=inkgray, line width=0.6pt},
   q/.style={font=\small\itshape, text=inkgray, align=center, text width=4.2cm, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}}]
 \node[wide] (data) {\textbf{Input:} test predictions of two models, several seeds each, on the same test cases, with cluster labels};
-\node[wide, below=of data] (est) {\textbf{1. Estimand:} the difference of seed-mean metrics for \emph{new clusters} (here, new years with the observed mix of stations)};
+\node[wide, below=of data] (est) {\textbf{1. Estimand:} the difference of seed-mean metrics for \emph{new clusters} drawn like the test clusters};
 \node[q, below=6mm of est, xshift=-4.7cm] (qa) {What if other test cases were drawn?};
 \node[q, below=6mm of est] (qb) {What if other seeds were used?};
 \node[q, below=6mm of est, xshift=4.7cm] (qc) {Could the design detect a difference?};
 \node[prim, below=2mm of qa] (cr2) {\textbf{Primary interval: CR2}\\ cluster-robust, Bell--McCaffrey df; coverage assessed by simulation (\Cref{fig:calibration})};
 \node[refb, below=of cr2] (dl) {\textbf{Reference: DeLong}\\ assumes independence; does not decide};
-\node[box, below=2mm of qb] (tw) {\textbf{Clusters$\times$seeds bootstrap}\\ adds variation across training runs};
+\node[box, below=2mm of qb] (tw) {\textbf{CR2 + seed variance}\\ adds variation across training runs (independent seeds); clusters$\times$seeds bootstrap as a sensitivity check};
 \node[box, below=2mm of qc] (mde) {\textbf{Minimum detectable}\\\textbf{difference (MDE)}\\ design sensitivity, not a threshold};
 \node[wide, anchor=north, yshift=-6mm] (holm) at (dl.south -| tw.south) {\textbf{2. Multiplicity:} Holm correction within each declared family, on the joint CR2 $p$-value of the co-primary metrics};
 \node[prim=13.6cm, below=of holm] (dec) {\textbf{3. Decision:} \emph{resolved individually} if the unadjusted CR2 intervals exclude zero (on every co-primary metric, with the same sign); \emph{resolved after correction} only if the joint $p$-value also passes Holm in its family; \emph{not resolved} does not mean equal};
@@ -164,7 +154,7 @@ The protocol answers three questions (\Cref{fig:inference_map}). How much would 
 \draw[arr] (holm) -- (dec);
 \draw[arr, dashed, draw=inkgray!60] (cr2) -- (dl);
 \end{tikzpicture}
-\caption{Decision workflow for comparing two models. Only the primary procedure (blue frame) enters the decision. Its unadjusted intervals decide whether a difference is resolved individually, and its joint $p$-value, after Holm within a declared family, decides whether it is resolved after correction. DeLong (dashed grey box) is shown for reference only. The seed bootstrap restricts claims about training procedures but does not enter the Holm correction.}
+\caption{Decision workflow for comparing two models. Only the primary procedure (blue frame) enters the decision. Its unadjusted intervals decide whether a difference is resolved individually, and its joint $p$-value, after Holm within a declared family, decides whether it is resolved after correction. DeLong (dashed grey box) is shown for reference only. The seed-aware intervals restrict claims about training procedures but do not enter the Holm correction.}
 \label{fig:inference_map}
 \end{figure}
 
@@ -177,17 +167,17 @@ The protocol answers three questions (\Cref{fig:inference_map}). How much would 
 \toprule
 \textbf{\#} & \textbf{Practice} & \textbf{What to do} \\
 \midrule
-1 & Fix the estimand and the interval & State whether the result is for one run or a mean over seeds, and for which new cases. Fix one interval that allows cases of a group to err together; report the independent-case interval beside it. Report a clustered standard error far below the independent one as a warning, with the larger as a sensitivity check. \\
+1 & Fix the estimand and the interval & State whether the result is for one run or a mean over seeds, and for which new cases. Fix one interval that allows cases of a cluster to err together; report the independent-case interval beside it. Report a clustered standard error far below the independent one as a warning, with the larger as a sensitivity check. \\
 \addlinespace[2pt]
-2 & Report the MDE & Give it per metric, stating whether it is adjusted for multiplicity, with its uncertainty when groups are few. When planning, allow conservatively for grouping. \\
+2 & Report the MDE & Give it per metric, stating whether it is adjusted for multiplicity, with its uncertainty when clusters are few. When planning, allow conservatively for clustering. \\
 \addlinespace[2pt]
-3 & Check the interval by simulation & Simulate test sets with the study's size and grouping under plausible forms of dependence; this checks coverage under those forms, not the dependence of the real data. If no method covers well, treat its verdicts as exploratory. \\
+3 & Check the interval by simulation & Simulate test sets with the study's size and clusters under plausible forms of dependence; this checks coverage under those forms, not the dependence of the real data. If no method covers well, treat its verdicts as exploratory. Fix the cluster level in advance and re-check verdicts with coarser clusters. \\
 \addlinespace[2pt]
-4 & Separate seed and test-set variation & Report both. The primary interval decides for the models as trained; a claim about a training procedure (seed mean of the selected setting, given the training data and search) also needs an interval that includes both sources. \\
+4 & Separate seed and test-set variation & Report both. The primary interval decides for the models as trained; a claim about a training procedure (seed mean of the selected setting, given the training data and search) also needs an interval that includes both sources, such as CR2 with the seed variance added. More seeds reduce the training variation, not the test-sampling error. \\
 \addlinespace[2pt]
 5 & Use a simple reference & Compare with a base-rate forecast under a proper score, after recalibration on held-out data, and with an operational forecast if one exists. \\
 \addlinespace[2pt]
-6 & Give models the same chance & Same rows, a declared search of the same size and one software environment; an equal number of trials does not by itself equalize effort, so also report search spaces and compute; state and quantify differences. \\
+6 & Give models the same chance & Same rows, a declared search of the same size and one software environment; an equal number of trials does not by itself equalize effort, so also report search spaces and compute \citep{dodge2019}; state and quantify differences. \\
 \addlinespace[2pt]
 7 & Replace only the component tested & Swap it for simpler controls and plant known signals. Credit it only if it is resolved above every control after correction. \\
 \addlinespace[2pt]
@@ -204,32 +194,9 @@ The protocol answers three questions (\Cref{fig:inference_map}). How much would 
 \subsection{Software}
 \label{sec:software}
 
-The package \texttt{benchres} (short for \emph{benchmark resolution}) implements the statistical items of the protocol from saved predictions, so no model has to be retrained. The deposited plans and archived scripts call it \texttt{qml\_resolution}, a name it keeps as an alias. It depends only on NumPy and SciPy and is not specific to quantum models. Its input is the predicted probabilities of each model and seed on the test set, together with the true label and the cluster of each test case.
+The package \texttt{benchres} (short for \emph{benchmark resolution}) implements the statistical items of the protocol from saved predictions, so no model has to be retrained. It depends only on NumPy and SciPy and is not specific to quantum models. Its input is the predicted probabilities of each model and seed on the test set, together with the true label and the cluster of each test case.
 
-\begin{nolinenumbers}
-\noindent\begin{minipage}{\textwidth}
-In this example, the user has saved these arrays, all in the same row order, to \path{scores.npz} with \texttt{np.savez}:
-{\small
-\begin{verbatim}
-import numpy as np
-from benchres.report import report
-
-z = np.load("scores.npz")    # y, years: (n,); RF, LSTM: (seeds, n)
-models = {"RF": z["RF"], "LSTM": z["LSTM"]}
-out = report(z["y"], models, z["years"], pairs=[("RF", "LSTM")])
-r = out["pairs"]["RF-LSTM"]
-print(r["delta"], r["ci_primary"], r["mde_primary"], r["resolved"])
-
-# item 3: coverage on this test design under simulated dependence
-from benchres import calibrate_design
-for c in calibrate_design(z["years"], z["y"].mean()):
-    print(c.scenario, c.delta, c.coverage_cr2, c.coverage_delong)
-\end{verbatim}
-}
-\end{minipage}
-\end{nolinenumbers}
-
-\noindent For every declared pair, the report gives:
+For every declared pair, the report gives:
 \begin{itemize}
     \item the difference with its primary (CR2) interval;
     \item for reference, the DeLong standard error and $p$-value, which treat cases as independent \citep{delong1988};
@@ -239,11 +206,62 @@ for c in calibrate_design(z["years"], z["y"].mean()):
 \end{itemize}
 Other functions handle the Brier score, an AUC within subgroups such as stations, and the MDE of a test set before any model is trained. The function \texttt{joint\_holm} applies the joint test of \Cref{sec:multiplicity} to a declared family and reproduces the corrected verdicts of \Cref{tab:paired_ci}.
 
-We verified the package in three ways. Unit tests cover 100\,\% of the library code, and continuous integration enforces this threshold. The tests check the DeLong components against a direct pairwise computation. They also check the CR2 standard error and the Bell--McCaffrey degrees of freedom against a generic matrix implementation that shares no code with the package's closed forms (agreement to $10^{-10}$), and continuous integration compares both quantities with the R package clubSandwich \citep{clubsandwich} (relative tolerance $10^{-8}$; \path{.github/workflows/ci.yml}). We also checked the influence values of the within-station AUC against a numerical derivative of the statistic with respect to case weights, and its CR2 standard error against the delete-one-year jackknife on the refit (ratios 0.99--1.02; \Cref{S-app:noise_budget}). Finally, a separate set of tests checks the numbers printed in this paper against the archived results.
+\begin{figure}[htbp]
+\refstepcounter{infobox}\label{box:example}
+\small\setstretch{1.0}
+\noindent\textbf{Box \theinfobox. Example.} The input arrays, all in the same row order, saved to \path{scores.npz} with \texttt{np.savez}:
 
-\textbf{Simulation check.} The function \texttt{calibrate\_design} simulates test sets with the study's clusters and base rates. Under several forms of dependence, it returns the coverage, false-positive rate and power of CR2 and DeLong for each metric and for the two-metric rule. It also returns the warning threshold for the cluster/iid ratio (item~1 of \Cref{tab:protocol}). It needs no model, so it can run before training. It reproduces the simulations of \Cref{sec:simulation}, within Monte Carlo error, in seconds to minutes. Our simulations go down to ten clusters. With fewer, we would treat the verdicts as exploratory. Merging consecutive groups is a trade-off: with blocks of two years (ten groups), coverage under serially correlated scorer-specific effects improved (0.937 to 0.953), but the power for a difference of 0.02 fell from 0.28 to 0.22 (\Cref{S-app:fewclusters}).
+\smallskip
+\begin{lrbox}{\codebox}\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}\setstretch{1.0}\small
+\begin{verbatim}
+import numpy as np
+from benchres.report import report
 
-To our knowledge, no existing tool combines paired clustered inference for AUC or Brier differences, a small-sample reference, seed variance, the MDE and a simulated check of the interval on the test design (\Cref{tab:software}). \citet{miller2024} gives clustered, paired standard errors and a power analysis for language-model evaluations. \citet{obuchowski1997} extends DeLong to clustered, paired AUCs, with a design-effect sample-size formula. Both use a normal reference. Neither adjusts for few clusters, simulates the study's own test design or separates the variation of training runs. (Miller resamples repeated answers to a question, hence ``partly'' in \Cref{tab:software}.) Other methods handle related designs: nonparametric comparison of ROC curves with clustered data \citep{li2008}, and multi-reader studies, in which readers and cases are crossed (iMRMC, \citealp{gallas2009,imrmc2022}; MRMCaov, \citealp{mrmcaov2025}).
+z = np.load("scores.npz")    # y, years: (n,); RF, LSTM: (seeds, n)
+models = {"RF": z["RF"], "LSTM": z["LSTM"]}
+out = report(z["y"], models, z["years"], pairs=[("RF", "LSTM")])
+r = out["pairs"]["RF-LSTM"]
+lo, hi = r["ci_primary"]
+print(f"RF - LSTM {r['delta']:+.3f}  CR2 95% CI [{lo:+.3f}, {hi:+.3f}]  "
+      f"MDE {r['mde_primary']:.3f}  resolved: {r['resolved']}")
+
+# item 3: coverage on this test design under simulated dependence
+from benchres import calibrate_design
+print(f"{'dependence':24} {'true diff':>10} {'CR2 cov':>9} {'DeLong cov':>11}")
+for c in calibrate_design(z["years"], z["y"].mean()):
+    print(f"{c.scenario:24} {c.delta:10.2f} "
+          f"{c.coverage_cr2:9.3f} {c.coverage_delong:11.3f}")
+\end{verbatim}
+\end{minipage}\end{lrbox}
+\noindent\fcolorbox{inkgray!50}{white}{\usebox{\codebox}}
+
+\medskip
+\noindent\textbf{Output} with the Random Forest and standalone LSTM of the precipitation refit (\Cref{sec:casestudy}; 533 test cases, 19 years):
+
+\smallskip
+\begin{lrbox}{\codebox}\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}\setstretch{1.0}\small
+\begin{verbatim}
+RF - LSTM +0.018  CR2 95% CI [-0.001, +0.037]  MDE 0.027  resolved: False
+dependence                true diff   CR2 cov  DeLong cov
+independent                    0.00     0.962       0.960
+independent                    0.02     0.936       0.945
+shared cluster effects         0.00     0.956       0.958
+shared cluster effects         0.02     0.944       0.931
+scorer-specific effects        0.00     0.947       0.937
+scorer-specific effects        0.02     0.956       0.939
+\end{verbatim}
+\end{minipage}\end{lrbox}
+\noindent\fcolorbox{inkgray!50}{palegray}{\usebox{\codebox}}
+\end{figure}
+
+\Cref{box:example} runs the package on two models of the precipitation benchmark. The CR2 interval includes zero, so the difference of 0.018 is not resolved; its approximate, unadjusted per-metric MDE is 0.027. The rows below the header give the simulated coverage of the 95\,\% CR2 and DeLong intervals under the default mechanisms (0.93--0.96). Which mechanisms are plausible remains the user's choice: \texttt{calibrate\_design} also simulates effects that differ between strata, under which DeLong undercovers (\Cref{sec:simulation}). The package assumes clusters that are independent of one another along a single grouping, and it leaves out the variation of the training set (\Cref{sec:estimand,sec:conclude}).
+
+
+\textbf{Implementation checks.} Unit tests cover 100\,\% of the library code, a threshold enforced by continuous integration. The DeLong components, computed from midranks \citep{sun2014}, are checked against a direct pairwise computation; the CR2 standard error and the Bell--McCaffrey degrees of freedom against an independent matrix implementation (agreement to $10^{-10}$) and against the R package clubSandwich (\citealp{clubsandwich}; relative tolerance $10^{-8}$; \path{.github/workflows/ci.yml}); and the within-station influence values against a numerical derivative of the statistic (\Cref{S-app:noise_budget}). Further tests check every number printed in this paper against the archived results.
+
+\textbf{Simulation check.} \texttt{calibrate\_design} simulates test sets with the study's clusters and base rates under several forms of dependence and returns the coverage, false-positive rate and power of CR2 and DeLong for each metric and for the two-metric rule, together with the warning threshold of item~1. It needs no model, so it can run before training, and it reproduces the simulations of \Cref{sec:simulation} within Monte Carlo error. On a desktop computer, 1{,}000 replications in each of 6 settings took 7\,s without strata, and in each of 12 settings 49\,s with them (\Cref{S-app:fewclusters}). Our simulations go down to ten clusters; with fewer, we would treat verdicts as exploratory.
+
+\textbf{Relation to existing tools.} Applying clubSandwich by hand to the clustered AUC of \citet{obuchowski1997} would give a single interval; \Cref{tab:software} summarizes what the closest tools cover. \citet{miller2024} and \citet{hong2026} give clustered, paired standard errors and a power analysis, for language-model evaluations and for confusion-matrix metrics such as accuracy and F1, and \citet{obuchowski1997} extends DeLong to clustered, paired AUCs with a design-effect sample-size formula. All three use a normal reference; none adjusts for few clusters, simulates the study's own test design or separates the variation of training runs. With 25 clusters, the smallest design they simulate, \citet{hong2026} report coverage down to about 85\,\% for a nominal 95\,\%. \citet{agarwal2021} bootstrap over training runs but not over the test cases within a task. Related designs have their own methods: clustered ROC comparisons \citep{li2008} and multi-reader studies (iMRMC, \citealp{gallas2009,imrmc2022}; MRMCaov, \citealp{mrmcaov2025}). Checklists such as REFORMS \citep{kapoor2024} cover whole studies; ours covers the test-set comparison.
 
 \begin{table}[htbp]
 \centering
@@ -259,6 +277,7 @@ Clustered ROC \citep{obuchowski1997}$^{\dagger}$ & AUC & yes & yes & -- & -- & y
 fastAUC$^{\ddagger}$ \citep{fastauc}, an implementation of it & AUC & yes & yes & -- & -- & -- \\
 clubSandwich \citep{pustejovsky2018,clubsandwich} & Regression coefficients & -- & CR2 & yes & -- & -- \\
 \citet{miller2024}$^{\dagger}$ & Mean scores & yes & yes & -- & partly & yes \\
+\citet{hong2026}$^{\dagger}$ & Accuracy, F1 and other confusion-matrix metrics & yes & yes & -- & -- & yes \\
 \texttt{benchres} & AUC (pooled, within strata), Brier & yes & CR2 & yes & yes & yes \\
 \bottomrule
 \end{tabularx}}
@@ -272,47 +291,48 @@ clubSandwich \citep{pustejovsky2018,clubsandwich} & Regression coefficients & --
 \subsection{Estimand}
 \label{sec:estimand}
 
-The quantity we estimate, the \emph{estimand}, is the seed-averaged difference in AUC between two trained models on new years drawn like the test years, with the same mix of stations and months. For models $A$ and $B$ with test probabilities $p_{A,s}$, $p_{B,s}$ from seeds $s=1,\dots,S$ ($S=15$), we estimate it by
+The test set has $N$ cases in $K$ clusters, such as sites, years or patients; cluster $u$ holds $n_u$ cases. The quantity we estimate, the \emph{estimand}, is the seed-averaged difference in AUC between two trained models on new clusters drawn like the test clusters. For models $A$ and $B$ with test probabilities $p_{A,s}$, $p_{B,s}$ from seeds $s=1,\dots,S$, we estimate it by
 \begin{equation}
 \hat\Delta=\frac1S\sum_{s}\widehat{\mathrm{AUC}}(p_{A,s})-\frac1S\sum_{s}\widehat{\mathrm{AUC}}(p_{B,s}).
 \end{equation}
-Both models are scored on the same test cases, so the comparison is paired \citep{diebold1995,delsole2014} and much of the shared difficulty of the cases cancels. The estimate generalizes to the observed mix of stations (\Cref{sec:data}), not to real future years. \Cref{S-app:two_stations} repeats the analysis with Alicante and Barcelona only. The statement concerns these trained models. It leaves out the variation due to the choice of training set, which can dominate comparisons of learning algorithms \citep{bates2024}. The corrected $t$ test of \citet{nadeau2003} addresses repeated train--test splits, not one fixed test set. We average the seeds' AUCs, not their predictions, so that the estimate matches what a typical single-run benchmark reports.
+Both models are scored on the same test cases, so the comparison is paired \citep{diebold1995,delsole2014} and much of the shared difficulty of the cases cancels. CR2 treats the clusters as independent draws from a population of clusters, each with its own cases, so the target reproduces the observed mix of cases on average. The pooled AUC compares positive and negative cases across all clusters, so it is not a mean of per-cluster AUCs. The estimand concerns these trained models, given a fixed training set, which is the question a benchmark with a fixed split answers. It leaves out the variation due to the choice of training set, which can dominate comparisons of learning algorithms \citep{bates2024}. We average the seeds' AUCs, not their predictions, so that the estimate matches what a typical single-run benchmark reports.
 
-The first case study uses two co-primary metrics. The same precipitation threshold defines a wet month at every station, but some stations are much wetter than others. A pooled AUC can therefore be high partly because a model recognizes which station a case comes from \citep{hamill2006}. The second metric, the \emph{within-station AUC}, compares only wet and dry months of the same station. It is the average of the per-station AUCs, weighted by their number of wet--dry pairs, $n_{\text{pos}}n_{\text{neg}}$. Here Barcelona and Alicante carry 53\,\% and 42\,\% of the weight, Valencia 3\,\% and San Javier 2\,\%. It does not remove the seasonal cycle within a station.
+Test cases may also fall into strata with different base rates, such as the stations of the precipitation benchmark. A pooled AUC can then be high partly because a model recognizes which stratum a case comes from \citep{hamill2006}. The protocol then adds a co-primary \emph{within-stratum AUC}, which compares only positive and negative cases of the same stratum. It is the average of the per-stratum AUCs, weighted by their number of positive--negative pairs, $n_{\text{pos}}n_{\text{neg}}$. With the stratum as covariate, it is close to the area under the covariate-adjusted ROC curve of \citet{janes2009}, which also compares each case only with controls of the same covariate value, but weights each stratum by its share of cases rather than of positive--negative pairs. It does not remove variation within a stratum, such as a seasonal cycle. In the case studies the strata are stations, and we call it the within-station AUC.
 
 \subsection{Sampling Uncertainty}
 \label{sec:sampling}
 
-Test cases from the same year share that year's weather, so a model's errors on them can be related. An interval that ignores this dependence can be too narrow. The paired DeLong interval \citep{delong1988} treats every test case as independent and serves as a reference. The \textbf{primary procedure} is CR2, the bias-reduced cluster-robust variance estimator of \citet{bell2002}, with each calendar year as one cluster. It is the only procedure that enters the decision (\Cref{sec:multiplicity}). Each test case contributes an \emph{influence value} to $\hat\Delta$: how much that case pulls the estimated difference up or down, built from its seed-averaged DeLong components. Summing these within each calendar year $u$ gives $T_u$, and
+Test cases from the same cluster share its conditions, such as a year's weather, so a model's errors on them can be related. An interval that ignores this dependence can be too narrow. The paired DeLong interval \citep{delong1988} treats every test case as independent and serves as a reference. The \textbf{primary procedure} is CR2, the bias-reduced cluster-robust variance estimator of \citet{bell2002}. It is the only procedure that enters the decision (\Cref{sec:multiplicity}). Each test case $i$ contributes an \emph{influence value} $\psi_i$ to $\hat\Delta$: how much that case pulls the estimated difference up or down, built from its seed-averaged DeLong components. Summing these within each cluster $u$ gives $T_u=\sum_{i\in u}\psi_i$, and
 \begin{equation}
 \text{SE}_{\text{CR2}}=\Bigl\{\sum_u \frac{T_u^2}{1-n_u/N}\Bigr\}^{1/2},
 \end{equation}
-where the factor $1-n_u/N$ corrects for years that hold a large share $n_u/N$ of the test set. Equation~(2) is exactly the CR2 estimator of an intercept-only model fitted to the influence values. The only approximation is the linearization: we treat the AUC through these first-order contributions. With only 19 years, the interval uses a $t$ distribution with Bell--McCaffrey degrees of freedom \citep{pustejovsky2018,mackinnon2023}: $\nu=15.9$ for the unequal year sizes of this test set. With an intercept-only design and the identity working model, $\nu$ depends only on those sizes, so it is the same for every contrast (checked against clubSandwich, \Cref{sec:software}). The same construction extends to the within-station AUC and the Brier score (\Cref{S-app:noise_budget}). The construction is exact for an average of fixed contributions, such as the Brier score, and a first-order approximation for the AUC, so we check it by simulation (\Cref{sec:simulation}).
+where the factor $1-n_u/N$ corrects for clusters that hold a large share $n_u/N$ of the test set. Equation~(2) is exactly the CR2 estimator of an intercept-only model fitted to the influence values. Its use for AUC inference is approximate on two counts: we treat the AUC through these first-order contributions, and the leverage correction $1-n_u/N$ is that of an unweighted mean (\Cref{S-app:noise_budget}). With few clusters, the interval uses a $t$ distribution with Bell--McCaffrey degrees of freedom $\nu$ \citep{pustejovsky2018,mackinnon2023}. With an intercept-only design and the identity working model, $\nu$ depends only on the cluster sizes, so it is the same for every contrast (checked against clubSandwich, \Cref{sec:software}). Unequal clusters give $\nu<K-1$, because they carry less information than equal ones, which is also what the effective number of clusters of \citet{carter2017} measures. The same construction extends to the within-stratum AUC and the Brier score (\Cref{S-app:noise_budget}). This linear representation is exact for an average of fixed contributions, such as the Brier score, and a first-order approximation for the AUC. Neither guarantees the finite-sample coverage of CR2, so we check it by simulation (\Cref{sec:simulation}).
 
-Four procedures passed that check in the simulated scenarios with independent years: CR2, CR1 (the estimator of \citealp{obuchowski1997}, when every cluster has both classes, as here), the delete-one-year jackknife and the wild cluster bootstrap \citep{webb2023}. DeLong and the percentile year-block bootstrap \citep{field2007} did not. We chose CR2 among the four because it is analytic and deterministic and because its coverage stayed closest to nominal down to ten clusters, although the differences among the four there lie within a few points of Monte Carlo error. Even so, a variance estimated from 19 clusters is itself noisy \citep{cameron2008}. And one situation defeats every procedure that clusters by calendar year: correlated consecutive years combined with stations that differ from year to year. Nineteen years can reveal only strong correlation, so we repeat the analysis with groups of two or three consecutive years \citep{kunsch1989}.
-
+Four procedures passed the simulation check of \Cref{sec:simulation} in the scenarios with independent clusters: CR2, CR1 (the estimator of \citealp{obuchowski1997}, when every cluster has both classes), the delete-one-cluster jackknife and the wild cluster bootstrap \citep{webb2023}. DeLong and the percentile cluster-block bootstrap \citep{field2007} did not. We chose CR2 because it is the recommended small-sample default for few clusters \citep{imbens2016,pustejovsky2018,mackinnon2023}, is analytic and deterministic, and stayed closest to nominal down to ten clusters, although within a few points of Monte Carlo error of the others. Because these simulations informed the choice, we then evaluated CR2 on designs that played no part in it: new scenarios on the test design of the precipitation refit (\Cref{S-tab:within_cal,S-tab:hc_cal}), the external benchmark (\Cref{sec:external}) and the EUPPBench frost forecasts (\Cref{sec:eupp}). Even so, a variance estimated from few clusters is itself noisy \citep{cameron2008}. And one situation defeats every procedure that clusters at a single level: correlated neighbouring clusters, such as consecutive years, combined with strata that differ from cluster to cluster. A short series can reveal only strong correlation, so we repeat the analyses with blocks of consecutive clusters \citep{kunsch1989}.
 \subsection{Seed Variability, Minimum Detectable Difference and Decisions}
 \label{sec:multiplicity}
 
-The \emph{seed share} is the part of the variance of one AUC that comes from the training seed, $\sigma_{\text{seed}}^2/(\sigma_{\text{seed}}^2+\text{SE}^2)$, with $\sigma_{\text{seed}}$ the standard deviation across seeds and $\text{SE}$ the sampling standard error. The MDE at the two-sided 5\,\% level and 80\,\% power is $(t_{0.975,\nu}+t_{0.80,\nu})\,\text{SE}_{\text{CR2}}$ for the procedure that decides and $2.80\,\text{SE}_{\text{DeLong}}$ under independence. A reported MDE uses the standard error observed on the test set, so it re-expresses the width of the interval on the scale of differences: about 1.4 times its half-width. It is not the power to detect the observed difference (\Cref{sec:design}). We report it because it states the resolution on the same scale as the differences a study claims, so a reader can compare the two directly. The observed MDE should not be used for planning, but the same formula, computed before testing from assumed inputs, sizes a new benchmark (\Cref{sec:design_implications}).
+The \emph{seed share} is the part of the variance of one AUC that comes from the training seed, $\sigma_{\text{seed}}^2/(\sigma_{\text{seed}}^2+\text{SE}^2)$, with $\sigma_{\text{seed}}$ the standard deviation across seeds and $\text{SE}$ the sampling standard error. The MDE at the two-sided 5\,\% level and 80\,\% power is approximated by $(t_{0.975,\nu}+t_{0.80,\nu})\,\text{SE}_{\text{CR2}}$ for the procedure that decides and $2.80\,\text{SE}_{\text{DeLong}}$ under independence. A reported MDE uses the standard error observed on the test set, so it re-expresses the width of the interval on the scale of differences: about 1.4 times its half-width. It is not post hoc ``observed power'', which plugs in the observed difference \citep{hoenig2001}. We report it because it states the resolution on the same scale as the differences a study claims, so a reader can compare the two directly. The observed MDE should not be used for planning, but the same formula, computed before testing from assumed inputs, sizes a new benchmark (\Cref{sec:design_implications}).
 
-\textbf{Main rule.} The deposited plan fixed the two-metric rule: a difference is \emph{resolved} (individually) only if the CR2 intervals of \emph{both} co-primary metrics exclude zero with the same sign. We changed its multiplicity correction after the analysis (see below). If each interval errs on either side with probability at most 2.5\,\%, the error rate of each comparison stays at or below 5\,\%. CR2 meets this condition only approximately.
+\textbf{Decision rule.} A difference is \emph{resolved} (individually) only if the CR2 intervals of \emph{both} co-primary metrics exclude zero with the same sign. If each interval errs on either side with probability at most 2.5\,\%, the error rate of each comparison stays at or below 5\,\%. CR2 meets this condition only approximately.
 
-\textbf{Multiplicity.} We declared three families of comparisons in advance: (i)~the classical models; (ii)~the main hybrid against Random Forest, the linear control and the LSTM; and (iii)~the main hybrid against its eight interface controls (\Cref{sec:architectures}). Within each family, we apply Holm to the joint $p$-value of each comparison, $p_J=\max(p_\text{pooled},p_\text{within})$ when the two estimates have the same sign and 1 otherwise. A difference is \emph{resolved after Holm} only if it passes this test. If the one-sided per-metric $p$-values are valid, this procedure keeps the probability of a false rejection within each declared family at $\alpha$. For CR2 the guarantee is approximate. It also does not extend over the three families together, and it does not in general control errors of sign (\Cref{S-app:joint_proof}). The deposited plan applied Holm to each metric separately, which bounds the error of claims that need both metrics only by $2\alpha$. After the analysis, we replaced it with the joint test to control the error of claims that need both metrics. This choice is therefore not confirmatory. We report the deposited correction alongside it, and it resolves no comparison either. Verdicts before the correction are marked as such. All other comparisons are secondary and uncorrected. \Cref{S-tab:deviations} marks every analysis that is not in the plan.
+\textbf{Multiplicity.} Comparisons are grouped into families declared in advance. Within each family, Holm is applied to the joint $p$-value of each comparison, $p_J=\max(p_\text{pooled},p_\text{within})$ when the two estimates have the same sign and 1 otherwise, an intersection--union test \citep{berger1982,berger1996}. If the one-sided per-metric $p$-values are valid, this keeps the probability of a false rejection within each family at $\alpha$; for CR2 the guarantee is approximate, and it neither extends across families nor in general controls errors of sign (\Cref{S-app:joint_proof}). Holm applied to each metric separately would bound the error of two-metric claims only by $2\alpha$. Verdicts before the correction are marked as such; comparisons outside the declared families are secondary and uncorrected.
 
-\textbf{Stricter claims.} We claim a quantum contribution only if the circuit is resolved above every interface control after Holm. We claim \emph{equivalence} only if two one-sided CR2 tests (TOST) place the difference within $\pm0.01$ AUC on both metrics. CR2 holds the trained models fixed, so our verdicts are statements about these models as trained. By a \emph{training procedure} we mean only the mean over initialization seeds of the selected setting, given our training and validation sets and our search. It is not a comparison of algorithms or architectures in general. A statement about a training procedure, such as ``training the circuit helps'', also requires that a bootstrap over both years and seeds (years$\times$seeds) excludes zero on both metrics. In our calibration this interval is somewhat too narrow. An alternative with better coverage would change no verdict about a training procedure (\Cref{S-tab:two_way_cal,S-tab:cr2_seeds}).
+\textbf{Equivalence.} We claim \emph{equivalence} only if two one-sided CR2 tests (TOST) place the difference within a margin fixed in advance, here $\pm0.01$ AUC, on both metrics.
+
+\textbf{Trained models or training procedures.} CR2 holds the trained models fixed, so its verdicts concern the models as trained. A claim about a \emph{training procedure} (the seed mean of the selected setting, given the data and search; not an algorithm in general) also needs an interval that includes seed variance to exclude zero on both metrics. With independent seeds, adding the seed variance of the two means to the CR2 variance covered at 0.95--0.96, whereas a bootstrap over clusters and seeds was somewhat too narrow (0.92--0.94; \Cref{S-tab:two_way_cal}). We therefore recommend the former, with the bootstrap as a sensitivity check. Neither interval covers the variation of the training set.
 
 % ============================================================
 \section{Validation of the Inference}
 \label{sec:validation}
 % ============================================================
 
-We check the statistical choices where the true answer is known. None of these tests uses the models of the case studies. \Cref{sec:simulation} checks coverage on our own test design, \Cref{sec:design} asks whether clusters or rows limit resolution, and \Cref{sec:external} tests the protocol on an external benchmark with a known truth.
+We check the statistical choices where the true answer is known. None of these tests uses the models of the case studies. A procedure passes if its nominal 95\,\% interval contains the true difference in close to 95\,\% of simulated test sets, and rarely picks the worse model.
 
 \subsection{Calibration on the Test Design}
 \label{sec:simulation}
 
-Each simulation replaces the trained models with two synthetic scorers whose true AUC difference is known. Their predictions follow normal distributions for wet and dry months (binormal scorers). They score the station-months of our test set, and variants with 10 or 38 years and two or four stations per year. We call an interval calibrated if it contains (\emph{covers}) the true difference in about 95\,\% of the simulated test sets. Binormal scores need not resemble the scores of real, possibly miscalibrated models. These simulations therefore check coverage under the injected forms of dependence, not under the dependence of the real data. We inject five kinds of dependence:
+The simulations use the test design of the precipitation benchmark (\Cref{sec:data}): 19 calendar years, which form the clusters, at four stations whose wet-month base rates differ (27--55\,\%). The years are unequal, because San Javier reports only in 2008--2011 and Valencia only in 2008--2012, so only the first four years include all four stations (\Cref{fig:design}). Each simulation replaces the trained models with two synthetic scorers whose true AUC difference is known. Their predictions follow normal distributions for wet and dry months (binormal scorers). They score the station-months of the precipitation test set, and variants with 10 or 38 years and two or four stations per year. We call an interval calibrated if it contains (\emph{covers}) the true difference in about 95\,\% of the simulated test sets. Binormal scores need not resemble the scores of real, possibly miscalibrated models. These simulations therefore check coverage under the injected forms of dependence, not under the dependence of the real data. We inject five kinds of dependence:
 \begin{itemize}
     \item year effects: years that shift the base rate and both models' scores;
     \item scorer-specific effects: years that favor one model;
@@ -320,55 +340,88 @@ Each simulation replaces the trained models with two synthetic scorers whose tru
     \item a prevalence dipole: stations with very different base rates;
     \item AR(1) dependence: autocorrelation from year to year.
 \end{itemize}
-\Cref{S-app:fewclusters} details the design. These simulations use the 529-case test design of the archived pipeline (\Cref{sec:architectures}), which has four fewer cases than the refit but the same years and degrees of freedom.
+\Cref{S-app:fewclusters} details the design. These simulations use the 529-case test design of the archived pipeline (\Cref{sec:architectures}), which has four fewer cases than the precipitation refit but the same years and degrees of freedom.
 
-\textbf{Coverage} (\Cref{fig:calibration}). CR2 stays close to nominal in every simulated regime but one. With independent years, CR2 covers at 0.935--0.975. DeLong covers at 0.87--0.92 when weather affects stations differently from year to year (year$\times$station effects) and as little as 0.845 with a prevalence dipole between stations. The percentile year-block bootstrap declares a difference in 6--13\,\% of simulated test sets in which there is none, instead of 5\,\%. One regime defeats every procedure that clusters by single years: autocorrelation combined with year$\times$station effects, where they cover at only 0.87--0.91.
+\textbf{Coverage} (\Cref{fig:calibration}). CR2 stays close to nominal in every simulated regime but one. With independent years, CR2 covers at 0.935--0.975. DeLong covers at 0.87--0.92 when weather affects stations differently from year to year (year$\times$station effects) and as little as 0.845 with a prevalence dipole between stations. The percentile year-block bootstrap declares a difference in 6--13\,\% of simulated test sets in which there is none, instead of 5\,\%. One regime defeats every procedure that clusters by single years: autocorrelation combined with year$\times$station effects, where the cluster-robust procedures cover at only 0.87--0.91 and the year-block bootstrap at 0.84--0.87.
 
-\textbf{Both metrics.} On the 533-case test set, CR2 also covers the within-station difference in all settings (0.943--0.961). The joint rule falsely resolves a difference in at most 3.1\,\% of simulated test sets. The price is power: a true difference of 0.02 on both metrics is resolved in only 11--20\,\% of test sets (\Cref{S-tab:within_cal}). Under these mechanisms DeLong also covers the within-station difference near nominal, because the dependence that breaks it acts through pairs of different stations. This check therefore shows that the small strata (Valencia and San Javier carry 5\,\% of the pairs) do not break CR2. It does not show that CR2 is needed for this metric. These conclusions hold for scorers as correlated as the fitted models, and so does the exception of AR(1) years with year$\times$station effects (\Cref{S-tab:hc_cal}).
+\textbf{Both metrics.} On the 533-case precipitation test set, CR2 also covers the within-station difference in all settings (0.943--0.961). The two-metric rule falsely resolves a difference in at most 3.1\,\% of simulated test sets. The price is power: a true difference of 0.02 on both metrics is resolved in only 11--20\,\% of test sets (\Cref{S-tab:within_cal}). Under these mechanisms DeLong also covers the within-station difference near nominal, because the dependence that breaks it acts through pairs of different stations. This check therefore shows that the small strata (Valencia and San Javier carry 5\,\% of the pairs) do not break CR2. It does not show that CR2 is needed for this metric. These conclusions hold for scorers as correlated as the fitted models, and so does the exception of AR(1) years with year$\times$station effects (\Cref{S-tab:hc_cal}).
 
-\textbf{When the standard error comes out small.} CR2 covers close to nominal on average, but not in the test sets where its standard error happens to be small: in those with a cluster/iid ratio of 0.72 or less, it covers at only 0.78--0.90 (\Cref{S-app:cancellation_sim}). Every $t$ interval has this weakness. In normal theory with $\nu=15.9$ and no clusters, the coverage given a standard error at most 0.72 times its true value is 0.83, against 0.84 in our simulation with independent cases (\Cref{S-app:sign_flip}).
-
-Item~1 of the protocol therefore treats a low ratio as a warning. When CR2 gives the smaller standard error and the ratio is at or below 0.71, a sensitivity check replaces it with the DeLong standard error. This rule is a diagnostic, not a validated replacement rule: a low ratio can be legitimate, and DeLong can also underestimate under dependence. The value 0.71 is the 5th percentile of the ratio simulated on this test design with independent cases. A new design needs its own value. We derived it from this case study after fixing CR2. In the second case study, we calibrated and deposited the threshold before reading any label (\Cref{sec:eupp}).
-
-\textbf{A check without a variance estimate.} A sign-flip test over years uses the same influence values but needs neither a variance estimate nor a $t$ reference. At the 5\,\% level, it reaches the same decision as CR2 on both metrics for every declared contrast of the first case study (largest difference between $p$-values 0.013; \Cref{S-tab:sign_flip}).
+\textbf{When the standard error comes out small.} CR2 covers close to nominal on average, but in simulated test sets with a cluster/iid ratio of 0.72 or less, it covers at only 0.78--0.90, as any $t$ interval does when its standard error comes out small. Item~1 of the protocol therefore treats a low ratio as a warning and re-checks the verdict with the DeLong standard error; \Cref{S-app:cancellation_sim} gives the threshold, how it was derived and a sign-flip test that needs no variance estimate.
 
 \begin{figure}[htbp]
     \centering
     \safefig{figs/fig_calibration.pdf}{0.95\textwidth}
-    \caption{On the test-set design, CR2 covers close to nominal in the simulated settings with independent years; DeLong undercovers in several of them. Each point is the empirical coverage of the 95\,\% interval for the AUC difference on new years over 600 simulated test sets, in one of 30 settings (error mechanisms $\times$ test-set sizes $\times$ true differences). Filled dots: independent years. Hollow dots: AR(1) years. Hollow diamonds: AR(1) years with year$\times$station effects, the only regime in which no single-year procedure is calibrated. Shaded band: 95\,\% Monte Carlo range around 0.95. Top row (blue): the primary procedure.}
+    \caption{On the precipitation test design, CR2 covers close to nominal in the simulated settings with independent years; DeLong undercovers in several of them. Each point is the empirical coverage of the 95\,\% interval for the AUC difference on new years over 600 simulated test sets, in one of 30 settings (error mechanisms $\times$ test-set sizes $\times$ true differences). Filled dots: independent years. Hollow dots: AR(1) years. Hollow diamonds: AR(1) years with year$\times$station effects, the only regime in which no single-year procedure is calibrated. Shaded band: 95\,\% Monte Carlo range around 0.95. Top row (blue): the primary procedure.}
     \label{fig:calibration}
 \end{figure}
 
 \subsection{Resolution: Clusters Against Rows}
 \label{sec:design}
 
-\textbf{When within-group effects do not average out, the number of groups, not the number of rows, sets the floor of resolution.} Standard sample-size formulas count only rows: the Hanley--McNeil formula \citep{hanley1982,hanley1983}, for example, gives the MDE of a paired AUC comparison assuming independent rows. A factorial simulation with known truth shows the difference. It applies the error mechanisms of \Cref{sec:simulation} to $K=10$ to 76 groups of $m=12$ to 96 rows (\Cref{S-app:clusters_rows}). Added rows per group still help, but with diminishing returns, as the classical design effect $1+(m-1)\rho$ predicts \citep{kish1965,donner2000,obuchowski1997}. Across all 128 simulated designs, CR2 maintains 0.930--0.967 coverage and a 3.3--7.0\,\% false-positive rate (near the nominal 5\,\%). DeLong, by contrast, produces up to 17.6\,\% false positives under year$\times$station effects, so its apparent extra sensitivity is not real.
+\textbf{When cluster effects do not average out, the number of clusters, not the number of rows, sets the floor of resolution (the design effect).} Standard sample-size formulas count only rows: the Hanley--McNeil formula \citep{hanley1982,hanley1983}, for example, gives the MDE of a paired AUC comparison assuming independent rows. A factorial simulation with known truth confirms this. It applies the error mechanisms of \Cref{sec:simulation} to $K=10$ to 76 clusters of $m=12$ to 96 rows (\Cref{S-app:clusters_rows}). Added rows per cluster still help, but with diminishing returns, as the classical design effect $1+(m-1)\rho$ predicts \citep{kish1965,donner2000,obuchowski1997}. Across all 128 simulated designs, CR2 maintains 0.930--0.967 coverage and a 3.3--7.0\,\% false-positive rate (near the nominal 5\,\%). DeLong, by contrast, produces up to 17.6\,\% false positives under year$\times$station effects, so its apparent extra sensitivity is not real.
 
-The estimated MDE is itself uncertain, because it rests on a variance estimated from only 19 clusters. An approximate 95\,\% interval for it, from the $\chi^2_\nu$ distribution of the variance estimate, spans from $0.74\times$ to $1.52\times$ its point estimate. At the ends of that interval, the power at the reported MDE would be 0.44 and 0.96 (\Cref{S-app:mde_ci}). This range holds under those assumptions; it is not a bound on the real power. The reported MDE is not post hoc ``observed power'', which plugs in the observed difference \citep{hoenig2001}, but it inherits the noise of the observed standard error. It therefore describes this test set and should not be used to plan the next one. Planning needs an \emph{a priori} MDE (\Cref{sec:design_implications}).
+The estimated MDE is itself uncertain, because it rests on an estimated variance. With the 19 clusters of the precipitation benchmark, an approximate 95\,\% interval for it, from the $\chi^2_\nu$ distribution of the variance estimate, spans from $0.74\times$ to $1.52\times$ its point estimate. At the ends of that interval, the power at the reported MDE would be 0.44 and 0.96 (\Cref{S-app:mde_ci}). This range holds under those assumptions; it is not a bound on the real power.
 
 \subsection{External Benchmark with a Known Truth}
 \label{sec:external}
 
-Finally, we test the protocol on a dataset where cases are grouped in space and models discriminate well: California Housing \citep{pace1997}. Its 20{,}640 census block groups fall into $0.25^\circ \times 0.25^\circ$ cells, and each cell goes whole to training, validation or test. The target is whether the median house value exceeds the training median. On the real labels, the CR2 standard error is 4.4--6.6 times the DeLong one (\Cref{S-app:external}). The true difference is unknown, however, so we cannot check coverage. We therefore built a semi-synthetic version. It keeps the covariates, the unequal cells and the scores of four fixed models, but draws new labels from a frozen probabilistic model with spatial cell effects of three strengths. We deposited this design before fitting any models (\href{https://doi.org/10.5281/zenodo.24459864}{doi:10.5281/zenodo.24459864}). We computed the reference differences from 80{,}000 independent cells (standard error $\le 0.001$) and deposited them before drawing any small test set (\href{https://doi.org/10.5281/zenodo.24461908}{doi:10.5281/zenodo.24461908}). \Cref{A-app:external_v1} reports an earlier recorded design, whose reference population proved too small and whose predictions failed in three of five cases.
+Finally, we test the protocol on a dataset where cases are grouped in space and models discriminate well: California Housing \citep{pace1997}. Its 20{,}640 census block groups fall into $0.25^\circ \times 0.25^\circ$ cells, and each cell goes whole to training, validation or test \citep{roberts2017}. The target is whether the median house value exceeds the training median. On the real labels, the CR2 standard error is 4.4--6.6 times the DeLong one (\Cref{S-app:external}). The true difference is unknown, however, so we cannot check coverage. We therefore built a semi-synthetic version. It keeps the covariates, the unequal cells and the scores of four fixed models, but draws new labels from a frozen probabilistic model with spatial cell effects of three strengths. We deposited this design before fitting any models (\href{https://doi.org/10.5281/zenodo.24459864}{doi:10.5281/zenodo.24459864}). We computed the reference differences from 80{,}000 independent cells (standard error $\le 0.001$) and deposited them before drawing any small test set (\href{https://doi.org/10.5281/zenodo.24461908}{doi:10.5281/zenodo.24461908}).
 
-\textbf{Results.} We drew 2{,}000 small test sets of 19 cells per scenario (median 568 rows, the scale of our case study). \textbf{CR2 covered the true difference across the three model comparisons at 0.90--0.98, whereas DeLong covered it at only 0.51--0.89}, dropping to 0.51--0.57 under the strongest spatial effects. A fourth, diagnostic contrast had CR2 coverage of 0.884--0.965 (\Cref{S-tab:external-v2}). CR2 declared the worse model better in at most 1.9\,\% of test sets, DeLong in up to 21.5\,\%. True differences inside the $\pm0.01$ margin, too small to matter, were resolved in at most 5\,\% of test sets with CR2 and in up to 42\,\% with DeLong.
+\textbf{Results.} We drew 2{,}000 small test sets of 19 cells per scenario (median 568 rows, the scale of the precipitation benchmark). \textbf{CR2 covered the true difference across the three model comparisons at 0.90--0.98, whereas DeLong covered it at only 0.51--0.89}, dropping to 0.51--0.57 under the strongest spatial effects. A fourth, diagnostic contrast had CR2 coverage of 0.884--0.965 (\Cref{S-tab:external-v2}). CR2 declared the worse model better in at most 1.9\,\% of test sets, DeLong in up to 21.5\,\%. Both maxima come from a contrast with a small true difference, XGBoost against Random Forest under the strongest effects, $-0.0014$ with a Monte Carlo standard error of $0.0004$, so its sign is fixed to about three standard errors. True differences inside the $\pm0.01$ margin, too small to matter, were resolved in at most 5\,\% of test sets with CR2 and in up to 42\,\% with DeLong. In the diagnostic contrast, CR2 picked the wrong sign in at most 2.1\,\% of test sets and resolved a difference inside the margin in at most 7.3\,\% (\Cref{S-tab:external-v2}).
 
-\textbf{Predictions.} Of the six predictions recorded for this design, two held, three failed at least in part, and one could not be evaluated (\Cref{S-app:external}). CR2 coverage left the predicted 0.93--0.97 band in three of nine cases: two below (0.90) and one above (0.98). Our \emph{a priori} MDE was only 0.51--0.93 times the empirical MDE, which we approximate as 2.80 times the standard deviation of the estimate across simulated test sets. A post hoc decomposition (\Cref{S-tab:mde_decomp}) traces most of this optimism to a within-cell correlation underestimated on the validation cells, and a small part to the unequal cell sizes \citep{eldridge2006}.
+\textbf{Predictions.} Of the six predictions recorded for this design, two held, three failed at least in part, and one could not be evaluated (\Cref{S-app:external}). The \emph{a priori} MDE was only 0.51--0.93 of the empirical one (2.80 times the standard deviation of the estimate across test sets), mostly because the within-cell correlation was underestimated on the validation cells (\Cref{S-tab:mde_decomp}).
 
-In the scenarios studied, CR2 with 19 clusters is therefore far more reliable than an interval that assumes independent rows, but it is not exact: a coverage of 0.90 for a nominal 95\,\% interval is a real shortfall, not Monte Carlo noise. Planning formulas can be optimistic.
+In the scenarios studied, CR2 with 19 clusters is therefore far more reliable than an interval that assumes independent rows, but it is not exact: a coverage of 0.90 for a nominal 95\,\% interval is a real shortfall, not Monte Carlo noise.
 
 % ============================================================
-\section{Demonstration: A Quantum--Classical Benchmark}
+\section{Case Study: Archived EUPPBench Frost Forecasts}
+\label{sec:eupp}
+% ============================================================
+
+This case study asks what the protocol reports on published forecasts whose differences may be resolvable; it trains no model. We take archived post-processed ensemble forecasts of frost (2\,m temperature below 0\,$^\circ$C), two days ahead, from the EUPPBench benchmark \citep{demaeyer2023,eupp_output}, at 120 stations in five countries \citep{eupp_stations}, and compare five pairs of forecast methods, F1--F5 (\Cref{tab:eupp}): ensemble model output statistics (EMOS), member-by-member postprocessing (MBM), a distributional regression network (DRN), the neural network ANET (Atmosphere NETwork) and the raw ensemble with a lapse-rate correction (RAW-LR). The test set holds 35{,}935 cases (22.8\,\% with frost) in 45 calendar weeks, which form the clusters. The weeks come from the cold seasons of 2017 and 2018, which span parts of the winters 2016/17 to 2018/19. We rank each forecast by its probability of frost under a normal approximation, $\Phi((273.15-m)/s)$, where $m$ and $s$ are the mean and standard deviation of its 51 members.
+
+We deposited the plan and the calibration (\href{https://doi.org/10.5281/zenodo.24729004}{doi:10.5281/zenodo.24729004}) before reading any observed label, and ran the analysis once. The deposited rule applies Holm to the joint $p$-value, so the primary verdicts below, with weekly clusters, are prespecified. The plan is not blind: we had seen the published verification results. In the simulated design, CR2 covers at 0.930--0.960 with independent weeks and at 0.87--0.91 with AR(1) weeks. The plan also repeats every contrast with clusters of two and four weeks.
+
+After Holm, the protocol resolves three of the five contrasts and withholds two, F2 and F3, which are metric-dependent (\Cref{tab:eupp}). DeLong excludes zero on both metrics in all five contrasts. Its standard errors are 1.8--2.7 times smaller than those of CR2. The three resolved differences also pass Bonferroni (joint $p\le0.0071<0.05/5$), which bounds errors of sign as well if the one-sided CR2 tests are valid (\Cref{S-app:joint_proof}). Their directions are therefore covered approximately, under the assumption of independent weeks.
+
+\textbf{Sensitivity.} Of the three resolved contrasts, only F5 (ANET above DRN) keeps its verdict with longer clusters. With four-week clusters (13 clusters, $\nu=10.7$), F1 and F4 no longer pass Holm ($p=0.065$) and F2 is not resolved on either metric. Coverage was simulated only for weekly clusters, so these blocks show how much the verdicts rest on independent weeks; they are not a validated alternative. We change no verdict: the script of the plan compares verdicts before Holm, and a stricter reading, under which F1, F2 and F4 would be exploratory, was chosen only after the results (\Cref{S-tab:deviations}). F1--F4 also depend on the score, and all five differences lie within $\pm0.01$ AUC by unadjusted TOST (\Cref{S-app:eupp}).
+
+All five recorded predictions about the design held. Of two expectations about the methods, one failed: we had expected F5 not to be resolved. \Cref{S-app:eupp} gives every planned table. The benchmark paper used $t$ tests per station and lead time with a Benjamini--Hochberg correction. Our question is a different one: the difference over all stations. The results concern these archived forecast sets at these stations, not the methods' training procedures. Even F5 is robust only to the variants tested; with parts of three winters, it does not show that the difference holds in new winters.
+
+\begin{table}[htbp]
+\centering
+\caption{EUPPBench frost case study: the five contrasts of the declared family (35{,}935 cases, 45 weeks as clusters). 95\,\% CR2 intervals ($\nu=43.3$). Ratio: cluster/iid ratio (\Cref{box:terms}; CR2 over DeLong agrees to two decimals). MDE: MDE of CR2 (80\,\% power, per metric; \Cref{box:terms}). Ratio and MDE are given as pooled / within-station. Holm: on the joint $p$-value. R, resolved after Holm; MD, metric-dependent. 4 weeks: verdict with four-week clusters, reported as a sensitivity; (R), resolved before Holm only; --, not resolved (with two-week clusters every verdict is unchanged). $^{\ast}$Score-dependent. RAW-LR: raw ensemble with lapse-rate correction.}
+\label{tab:eupp}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lccccccl@{}}
+\toprule
+Difference & Pooled $\hat\Delta$ [CI] & Within-station $\hat\Delta$ [CI] & Ratio & MDE & Holm $p$ & Verdict & 4 weeks \\
+\midrule
+F1 EMOS $-$ RAW-LR & $+0.0075$ $[+0.0047,+0.0103]$ & $+0.0033$ $[+0.0009,+0.0056]$ & 2.62 / 2.69 & 0.0040 / 0.0033 & 0.021 & R$^{\ast}$ & (R) \\
+F2 MBM $-$ EMOS & $-0.0015$ $[-0.0026,-0.0004]$ & $-0.0007$ $[-0.0017,+0.0004]$ & 2.62 / 2.31 & 0.0016 / 0.0015 & 0.203 & MD$^{\ast}$ & -- \\
+F3 DRN $-$ EMOS & $-0.0016$ $[-0.0023,-0.0008]$ & $-0.0009$ $[-0.0017,+0.0000]$ & 1.81 / 2.16 & 0.0011 / 0.0012 & 0.103 & MD$^{\ast}$ & MD \\
+F4 ANET $-$ EMOS & $+0.0025$ $[+0.0010,+0.0041]$ & $+0.0039$ $[+0.0018,+0.0060]$ & 2.31 / 1.99 & 0.0022 / 0.0030 & 0.008 & R$^{\ast}$ & (R) \\
+F5 ANET $-$ DRN & $+0.0041$ $[+0.0027,+0.0055]$ & $+0.0048$ $[+0.0024,+0.0071]$ & 1.98 / 2.19 & 0.0020 / 0.0033 & 0.001 & R & R \\
+\bottomrule
+\end{tabular}}%
+}
+\end{table}
+
+% ============================================================
+\section{Case Study: A Quantum--Classical Precipitation Benchmark}
 \label{sec:casestudy}
 % ============================================================
+
+This section applies the protocol to a benchmark of the kind it is meant for: classical and hybrid models that differ by a few hundredths of AUC on a few hundred grouped cases. It asks what the test set can resolve (\Cref{sec:paired}), whether the circuit adds anything over classical controls at its interface (\Cref{sec:applying}), and whether it recovers a signal planted in the labels (\Cref{sec:teacher}).
 
 \subsection{Data, Task and Split}
 \label{sec:data}
 \label{sec:dataset_merge}
 
-We use daily records from four coastal stations of the Spanish State Meteorological Agency (AEMET) in the Western Mediterranean: Alicante (8025), Barcelona Airport (0076), San Javier Airport (7031) and Valencia (8416). We downloaded them from \textit{datosclima.es} on 1 June 2026 and aggregated them into calendar months (\Cref{S-app:pipeline}). Each \emph{case} is one station in one target month. A case is labeled wet (1) if the target month's precipitation exceeds $P_{60}=\qty{29.9}{\milli\meter}$ and dry (0) otherwise. $P_{60}$ is the 60th percentile of monthly precipitation pooled across the 2{,}847 labeled station-months up to 1996. Labels use the precipitation record alone. The 35 predictors use data up to the end of the month before the target (\Cref{S-sec:lookahead}): the precipitation of each of the 12 preceding months, 17 physical indicators of the most recent month (including FAO-56 evapotranspiration; \citealp{allen1998}), the calendar month (as a sine and a cosine) and the station (four indicator columns). Imputation uses only data available before the target month.
+The case study serves as a testbed for evaluation methods, not as an operational forecasting system. We use daily records from four coastal stations of the Spanish State Meteorological Agency (AEMET) in the Western Mediterranean: Alicante (8025), Barcelona Airport (0076), San Javier Airport (7031) and Valencia (8416). We downloaded them from \textit{datosclima.es} on 1 June 2026 and aggregated them into calendar months (\Cref{S-app:pipeline}). Each \emph{case} is one station in one target month. A case is labeled wet (1) if the target month's precipitation exceeds $P_{60}=\qty{29.9}{\milli\meter}$ and dry (0) otherwise. $P_{60}$ is the 60th percentile of monthly precipitation pooled across the 2{,}847 labeled station-months up to 1996. Labels use the precipitation record alone. The 35 predictors use data up to the end of the month before the target (\Cref{S-sec:lookahead}): the precipitation of each of the 12 preceding months, 17 physical indicators of the most recent month (including FAO-56 evapotranspiration; \citealp{allen1998}), the calendar month (as a sine and a cosine) and the station (four indicator columns). Imputation uses only data available before the target month.
 
-We split the dataset chronologically (\Cref{fig:design}): training spans 1938--1996 (2{,}332 cases), validation spans 1997--2007 (516 cases), and the test set spans 2008--2026 (533 cases, of which 40.7\,\% are wet). Pressure records are incomplete after 2011 at San Javier and after 2012 at Valencia, so Alicante and Barcelona supply 82.7\,\% of the test cases, and only 4 of the 19 test years include all four stations. The yearly clusters therefore vary in size, and wet-month base rates differ between stations (27--55\,\%).
+We split the dataset chronologically (\Cref{fig:design}): training spans 1938--1996 (2{,}332 cases), validation spans 1997--2007 (516 cases), and the test set spans 2008--2026 (533 cases, of which 40.7\,\% are wet). Because two stations lose their pressure records, Alicante and Barcelona supply 82.7\,\% of the test cases and the 19 yearly clusters vary in size (\Cref{sec:simulation}, \Cref{fig:design}). Wet-month base rates differ between stations (27--55\,\%), so the within-station AUC is co-primary (\Cref{sec:estimand}); Barcelona and Alicante carry 53\,\% and 42\,\% of its weight, Valencia 3\,\% and San Javier 2\,\%. With 19 unequal years, the Bell--McCaffrey degrees of freedom are $\nu=15.9$, below the $19-1=18$ of equal years. The estimate generalizes to new years with the observed mix of stations, not to real future years, in which two stations lack pressure records; \Cref{S-app:two_stations} repeats the analysis with Alicante and Barcelona only.
 
 \begin{figure}[htbp]
     \centering
@@ -392,14 +445,16 @@ Comparing a hybrid with Random Forest compares entire architectures. To isolate 
     \item Two frozen-circuit controls keep the circuit with its 24 weights fixed, at random values or at zero, to test whether training them helps.
 \end{itemize}
 
-An earlier run (the \emph{archived pipeline}, 529 test cases) imputed missing values with some future data and tuned only the trees (\Cref{S-sec:code_versions}). We therefore refitted every model under a plan deposited before the new runs (\href{https://doi.org/10.5281/zenodo.24466944}{doi:10.5281/zenodo.24466944}). The plan fixes:
+An earlier run (the \emph{archived pipeline}, 529 test cases) imputed missing values with some future data and tuned only the trees (\Cref{S-sec:code_versions}). We therefore refitted every model under a plan deposited before the new runs (\href{https://doi.org/10.5281/zenodo.24466944}{doi:10.5281/zenodo.24466944}; published on Zenodo at 14:36 UTC+1, before the first run started at 14:49; \Cref{S-app:refit_plan}). The plan fixes:
 \begin{itemize}
     \item a causal pipeline;
     \item one declared search for every neural model, controls included: 30 Optuna trials selected by validation AUC (the frozen circuits take the setting of their parent model);
     \item 15 final seeds, each the best of three random initializations on validation data;
     \item the CR2 procedure, the metrics, the original two-metric decision rule and the planted-signal test.
 \end{itemize}
-As \Cref{sec:multiplicity} explains, we changed the multiplicity correction after the analysis. We re-tuned the trees with 50 trials, more than the neural models received. We wrote the plan knowing the results of the earlier run on the same test years. It therefore pre-specifies the new runs but is not a blind confirmation. \Cref{S-tab:deviations} lists every deviation.
+We re-tuned the trees with 50 trials, more than the neural models received. The same search with 30 trials, run after the results, selects the same settings and so changes no number (\Cref{S-tab:deviations}). We wrote the plan knowing the results of the earlier run on the same test years. It therefore pre-specifies the new runs but is not a blind confirmation. \Cref{S-tab:deviations} lists every deviation.
+
+\textbf{Decisions.} We declared three families of comparisons in advance: (i)~the classical models; (ii)~the main hybrid against Random Forest, the linear control and the LSTM; and (iii)~the main hybrid against its eight interface controls. Unlike the EUPPBench plan, in which the deposited rule already applied Holm to the joint $p$-value, this plan applied Holm to each metric separately. We replaced it with the joint test of \Cref{sec:multiplicity} after the analysis, so this choice is not confirmatory; under either rule no comparison is resolved. We claim a quantum contribution only if the circuit is resolved above every interface control after Holm. In this benchmark, our verdicts are statements about these models as trained. For training procedures we used, as run, the bootstrap over years and seeds (years$\times$seeds); in our later calibration this interval is somewhat too narrow, and CR2 with the seed variance would change no verdict about a training procedure in the precipitation refit (\Cref{S-tab:cr2_seeds}).
 
 \subsection{The Noise Budget}
 \label{sec:budget}
@@ -432,7 +487,7 @@ Pairing keeps the MDEs low: a single model's AUC has a standard error of about $
 
 \begin{table}[htbp]
 \centering
-\caption{Paired comparisons for the two primary families on both co-primary metrics (15-seed means, 533 test cases, 19 calendar years as clusters). CR2: the primary 95\,\% interval (Bell--McCaffrey $\nu=15.9$) and its $p$-value. Years$\times$seeds: two-way bootstrap interval ($B=2{,}000$). Cluster/iid: CR1 over DeLong standard error. MDE: MDE of CR2 (80\,\% power, per metric; \Cref{box:terms}). Verdict on the models as trained, after Holm on the joint $p$-value within the family (\Cref{sec:multiplicity}), with the Holm-adjusted $p_J$ in parentheses: --, not resolved. Before the correction, $^{a}$both CR2 intervals exclude zero with the same sign, $^{b}$only one does (metric-dependent). DeLong quantities: \Cref{S-tab:paired_delong}. Notes: no difference here is resolved for a training procedure (item 4 of \Cref{tab:protocol}); under the deposited per-metric rule, RF $-$ XGBoost passes Holm on the pooled AUC only; the tree models were tuned with 50 trials each, the neural models with 30.}
+\caption{Paired comparisons for the two primary families on both co-primary metrics (15-seed means, 533 test cases, 19 calendar years as clusters). CR2: the primary 95\,\% interval (Bell--McCaffrey $\nu=15.9$) and its $p$-value. Years$\times$seeds: two-way bootstrap interval ($B=2{,}000$), as run; the recommended CR2 with seed variance is in \Cref{S-tab:cr2_seeds}. Cluster/iid: CR1 over DeLong standard error. MDE: MDE of CR2 (80\,\% power, per metric; \Cref{box:terms}). Verdict on the models as trained, after Holm on the joint $p$-value within the family (\Cref{sec:multiplicity}), with the Holm-adjusted $p_J$ in parentheses: --, not resolved. Before the correction, $^{a}$both CR2 intervals exclude zero with the same sign, $^{b}$only one does (metric-dependent). DeLong quantities: \Cref{S-tab:paired_delong}. Notes: no difference here is resolved for a training procedure (item 4 of \Cref{tab:protocol}); under the deposited per-metric rule, RF $-$ XGBoost passes Holm on the pooled AUC only.}
 \label{tab:paired_ci}
 {\small
 \adjustbox{max width=\textwidth}{%
@@ -458,9 +513,9 @@ LSTM $-$ LSTM+QNN & pooled & $+0.0054$ & $[-0.008,+0.018]$ (0.399) & $[-0.011,+0
 }
 \end{table}
 
-\textbf{No comparison is resolved after the multiplicity correction.} The closest is Random Forest against XGBoost. Both CR2 intervals exclude zero ($+0.016$ pooled, $p<0.001$, and $+0.015$ within stations, $p=0.020$), also with clusters of two or three consecutive years. Its joint $p$-value of 0.020, however, exceeds the first Holm threshold of $0.05/3=0.017$. The difference also depends on how the trees were trained: with the earlier tree settings on the same causal pipeline, the difference was $+0.009$ and not resolved ($p=0.159$; \Cref{A-tab:causal}). Its cluster/iid ratios (0.74 and 0.81) are low but above the warning level of 0.71. With the DeLong standard error in place of CR2, the within-station $p$-value would be 0.051. The within-station years$\times$seeds interval touches zero. Even before the correction, the difference applies only to these fitted models, and it is fragile.
+\textbf{No comparison is resolved after the multiplicity correction.} The closest, Random Forest against XGBoost, excludes zero on both CR2 intervals ($+0.016$ pooled, $p<0.001$; $+0.015$ within stations, $p=0.020$), also with two- or three-year clusters, but its joint $p$-value of 0.020 exceeds the first Holm threshold of $0.05/3=0.017$. It is also fragile: with the earlier tree settings the difference was $+0.009$ and not resolved ($p=0.159$; \Cref{A-tab:causal}), with the DeLong standard error the within-station $p$-value would be 0.051, and its within-station years$\times$seeds interval touches zero.
 
-\textbf{The hybrid against classical models.} The CR2 interval places Random Forest above \texttt{LSTM+QNN} on the pooled AUC ($+0.023$, $p=0.021$) but not on the within-station AUC ($+0.026$, $p=0.063$), so this difference is metric-dependent, not resolved. In a secondary comparison, uncorrected for multiplicity, the CR2 intervals place Random Forest above \texttt{LSTM+QTL} on both metrics ($+0.026$ pooled, $p=0.002$, and $+0.029$ within stations, $p=0.010$; \Cref{S-tab:refit_secondary}). No other comparison of \Cref{tab:paired_ci} is resolved.
+\textbf{The hybrid against classical models.} The CR2 interval places Random Forest above \texttt{LSTM+QNN} on the pooled AUC ($+0.023$, $p=0.021$) but not on the within-station AUC ($+0.026$, $p=0.063$), so this difference is metric-dependent, not resolved. In a secondary comparison, uncorrected for multiplicity, the CR2 intervals place Random Forest above \texttt{LSTM+QTL} on both metrics ($+0.026$ pooled and $+0.029$ within stations; \Cref{S-tab:refit_secondary}). No other comparison of \Cref{tab:paired_ci} is resolved.
 
 \subsection{Does the Circuit Contribute Anything?}
 \label{sec:applying}
@@ -471,57 +526,23 @@ We now ask a narrower question: does the 4-qubit circuit contribute anything tha
 
 \textbf{Equivalence} requires both metrics, and it is not shown either. On the pooled AUC, two controls pass: Fourier-3 and Full Fourier-2 (TOST $p=0.039$ and $0.025$). On the within-station AUC no control passes: the smallest margins the data would accept are 0.013--0.026, so even two equally good models would rarely fit inside a $\pm 0.01$ band.
 
-\textbf{Does training the circuit help?} Training the 24 quantum weights brings no resolved improvement. The trained circuit is not resolved against the same circuit with frozen random weights, whose classical layers were trained with the same setting ($-0.001$ pooled, $p=0.74$). Against weights frozen at zero, the trained circuit scores higher on the pooled AUC ($+0.010$, $p=0.010$) but not on the within-station AUC ($p=0.055$), and the years$\times$seeds interval contains zero on both metrics.
+\textbf{What the circuit computes.} Each readout of a trained circuit is a trigonometric polynomial with integer frequencies up to 4 in each angle, so its values on a grid of $9^4=6{,}561$ angle combinations determine it exactly. For the 15 trained circuits of the archived pipeline, a four-dimensional discrete Fourier transform on that grid reconstructed the four readouts; passed through the trained LayerNorm and output layer, the reconstruction reproduced the logits on the test angles to within $2.6\times10^{-14}$ and the test AUC exactly (\Cref{S-app:emulation}). A classical Fourier expansion with the circuit's own spectrum therefore replaces the circuit's four readouts exactly, with the LayerNorm and output layer unchanged, and it lies in the span of the Full Fourier-4 control. The logit itself is not a trigonometric polynomial, because LayerNorm is nonlinear. What can separate the circuit from its Fourier controls is how it trains and how its parameterization regularizes the fit, not what it can express.
+
+\textbf{Does training the circuit help?} Training the 24 quantum weights brings no resolved improvement. The trained circuit is not resolved against the same circuit with frozen random weights, whose classical layers were trained with the same setting ($-0.001$ pooled, $p=0.74$). Against weights frozen at zero, the trained circuit scores higher on the pooled AUC ($+0.010$, $p=0.010$) but not on the within-station AUC, and the years$\times$seeds interval contains zero on both metrics.
 
 \begin{figure}[tbp]
     \centering
-    \safefig{figs/fig_forest.pdf}{0.88\textwidth}
-    \caption{No interface control is resolved against the circuit on both metrics. Paired AUC differences between 15-seed means with 95\,\% intervals (533 test cases), for each comparison individually, before Holm. Blue squares: the unadjusted primary CR2 interval (resolution after correction uses Holm on the joint $p$-value, \Cref{sec:multiplicity}). Grey circles: DeLong. Light grey triangles: years$\times$seeds. The $\pm0.01$ band is shown for context (equivalence uses the 90\,\% CR2 interval). Before correction, $^{*}$both intervals exclude zero for the models as trained, $^{1}$only one does (metric-dependent); none is resolved after Holm. Values in \Cref{tab:paired_ci} and \Cref{S-tab:refit_interface}.}
+    \safefig{figs/fig_forest.pdf}{\textwidth}
+    \caption{No interface control is resolved against the circuit on both metrics. Paired AUC differences between 15-seed means with 95\,\% intervals (533 test cases), for each comparison individually, before Holm. Blue squares: the unadjusted primary CR2 interval. Grey circles: DeLong. Orange triangles: years$\times$seeds, as run (CR2 with seed variance in \Cref{S-tab:cr2_seeds}). The $\pm0.01$ band is shown for context (equivalence uses the 90\,\% CR2 interval). Before correction, $^{*}$both intervals exclude zero for the models as trained, $^{1}$only one does (metric-dependent); none is resolved after Holm. Values in \Cref{tab:paired_ci} and \Cref{S-tab:refit_interface}.}
     \label{fig:paired_ci}
 \end{figure}
 
-\subsection{Planted Signals: An Exploratory Recovery Test}
-\label{sec:teacher}
-
-Under our training and selection protocol, the variational circuit recovered less of a signal it can represent exactly than linear models built on explicit trigonometric features. Because the fitted models showed little skill beyond the base-rate reference, the plan adds \emph{planted signals}. These are binary labels drawn from ``teacher'' circuits with the architecture of the \texttt{LSTM+QNN} circuit, so the student circuit can represent them exactly. There are ten configurations, whose noiseless oracle reaches a test AUC of 0.70 or 0.85, plus two pure-noise nulls (\Cref{S-sec:planted}). A head \emph{recovers} the signal if its mean test AUC captures at least 90\,\% of the oracle's margin above chance. \textbf{No head recovered 90\,\% of the oracle's margin for any teacher}, not even the circuit (\Cref{S-tab:teacher_main}). The circuit is resolved above \texttt{Linear-4D} in 4 of the 10 configurations but never above a Fourier control, and \texttt{Full Fourier-1} is resolved above it in all 10. Under the nulls, no comparison excludes zero. These exploratory contrasts are unadjusted for multiplicity, and the configurations share the test rows, so they are not independent. The experiment is therefore not a positive control. Under our training and selection protocol, the variational circuit extracted less of the planted signal than linear models built on explicit trigonometric features. A circuit started at the teacher's weights, however, reached a mean test AUC of 0.847 (oracle 0.85). We did not separate the two likely causes: selection on 516 validation cases and the reuse of the settings selected on the real data.
+\textbf{Planted signals.}\label{sec:teacher} In an exploratory test of the plan (\Cref{S-sec:planted}), labels were drawn from ``teacher'' circuits with the architecture of the \texttt{LSTM+QNN} circuit, in ten configurations with oracle test AUCs of 0.70 or 0.85. No head, the circuit included, recovered 90\,\% of the oracle's margin above chance. The circuit was resolved above \texttt{Linear-4D} in 4 of the 10 configurations, never above a Fourier control, and below \texttt{Full Fourier-1} in all 10 (unadjusted; \Cref{S-tab:teacher_main}), so the test cannot serve as a positive control.
 
 \subsection{References and Robustness}
 \label{sec:reference}\label{sec:stationmonth}\label{sec:seas5}\label{sec:robustness}\label{sec:replication}
 
-\textbf{No learned model is resolved above the month$\times$station climatology} on either metric (pooled AUC 0.685, within-station AUC 0.668), with MDEs of 0.032--0.043 AUC pooled and 0.038--0.059 within stations. In a secondary comparison uncorrected for multiplicity, \texttt{LSTM+QTL} is resolved below it. After recalibration, no learned model has a better point estimate of the Brier score \citep{brier1950} (\Cref{S-app:verdicts}). Three archived analyses, not refitted, also resolved no learned model above its reference: a reference with one threshold per station and calendar month, ECMWF's seasonal forecast SEAS5 \citep{johnson2019seas5,c3s_seasonal_monthly}, and a second panel of four stations (\Cref{S-app:refs}). These are absences of resolved differences, not evidence of equivalence. \Cref{S-tab:verdicts} lists every claim with its status.
-
-% ============================================================
-\section{Second Case Study: Archived Weather Forecasts}
-\label{sec:eupp}
-% ============================================================
-
-The first case study resolves almost nothing. The second asks what the protocol reports on published forecasts whose differences may be resolvable, and trains no model. We take archived post-processed ensemble forecasts of frost (2\,m temperature below 0\,$^\circ$C), two days ahead, from the EUPPBench benchmark \citep{demaeyer2023,eupp_output}, at 120 stations in five countries \citep{eupp_stations}. The test set holds 35{,}935 cases from the cold seasons of 2017 and 2018, which span parts of the winters 2016/17 to 2018/19, in 45 calendar weeks that form the clusters. We rank each forecast by its probability of frost under a normal approximation, $\Phi((273.15-m)/s)$, where $m$ and $s$ are the mean and standard deviation of its 51 members.
-
-We deposited the plan and the calibration (\href{https://doi.org/10.5281/zenodo.24729004}{doi:10.5281/zenodo.24729004}) before reading any observed label, and ran the analysis once. Unlike in the first case study, the deposited rule already applied Holm to the joint $p$-value, so the verdicts below are confirmatory under the plan. The three resolved differences also pass Bonferroni (joint $p\le0.0071<0.05/5$), which bounds errors of sign as well (\Cref{S-app:joint_proof}), so their directions are covered. The plan is not blind: we had seen the published verification results. In the simulated design, CR2 covers at 0.930--0.960 with independent weeks and at 0.87--0.91 with AR(1) weeks. The plan also repeats every contrast with clusters of two and four weeks.
-
-After Holm, the protocol resolves three of the five contrasts and withholds two, F2 and F3, which are metric-dependent (\Cref{tab:eupp}). DeLong excludes zero on both metrics in all five contrasts. Its standard errors are 1.8--2.7 times smaller than those of CR2. Of the three resolved contrasts, only F5 (ANET above DRN) keeps its verdict with longer clusters. With four-week clusters, F1 and F4 no longer pass Holm ($p=0.065$), and F2 is not resolved on either metric. We report this sensitivity without changing any verdict. The script of the plan compares verdicts before Holm, and by that script no verdict changes. A stricter reading, under which F1, F2 and F4 would be exploratory, was chosen only after we saw the results (\Cref{S-tab:deviations}). F1--F4 also depend on the score: F1 changes verdict when forecasts are ranked by their mean, and F2--F4 when they are ranked by the share of values below freezing. With the prespecified score, all five differences are equivalent within $\pm0.01$ AUC by unadjusted TOST, so a resolved difference here is not a large one. (F1 fails this test when forecasts are ranked by the share of values below freezing.)
-
-All five recorded predictions about the design held. Of two expectations about the methods, one failed: we had expected F5 not to be resolved. \Cref{S-app:eupp} gives every planned table. The benchmark paper used $t$ tests per station and lead time with a Benjamini--Hochberg correction. Our question is a different one: the difference over all stations. The results concern these archived forecast sets at these stations, not the methods' training procedures.
-
-\begin{table}[htbp]
-\centering
-\caption{EUPPBench frost case study: the five contrasts of the declared family (35{,}935 cases, 45 weeks as clusters). 95\,\% CR2 intervals ($\nu=43.3$). Ratio: CR2 over DeLong standard error. MDE: MDE of CR2 (80\,\% power, per metric; \Cref{box:terms}). Ratio and MDE are given as pooled / within-station. Holm: on the joint $p$-value. R, resolved after Holm; MD, metric-dependent. 4 weeks: verdict with four-week clusters, reported as a sensitivity; (R), resolved before Holm only; --, not resolved (with two-week clusters every verdict is unchanged). $^{\ast}$Score-dependent. RAW-LR: raw ensemble with lapse-rate correction.}
-\label{tab:eupp}
-{\small
-\adjustbox{max width=\textwidth}{%
-\begin{tabular}{@{}lccccccl@{}}
-\toprule
-Difference & Pooled $\hat\Delta$ [CI] & Within-station $\hat\Delta$ [CI] & Ratio & MDE & Holm $p$ & Verdict & 4 weeks \\
-\midrule
-F1 EMOS $-$ RAW-LR & $+0.0075$ $[+0.0047,+0.0103]$ & $+0.0033$ $[+0.0009,+0.0056]$ & 2.62 / 2.69 & 0.0040 / 0.0033 & 0.021 & R$^{\ast}$ & (R) \\
-F2 MBM $-$ EMOS & $-0.0015$ $[-0.0026,-0.0004]$ & $-0.0007$ $[-0.0017,+0.0004]$ & 2.62 / 2.31 & 0.0016 / 0.0015 & 0.203 & MD$^{\ast}$ & -- \\
-F3 DRN $-$ EMOS & $-0.0016$ $[-0.0023,-0.0008]$ & $-0.0009$ $[-0.0017,+0.0000]$ & 1.81 / 2.16 & 0.0011 / 0.0012 & 0.103 & MD$^{\ast}$ & MD \\
-F4 ANET $-$ EMOS & $+0.0025$ $[+0.0010,+0.0041]$ & $+0.0039$ $[+0.0018,+0.0060]$ & 2.31 / 1.99 & 0.0022 / 0.0030 & 0.008 & R$^{\ast}$ & (R) \\
-F5 ANET $-$ DRN & $+0.0041$ $[+0.0027,+0.0055]$ & $+0.0048$ $[+0.0024,+0.0071]$ & 1.98 / 2.19 & 0.0020 / 0.0033 & 0.001 & R & R \\
-\bottomrule
-\end{tabular}}%
-}
-\end{table}
+\textbf{No learned model is resolved above the month$\times$station climatology} on either metric (pooled AUC 0.685, within-station AUC 0.668), with MDEs of 0.032--0.043 AUC pooled and 0.038--0.059 within stations, and after recalibration none has a better point estimate of the Brier score (\Cref{S-app:verdicts}). Three archived analyses, not refitted, agree: a reference with one threshold per station and calendar month, ECMWF's SEAS5 \citep{johnson2019seas5,c3s_seasonal_monthly} and a second panel of four stations (\Cref{S-app:refs}). On that panel the null results held but the ranking did not, and for six of seven comparisons the CR2 MDEs were 1.36--1.67 times what scaling by the row count predicted (\Cref{S-app:panel2}). These are absences of resolved differences, not evidence of equivalence; \Cref{S-tab:verdicts} lists every claim with its status.
 
 % ============================================================
 \section{Discussion}
@@ -531,43 +552,31 @@ F5 ANET $-$ DRN & $+0.0041$ $[+0.0027,+0.0055]$ & $+0.0048$ $[+0.0024,+0.0071]$ 
 \subsection{What a Benchmark of This Size Can Conclude}
 \label{sec:conclude}
 
-Five lessons generalize beyond this dataset.
+Five lessons generalize beyond these case studies. When cluster effects do not average out, the number of clusters, not the number of rows, sets the resolution. Test-sampling error dominated in the precipitation benchmark, but the seed variance of a single neural or variational run is large enough that both must be reported. Choosing an interval is an assumption about the data, so it should be fixed before the analysis and checked on the study's own design. Verdicts near the MDE are fragile: four changed between the archived pipeline and the refit, and each applies only to the trained models and tuning budgets compared. And a pooled metric can reward learning station base rates: the within-station AUC was lower than the pooled AUC for every learned model, a pattern compatible with, but not proof of, models that separate stations by prevalence.
 
-\emph{The number of clusters sets the resolution.} When cases within a cluster share errors that do not average out, only more clusters keep improving what a benchmark can resolve; more rows per cluster help less and less.
-
-\emph{Test-sampling error dominates, but seeds still matter.} For neural and variational models the seed variance of a single run is large enough that both must be reported.
-
-\emph{Choosing an interval is an assumption about the data.} Near the MDE, the verdict depends on how test cases are assumed to depend on one another, so the choice of interval should be fixed before the analysis and checked on the study's own test design.
-
-\emph{Verdicts near the MDE are fragile.} Four verdicts changed between the archived pipeline and the refit. A verdict applies only to the trained models and tuning budgets compared.
-
-\emph{A pooled metric can reward learning station base rates.} The within-station AUC was lower than the pooled AUC for every learned model. This pattern is compatible with models that separate stations by prevalence, but it does not by itself show what they learned. The two metrics also count different pairs of months.
-
-A case study in which almost nothing is resolved cannot show that the protocol works, and it is not meant to: that evidence comes from \Cref{sec:validation}, where the truth is known. The first case study shows what the protocol reports near its resolution limit. In the second (\Cref{sec:eupp}), where per-metric MDEs are 0.001--0.004, one difference kept its verdict across all sensitivity checks, and the protocol qualified or withheld the other four. Published QML comparisons may sit near that limit too. In an illustrative, non-systematic reanalysis, six of eight comparisons call the models ``comparable'' or ``similar''. Under an assumed correlation of 0.75 between the two AUCs and independent cases, the smallest margins compatible with equivalence would be about $\pm0.010$ to $\pm0.040$ AUC. The published data do not allow us to reconstruct the original intervals, and no study states a margin (\Cref{S-app:literature}).
-
-\emph{Is the rule too strict?} On our 19 years, the two-metric rule has little power for a difference of 0.02. It asks for both metrics because a pooled AUC can reward telling stations apart. Where sites share a base rate, item~10 does not apply and one metric decides.
+The evidence that the protocol works comes from \Cref{sec:validation}, where the truth is known. On the EUPPBench frost forecasts, with per-metric MDEs of 0.001--0.004, one difference kept its verdict across all the sensitivity checks of the plan, and the protocol qualified or withheld the other four. The precipitation benchmark, in which almost nothing is resolved, shows what the protocol reports near its resolution limit. Published QML comparisons may sit near the same limit: in an illustrative reanalysis, the authors call six of eight comparisons ``comparable'' or ``similar'', yet the smallest margins compatible with equivalence would be about $\pm0.010$ to $\pm0.040$ AUC, under an assumed AUC correlation of 0.75 and independent cases; no study states a margin (\Cref{S-app:literature}).
 
 Nothing in our reporting protocol is specific to precipitation forecasting or to quantum machine learning. Its numerical thresholds, such as the 0.71 cluster/iid ratio, need a new simulation for each design. Grouped test cases also arise with patients by hospital, images by subject, molecules by chemical family or quantum experiments by calibration period, although we have tested the protocol only on years, weeks and spatial cells. The protocol handles one grouping. Nested groupings should be clustered at the coarsest level. Crossed groupings, such as cases grouped both by hospital and by device, need a multiway cluster estimator \citep{mackinnon2023}, which the package does not provide.
 
-\textbf{Quantum machine learning.} For a 4-qubit circuit behind a four-dimensional bottleneck, the absence of a resolved advantage over classical maps of its angles aligns with theory \citep{schreiber2023,sweke2025}. Classical algorithms can also simulate many trainable variational models \citep{cerezo2025,gilfuster2025}. Comparing a hybrid pipeline with a different classical architecture cannot establish a quantum contribution. The circuit must be tested against classical surrogates at the same interface. And ``no quantum advantage'' is a statement about the circuit \emph{as trained and selected}: the full Fourier basis can represent every function of these circuits, so at small scale the two differ only in how easily they train or how their parameterization regularizes the fit. Testing circuits whose Fourier basis is classically intractable is the natural next step.
+\textbf{Quantum machine learning.} For a 4-qubit circuit behind a four-dimensional bottleneck, the absence of a resolved advantage over classical maps of its angles aligns with theory \citep{schreiber2023,sweke2025}. Classical algorithms can also simulate many trainable variational models \citep{cerezo2025,gilfuster2025}. A quantum contribution can be established only against classical surrogates at the same interface, not against a different classical architecture. And ``no quantum advantage'' is a statement about the circuit \emph{as trained and selected}: the full Fourier basis can represent every function of these circuits, and does so exactly for the trained ones (\Cref{sec:applying}), so at small scale the two differ only in how easily they train or how their parameterization regularizes the fit. We chose a small circuit because exact simulation shows what it can express, so the interface controls can be checked against a known answer. The precipitation benchmark says nothing about larger or noisy circuits. Testing circuits whose Fourier basis is classically intractable is the natural next step, and the same controls and \texttt{benchres} apply to such studies.
 
 \subsection{Implications for Benchmark Design}
 \label{sec:design_implications}
 
-Test sets should be sized for the smallest difference that would matter, not for post hoc observed gaps. Before training any model, a planner can compute the MDE for independent rows (\Cref{S-tab:hm_mde}) and, for groups of unequal size, multiply it by $\sqrt{1+((1+\mathrm{CV}^2)\bar m-1)\rho}$ (\texttt{benchres.design\_effect}). Here $\bar m$ is the average number of rows per group, $\mathrm{CV}$ the coefficient of variation of group sizes, and $\rho$ the within-group error correlation, taken from historical or pilot data. For a decision with CR2, multiply further by $(t_{0.975,\nu}+t_{0.80,\nu})/2.80$, which is 1.07 at $\nu=15.9$. The approximation is only as good as the assumed $\rho$: on the external benchmark the deposited \emph{a priori} MDE reached only 0.51--0.93 of the empirical one. Plans should therefore use a $\rho$ from the upper end of its plausible range and check how the MDE changes across that range. On that benchmark, a factor of two would have covered the shortfall in every case, but one benchmark does not establish it as a general safety factor.
+Test sets should be sized for the smallest difference that would matter, not for post hoc observed gaps. Before training any model, a planner can compute the MDE for independent rows (\Cref{S-tab:hm_mde}) and, for groups (clusters) of unequal size, multiply it by $\sqrt{1+((1+\mathrm{CV}^2)\bar m-1)\rho}$ \citep{eldridge2006} (\texttt{benchres.design\_effect}). Here $\bar m$ is the average number of rows per group, $\mathrm{CV}$ the coefficient of variation of group sizes, and $\rho$ the within-group error correlation, taken from historical or pilot data. For a decision with CR2, multiply further by $(t_{0.975,\nu}+t_{0.80,\nu})/2.80$, which is 1.07 at $\nu=15.9$. The approximation is only as good as the assumed $\rho$: on the external benchmark the deposited \emph{a priori} MDE reached only 0.51--0.93 of the empirical one. Plans should therefore use a $\rho$ from the upper end of its plausible range and check how the MDE changes across that range. On that benchmark, a factor of two would have covered the shortfall in every case, but one benchmark does not establish it as a general safety factor.
 
-For grouped data the useful unit is the group. On our panel, detecting a pooled difference of 0.02 between Random Forest and the LSTM with 80\,\% power would take about 34 test years instead of 19, and a difference of 0.01 about 128. Between the LSTM and \texttt{LSTM+QNN}, the numbers are 17 and 60. These figures assume that added years have the same mix of stations and that the observed standard error is the true one. The uncertainty of that standard error alone makes them uncertain by a factor of about two, and the within-station AUC needs more years (\Cref{S-tab:years_needed}).
+For grouped data the useful unit is the group. In the precipitation benchmark, detecting a pooled difference of 0.02 between Random Forest and the LSTM with 80\,\% power would take about 34 test years instead of 19, and a difference of 0.01 about 128. Between the LSTM and \texttt{LSTM+QNN}, the numbers are 17 and 60. These figures assume that added years have the same mix of stations and that the observed standard error is the true one. The uncertainty of that standard error alone makes them uncertain by a factor of about two, and the within-station AUC needs more years (\Cref{S-tab:years_needed}).
 
-The same limit applies to the validation set. On our 516 validation rows (36.6\,\% wet), a single model's AUC has a standard error of about 0.025. Assuming independent rows and a correlation of 0.75--0.90 between the AUCs, the estimated MDE for distinguishing two configurations is 0.030--0.048 AUC. Tuning by validation AUC on a few hundred rows may therefore select configurations largely on sampling noise. A smooth proper score such as cross-entropy may reduce this noise.
+The same limit applies to the validation set. On the 516 validation rows of the precipitation benchmark (36.6\,\% wet), a single model's AUC has a standard error of about 0.025. Assuming independent rows and a correlation of 0.75--0.90 between the AUCs, the estimated MDE for distinguishing two configurations is 0.030--0.048 AUC. Tuning by validation AUC on a few hundred rows may therefore select configurations largely on sampling noise. A smooth proper score such as cross-entropy may reduce this noise.
 
 \subsection{Limitations}
 \label{sec:limitations}
 
-\emph{Inference.} Our intervals rely on 19 calendar years, only four of which include all four stations. They refer to new years with the observed station mix, not to real future years. The MDE is uncertain by a factor of about two, and no interval covers the variation of the training set. CR2 undercovers when correlated years combine with year$\times$station effects, and the joint rule has little power for differences of 0.02. The plan and the $\pm 0.01$ margin came after the archived analysis. We did not evaluate mixed-effects or Bayesian approaches. Some commonly used ones target per-case outcomes or comparisons across many datasets \citep{benavoli2017} rather than the paired AUC estimand considered here. Adapting and comparing them remains future work.
+\emph{Inference.} In the precipitation benchmark, our intervals rely on 19 calendar years, only four of which include all four stations. They refer to new years with the observed station mix, not to real future years. The MDE is uncertain by a factor of about two, and no interval covers the variation of the training set. CR2 undercovers when correlated years combine with year$\times$station effects, and the two-metric rule has little power for differences of 0.02. Base rates below about 23\,\%, or clusters lacking a class, are untested. The plan and the $\pm 0.01$ margin came after the archived analysis. We did not evaluate mixed-effects or Bayesian approaches \citep{bowyer2025}. Some commonly used ones target per-case outcomes or comparisons across many datasets \citep{benavoli2017} rather than the paired AUC estimand considered here. Adapting and comparing them remains future work.
 
 \emph{Training and quantum scope.} Most selected neural settings lie at an end of the epoch range, although early stopping halted circuit training after 36--62 of the allowed 200 epochs. We did not test whether other optimizers, initializations, selection by cross-entropy or tuning on the planted labels would let the circuit recover the planted signals. Our circuits have 4 qubits, are simulated without hardware noise \citep{wang2021noise} and sit behind a four-dimensional bottleneck.
 
-\emph{Data.} Two stations supply 83\,\% of the test cases, because the record has no daily pressure for San Javier and Valencia after 2011--2012. The \textit{datosclima.es} pressure series agree exactly with the AEMET OpenData service. We did not adjust for potential station inhomogeneities \citep{alexandersson1986,peterson1998} or use large-scale predictors such as sea-surface temperature. All learned models, unlike the climatology, were trained with positive-class weighting. SEAS5, the second panel and the external benchmark were not refitted under the plan. The second case study covers one event type (frost), one lead time and parts of three winters (2016/17 to 2018/19). Its week clusters do not cover dependence between weeks.
+\emph{Data.} Two stations supply 83\,\% of the test cases, because the record has no daily pressure for San Javier and Valencia after 2011--2012. The \textit{datosclima.es} pressure series agree exactly with the AEMET OpenData service. We did not adjust for potential station inhomogeneities \citep{alexandersson1986,peterson1998} or use large-scale predictors such as sea-surface temperature. All learned models, unlike the climatology, were trained with positive-class weighting. SEAS5, the second panel and the external benchmark were not refitted under the plan. The EUPPBench case study covers one event type (frost), one lead time and parts of three winters (2016/17 to 2018/19). Its week clusters do not cover dependence between weeks, and we fixed that level in the plan rather than testing it; a test for the appropriate level of clustering \citep{mackinnon2023level} could inform that choice in future studies.
 
 \FloatBarrier
 % ============================================================
@@ -575,13 +584,11 @@ The same limit applies to the validation set. On our 516 validation rows (36.6\,
 \label{sec:conclusions}
 % ============================================================
 
-Ignoring the dependence between grouped test cases can substantially overstate what a small benchmark resolves. In the simulated settings, a cluster-robust interval whose coverage was assessed on the study's own test design reduced undercoverage and wrong-sign decisions. It did not reach nominal coverage in every scenario: coverage fell to 0.90 in the main external contrasts and to 0.884 in a diagnostic one. Under dependence, adding independent clusters keeps improving resolution, whereas adding rows per cluster gives diminishing returns and adding seeds does not reduce test-sampling error. In the first case study, no learned model is resolved above a climatology, and the quantum circuit is not resolved above classical functions of its own input angles. In the second, on archived frost forecasts, three of five differences are resolved, and only one of them keeps its verdict with longer clusters and other scores.
-
-In practice, fix the choices of \Cref{tab:protocol} before the analysis. Then decide whether a difference is resolved from its interval and, within a declared family, from the corrected joint test, never from its size.
+Ignoring the dependence between grouped test cases can substantially overstate what a small benchmark resolves. In the simulated settings, a cluster-robust interval checked on the study's own test design reduced undercoverage and wrong-sign decisions, but did not reach nominal coverage everywhere (0.88--0.91 with autocorrelated years and year$\times$station effects, 0.90 in the main external contrasts): CR2 is a default whose coverage must be checked on each design, not a guarantee. Under dependence, only more independent clusters keep improving resolution; more rows per cluster give diminishing returns, and more seeds do not reduce test-sampling error. On the EUPPBench frost forecasts, only one of five differences kept its verdict across the sensitivity checks; in the precipitation benchmark, no learned model was resolved above the climatology, nor the circuit above its classical controls. In practice, fix the choices of \Cref{tab:protocol} before the analysis; decide whether a difference is resolved from its interval and, within a declared family, from the corrected joint test, not by comparing it with the MDE; and judge its practical relevance against a margin fixed in advance.
 
 \section*{Data and Code Availability}
 \label{sec:data_availability}
-Code, the package \texttt{benchres}, the processed monthly panel, the test predictions of every model and seed, and the outputs, audits and logs of both case studies (with a SHA-256 manifest) are archived on Zenodo (all versions: \href{https://doi.org/10.5281/zenodo.24451522}{doi:10.5281/zenodo.24451522}) and available at \url{https://github.com/enriquerb32/limits-of-resolution-qml}, whose README maps every table and figure to its command and output file. The deposited plans are cited in the text; the tables of earlier pipelines are in a separate record (\path{paper/archived_analyses.pdf}; numbered A). The daily station records are AEMET open data obtained through \textit{datosclima.es}; only aggregated monthly data are redistributed, with the attribution that AEMET's legal notice requires for value-added products: ``Source: AEMET. Information elaborated using, among others, data from the Agencia Estatal de Meteorolog\'ia.'' SEAS5 data come from the Copernicus Climate Change Service Climate Data Store \citep{c3s_seasonal_monthly} under the Licence to Use Copernicus Products. The EUPPBench forecasts are CC BY 4.0, with observations from RMIB, M\'et\'eo-France, ZAMG, KNMI and DWD; for that case study only station, date, label and scores are redistributed.
+Code, the package \texttt{benchres}, the processed monthly panel, the test predictions of every model and seed, and the outputs, audits and logs of both case studies (with a SHA-256 manifest) are archived on Zenodo (all versions: \href{https://doi.org/10.5281/zenodo.24451522}{doi:10.5281/zenodo.24451522}) and available at \url{https://github.com/enriquerb32/limits-of-resolution-qml} (\texttt{benchres} version 2.3.0, MIT licence; the deposited plans and archived scripts use its alias \texttt{qml\_resolution}), whose README maps every table and figure to its command and output file. The deposited plans are cited in the text; the tables of earlier pipelines are in a separate record, submitted as a second supplementary file and in the repository (\path{paper/archived_analyses.pdf}; numbered A). Every result can be reproduced from the Zenodo record, starting from the monthly panels and the stored predictions; only rebuilding the monthly panels from the daily records requires downloading those records from \textit{datosclima.es}. The daily station records are AEMET open data obtained through \textit{datosclima.es}; only aggregated monthly data are redistributed, with the attribution that AEMET's legal notice requires for value-added products: ``Source: AEMET. Information elaborated using, among others, data from the Agencia Estatal de Meteorolog\'ia.'' SEAS5 data come from the Copernicus Climate Change Service Climate Data Store \citep{c3s_seasonal_monthly} under the Licence to Use Copernicus Products. The EUPPBench forecasts are CC BY 4.0, with observations from RMIB, M\'et\'eo-France, ZAMG, KNMI and DWD; for that case study only station, date, label and scores are redistributed.
 
 \section*{Declaration of Generative AI in Scientific Writing}
 During the preparation of this manuscript, the author used Claude (Anthropic; Opus models), through the Claude app, Claude Code and the Antigravity IDE, for: drafting and revising text, including passages of the Methods, Results and Discussion, which the author reviewed and edited; language polishing and LaTeX formatting; proposing analyses, robustness checks and the wording of pre-analysis records; writing analysis scripts and tests, some of which the model also ran in the author's computing environment, with their outputs checked by the author; checking the consistency between the text and the archived results; and reviewing drafts. No reported number was produced by a language model: every statistic, metric and benchmark result comes from the released scripts and archived outputs, and the tests in \path{tests/manuscript/} check the numbers of the text against those archives. The author designed the study, decided which analyses to include and how to interpret them, and assumes full scientific and editorial responsibility for the content.
@@ -603,6 +610,9 @@ The author thanks Dr.\ Pawe\l{} Gora (Quantum AI Foundation) for advice on the c
 \setlength{\bibsep}{2pt}
 \begin{thebibliography}{99}
 
+\bibitem[Agarwal et al.(2021)]{agarwal2021}
+Agarwal, R., Schwarzer, M., Castro, P. S., Courville, A. C., \& Bellemare, M. G. (2021). Deep reinforcement learning at the edge of the statistical precipice. In \textit{Advances in Neural Information Processing Systems 34} (pp. 29304--29320). \url{https://arxiv.org/abs/2108.13264}
+
 \bibitem[Alexandersson(1986)]{alexandersson1986}
 Alexandersson, H. (1986). A homogeneity test applied to precipitation data. \textit{International Journal of Climatology}, 6(6), 661--675. \url{https://doi.org/10.1002/joc.3370060607}
 
@@ -618,6 +628,12 @@ Bell, R. M., \& McCaffrey, D. F. (2002). Bias reduction in standard errors for l
 \bibitem[Benavoli et al.(2017)]{benavoli2017}
 Benavoli, A., Corani, G., Dem\v{s}ar, J., \& Zaffalon, M. (2017). Time for a change: A tutorial for comparing multiple classifiers through Bayesian analysis. \textit{Journal of Machine Learning Research}, 18(77), 1--36.
 
+\bibitem[Berger(1982)]{berger1982}
+Berger, R. L. (1982). Multiparameter hypothesis testing and acceptance sampling. \textit{Technometrics}, 24(4), 295--300. \url{https://doi.org/10.1080/00401706.1982.10487790}
+
+\bibitem[Berger \& Hsu(1996)]{berger1996}
+Berger, R. L., \& Hsu, J. C. (1996). Bioequivalence trials, intersection-union tests and equivalence confidence sets. \textit{Statistical Science}, 11(4), 283--319. \url{https://doi.org/10.1214/ss/1032280304}
+
 \bibitem[Bhend et al.(2023)]{eupp_stations}
 Bhend, J., Dabernig, M., Demaeyer, J., Mestre, O., \& Taillardat, M. (2023). EUPPBench postprocessing benchmark dataset - station data. Zenodo. \url{https://doi.org/10.5281/zenodo.7708362}
 
@@ -626,6 +642,9 @@ Bouthillier, X., Delaunay, P., Bronzi, M., Trofimov, A., Nichyporuk, B., Szeto, 
 
 \bibitem[Bowles et al.(2024)]{bowles2024}
 Bowles, J., Ahmed, S., \& Schuld, M. (2024). Better than classical? The subtle art of benchmarking quantum machine learning models. \textit{arXiv preprint arXiv:2403.07059}. \url{https://arxiv.org/abs/2403.07059}
+
+\bibitem[Bowyer et al.(2025)]{bowyer2025}
+Bowyer, S., Aitchison, L., \& Ivanova, D. R. (2025). Position: Don't use the CLT in LLM evals with fewer than a few hundred datapoints. In \textit{Proceedings of the 42nd International Conference on Machine Learning}, PMLR 267, 81143--81184. \url{https://proceedings.mlr.press/v267/bowyer25a.html}
 
 \bibitem[Breiman(2001)]{breiman2001}
 Breiman, L. (2001). Random forests. \textit{Machine Learning}, 45(1), 5--32. \url{https://doi.org/10.1023/A:1010933404324}
@@ -638,6 +657,9 @@ Cameron, A. C., Gelbach, J. B., \& Miller, D. L. (2008). Bootstrap-based improve
 
 \bibitem[Card et al.(2020)]{card2020}
 Card, D., Henderson, P., Khandelwal, U., Jia, R., Mahowald, K., \& Jurafsky, D. (2020). With little power comes great responsibility. In \textit{Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)} (pp. 9263--9274). \url{https://doi.org/10.18653/v1/2020.emnlp-main.745}
+
+\bibitem[Carter et al.(2017)]{carter2017}
+Carter, A. V., Schnepel, K. T., \& Steigerwald, D. G. (2017). Asymptotic behavior of a $t$-test robust to cluster heterogeneity. \textit{The Review of Economics and Statistics}, 99(4), 698--709. \url{https://doi.org/10.1162/REST_a_00639}
 
 \bibitem[Cerezo et al.(2025)]{cerezo2025}
 Cerezo, M., Larocca, M., Garc\'ia-Mart\'in, D., Diaz, N. L., Braccia, P., Fontana, E., Rudolph, M. S., Bermejo, P., Ijaz, A., Thanasilp, S., Anschuetz, E. R., \& Holmes, Z. (2025). Does provable absence of barren plateaus imply classical simulability? \textit{Nature Communications}, 16, 7907. \url{https://doi.org/10.1038/s41467-025-63099-6}
@@ -660,17 +682,20 @@ DeLong, E. R., DeLong, D. M., \& Clarke-Pearson, D. L. (1988). Comparing the are
 \bibitem[DelSole \& Tippett(2014)]{delsole2014}
 DelSole, T., \& Tippett, M. K. (2014). Comparing forecast skill. \textit{Monthly Weather Review}, 142(12), 4658--4678. \url{https://doi.org/10.1175/MWR-D-14-00045.1}
 
-\bibitem[Dem\v{s}ar(2006)]{demsar2006}
-Dem\v{s}ar, J. (2006). Statistical comparisons of classifiers over multiple data sets. \textit{Journal of Machine Learning Research}, 7, 1--30.
-
 \bibitem[Demaeyer et al.(2023)]{demaeyer2023}
 Demaeyer, J., Bhend, J., Lerch, S., Primo, C., Van Schaeybroeck, B., Atencia, A., Ben Bouall\`egue, Z., Chen, J., Dabernig, M., Evans, G., Faganeli Pucer, J., Hooper, B., Horat, N., Jobst, D., Mer\v{s}e, J., Mlakar, P., M\"oller, A., Mestre, O., Taillardat, M., \& Vannitsem, S. (2023). The EUPPBench postprocessing benchmark dataset v1.0. \textit{Earth System Science Data}, 15(6), 2635--2653. \url{https://doi.org/10.5194/essd-15-2635-2023}
+
+\bibitem[Dem\v{s}ar(2006)]{demsar2006}
+Dem\v{s}ar, J. (2006). Statistical comparisons of classifiers over multiple data sets. \textit{Journal of Machine Learning Research}, 7, 1--30.
 
 \bibitem[Diebold \& Mariano(1995)]{diebold1995}
 Diebold, F. X., \& Mariano, R. S. (1995). Comparing predictive accuracy. \textit{Journal of Business \& Economic Statistics}, 13(3), 253--263. \url{https://doi.org/10.1080/07350015.1995.10524599}
 
 \bibitem[Dietterich(1998)]{dietterich1998}
 Dietterich, T. G. (1998). Approximate statistical tests for comparing supervised classification learning algorithms. \textit{Neural Computation}, 10(7), 1895--1923. \url{https://doi.org/10.1162/089976698300017197}
+
+\bibitem[Dodge et al.(2019)]{dodge2019}
+Dodge, J., Gururangan, S., Card, D., Schwartz, R., \& Smith, N. A. (2019). Show your work: Improved reporting of experimental results. In \textit{Proceedings of EMNLP-IJCNLP 2019} (pp. 2185--2194). \url{https://doi.org/10.18653/v1/D19-1224}
 
 \bibitem[Donner \& Klar(2000)]{donner2000}
 Donner, A., \& Klar, N. (2000). \textit{Design and Analysis of Cluster Randomization Trials in Health Research}. London: Arnold.
@@ -717,9 +742,24 @@ Hilden, P. (n.d.). fastAUC: Calculate and compare AUC estimates. R package versi
 \bibitem[Hoenig \& Heisey(2001)]{hoenig2001}
 Hoenig, J. M., \& Heisey, D. M. (2001). The abuse of power: The pervasive fallacy of power calculations for data analysis. \textit{The American Statistician}, 55(1), 19--24. \url{https://doi.org/10.1198/000313001300339897}
 
+\bibitem[Hong et al.(2026)]{hong2026}
+Hong, T., Lim, D., \& Bae, W. (2026). Beyond point estimates: Reliable evaluation of prediction performance metrics under clustered data. \textit{arXiv preprint} arXiv:2606.03656. \url{https://arxiv.org/abs/2606.03656}
+
+\bibitem[Imbens \& Koles\'ar(2016)]{imbens2016}
+Imbens, G. W., \& Koles\'ar, M. (2016). Robust standard errors in small samples: Some practical advice. \textit{The Review of Economics and Statistics}, 98(4), 701--712. \url{https://doi.org/10.1162/REST_a_00552}
+
+\bibitem[Janes \& Pepe(2009)]{janes2009}
+Janes, H., \& Pepe, M. S. (2009). Adjusting for covariate effects on classification accuracy using the covariate-adjusted receiver operating characteristic curve. \textit{Biometrika}, 96(2), 371--382. \url{https://doi.org/10.1093/biomet/asp002}
+
 \bibitem[Johnson et al.(2019)]{johnson2019seas5}
 Johnson, S. J., Stockdale, T. N., Ferranti, L., Balmaseda, M. A., Molteni, F., Magnusson, L., Tietsche, S., Decremer, D., Weisheimer, A., Balsamo, G., Keeley, S. P. E., Mogensen, K., Zuo, H., \& Monge-Sanz, B. M. (2019). SEAS5: the new ECMWF seasonal forecast system. \textit{Geoscientific Model Development}, 12(3), 1087--1117. \url{https://doi.org/10.5194/gmd-12-1087-2019}
 
+
+\bibitem[Jolliffe \& Stephenson(2012)]{jolliffe2012}
+Jolliffe, I. T., \& Stephenson, D. B. (Eds.) (2012). \textit{Forecast Verification: A Practitioner's Guide in Atmospheric Science} (2nd ed.). Chichester: Wiley-Blackwell. \url{https://doi.org/10.1002/9781119960003}
+
+\bibitem[Kapoor et al.(2024)]{kapoor2024}
+Kapoor, S., Cantrell, E. M., Peng, K., Pham, T. H., Bail, C. A., Gundersen, O. E., Hofman, J. M., Hullman, J., Lones, M. A., Malik, M. M., Nanayakkara, P., Poldrack, R. A., Raji, I. D., Roberts, M., Salganik, M. J., Serra-Garcia, M., Stewart, B. M., Vandewiele, G., \& Narayanan, A. (2024). REFORMS: Consensus-based recommendations for machine-learning-based science. \textit{Science Advances}, 10(18), eadk3452. \url{https://doi.org/10.1126/sciadv.adk3452}
 
 \bibitem[Kish(1965)]{kish1965}
 Kish, L. (1965). \textit{Survey Sampling}. New York: Wiley.
@@ -733,8 +773,17 @@ Landman, J., Thabet, S., Dalyac, C., Mhiri, H., \& Kashefi, E. (2023). Classical
 \bibitem[Li \& Zhou(2008)]{li2008}
 Li, G., \& Zhou, K. (2008). A unified approach to nonparametric comparison of receiver operating characteristic curves for longitudinal and clustered data. \textit{Journal of the American Statistical Association}, 103(482), 705--713. \url{https://doi.org/10.1198/016214508000000364}
 
-\bibitem[MacKinnon et al.(2023)]{mackinnon2023}
-MacKinnon, J. G., Nielsen, M. \O., \& Webb, M. D. (2023). Cluster-robust inference: A guide to empirical practice. \textit{Journal of Econometrics}, 232(2), 272--299. \url{https://doi.org/10.1016/j.jeconom.2022.04.001}
+\bibitem[MacKinnon(2026)]{mackinnon2026}
+MacKinnon, J. G. (2026). When can we trust cluster-robust inference? \textit{arXiv preprint} arXiv:2604.02000. \url{https://arxiv.org/abs/2604.02000}
+
+\bibitem[MacKinnon et al.(2023a)]{mackinnon2023}
+MacKinnon, J. G., Nielsen, M. \O., \& Webb, M. D. (2023a). Cluster-robust inference: A guide to empirical practice. \textit{Journal of Econometrics}, 232(2), 272--299. \url{https://doi.org/10.1016/j.jeconom.2022.04.001}
+
+\bibitem[MacKinnon et al.(2023b)]{mackinnon2023level}
+MacKinnon, J. G., Nielsen, M. \O., \& Webb, M. D. (2023b). Testing for the appropriate level of clustering in linear regression models. \textit{Journal of Econometrics}, 235(2), 2027--2056. \url{https://doi.org/10.1016/j.jeconom.2023.03.005}
+
+\bibitem[Madaan et al.(2024)]{madaan2024}
+Madaan, L., Singh, A.~K., Schaeffer, R., Poulton, A., Koyejo, S., Stenetorp, P., Narang, S., \& Hupkes, D. (2024). Quantifying variance in evaluation benchmarks. \textit{arXiv preprint} arXiv:2406.10229. \url{https://arxiv.org/abs/2406.10229}
 
 \bibitem[Marchisio et al.(2026)]{marchisio2026}
 Marchisio, A., Ebrahim, A., Innan, N., Kashif, M., \& Shafique, M. (2026). QLIF-CAST: Quantum Leaky-Integrate-and-Fire for time-series weather forecasting. \textit{arXiv preprint arXiv:2605.18333}. \url{https://arxiv.org/abs/2605.18333}
@@ -764,6 +813,9 @@ Pace, R. K., \& Barry, R. (1997). Sparse spatial autoregressions. \textit{Statis
 \bibitem[Pastori et al.(2026)]{pastori2026}
 Pastori, L., Grundner, A., Eyring, V., \& Schwabe, M. (2026). Quantum neural networks for cloud cover parameterizations in climate models. \textit{Machine Learning: Earth}, 2, 015008. \url{https://doi.org/10.1088/3049-4753/ae4981}
 
+\bibitem[Pepe(2003)]{pepe2003}
+Pepe, M. S. (2003). \textit{The Statistical Evaluation of Medical Tests for Classification and Prediction}. Oxford: Oxford University Press.
+
 \bibitem[Peterson et al.(1998)]{peterson1998}
 Peterson, T. C., Easterling, D. R., Karl, T. R., Groisman, P., Nicholls, N., Plummer, N., Torok, S., Auer, I., Boehm, R., Gullett, D., Vincent, L., Heino, R., Tuomenvirta, H., Mestre, O., Szentimrey, T., Salinger, J., F\o rland, E. J., Hanssen-Bauer, I., Alexandersson, H., Jones, P., \& Parker, D. (1998). Homogeneity adjustments of in situ atmospheric climate data: A review. \textit{International Journal of Climatology}, 18(13), 1493--1517. \url{https://doi.org/10.1002/(SICI)1097-0088(19981115)18:13<1493::AID-JOC329>3.0.CO;2-T}
 
@@ -773,14 +825,17 @@ Pustejovsky, J. E. (2026). clubSandwich: Cluster-robust (sandwich) variance esti
 \bibitem[Pustejovsky \& Tipton(2018)]{pustejovsky2018}
 Pustejovsky, J. E., \& Tipton, E. (2018). Small-sample methods for cluster-robust variance estimation and hypothesis testing in fixed effects models. \textit{Journal of Business \& Economic Statistics}, 36(4), 672--683. \url{https://doi.org/10.1080/07350015.2016.1247004}
 
+\bibitem[Roberts et al.(2017)]{roberts2017}
+Roberts, D. R., Bahn, V., Ciuti, S., Boyce, M. S., Elith, J., Guillera-Arroita, G., Hauenstein, S., Lahoz-Monfort, J. J., Schr\"oder, B., Thuiller, W., Warton, D. I., Wintle, B. A., Hartig, F., \& Dormann, C. F. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. \textit{Ecography}, 40(8), 913--929. \url{https://doi.org/10.1111/ecog.02881}
+
 \bibitem[Robin et al.(2011)]{robin2011}
 Robin, X., Turck, N., Hainard, A., Tiberti, N., Lisacek, F., Sanchez, J.-C., \& M\"uller, M. (2011). pROC: an open-source package for R and S+ to analyze and compare ROC curves. \textit{BMC Bioinformatics}, 12, 77. \url{https://doi.org/10.1186/1471-2105-12-77}
 
-\bibitem[Schuld et al.(2021)]{schuld2021fourier}
-Schuld, M., Sweke, R., \& Meyer, J. J. (2021). Effect of data encoding on the expressive power of variational quantum machine learning models. \textit{Physical Review A}, 103(3), 032430. \url{https://doi.org/10.1103/PhysRevA.103.032430}
-
 \bibitem[Schreiber et al.(2023)]{schreiber2023}
 Schreiber, F. J., Eisert, J., \& Meyer, J. J. (2023). Classical surrogates for quantum learning models. \textit{Physical Review Letters}, 131(10), 100803. \url{https://doi.org/10.1103/PhysRevLett.131.100803}
+
+\bibitem[Schuld et al.(2021)]{schuld2021fourier}
+Schuld, M., Sweke, R., \& Meyer, J. J. (2021). Effect of data encoding on the expressive power of variational quantum machine learning models. \textit{Physical Review A}, 103(3), 032430. \url{https://doi.org/10.1103/PhysRevA.103.032430}
 
 \bibitem[Schwabe et al.(2025)]{schwabe2025op}
 Schwabe, M., Pastori, L., de Vega, I., Gentine, P., Iapichino, L., Lahtinen, V., Leib, M., Lorenz, J. M., \& Eyring, V. (2025). Opportunities and challenges of quantum computing for climate modelling. \textit{Environmental Data Science}, 4, e35. \url{https://doi.org/10.1017/eds.2025.10010}
@@ -788,6 +843,9 @@ Schwabe, M., Pastori, L., de Vega, I., Gentine, P., Iapichino, L., Lahtinen, V.,
 
 \bibitem[Smith et al.(2025)]{mrmcaov2025}
 Smith, B. J., Hillis, S. L., \& Pesce, L. L. (2025). MRMCaov: Multi-reader multi-case analysis of variance. R package version 0.3.1. \url{https://doi.org/10.32614/CRAN.package.MRMCaov}
+
+\bibitem[Sun \& Xu(2014)]{sun2014}
+Sun, X., \& Xu, W. (2014). Fast implementation of DeLong's algorithm for comparing the areas under correlated receiver operating characteristic curves. \textit{IEEE Signal Processing Letters}, 21(11), 1389--1393. \url{https://doi.org/10.1109/LSP.2014.2337313}
 
 \bibitem[Sweke et al.(2025)]{sweke2025}
 Sweke, R., Recio-Armengol, E., Jerbi, S., Gil-Fuster, E., Fuller, B., Eisert, J., \& Meyer, J. J. (2025). Potential and limitations of random Fourier features for dequantizing quantum machine learning. \textit{Quantum}, 9, 1640. \url{https://doi.org/10.22331/q-2025-02-20-1640}

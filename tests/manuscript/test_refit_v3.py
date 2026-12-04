@@ -246,8 +246,9 @@ def test_supplement_brier_table() -> None:
     assert (round(max(bss), 3), round(min(bss), 3)) == (-0.006, -0.047)
     in_text(
         MAIN_TEXT,
-        "(Brier skill scores of $-0.006$ to $-0.047$)",
-        "(CR2 $p=0.002\\text{--}0.048$; secondary comparisons, not corrected for multiplicity)",
+        "The resulting Brier skill scores are $-0.006$ to $-0.047$",
+        "(CR2 $p=0.002\\text{--}0.048$)",
+        "in uncorrected secondary comparisons, the difference is resolved for four of them",
     )
 
 
@@ -328,9 +329,11 @@ def test_teacher_table() -> None:
         "The circuit is resolved above \\texttt{Linear-4D} in 4 of the 10 configurations and never below it",
         "\\texttt{Fourier-2} is resolved above the circuit in 5 configurations, \\texttt{Full Fourier-4} in 5, and "
         "\\texttt{Full Fourier-1} in all 10",
-        "\\textbf{No head recovered 90\\,\\% of the oracle's margin for any teacher}",
+        "No head recovered 90\\,\\% of the oracle's margin for any teacher",
+        "No head, the circuit included, recovered 90\\,\\% of the oracle's margin above chance",
+        "so the test cannot serve as a positive control",
     )
-    in_text(SUPP_TEXT, "None of the 50 head--configuration pairs met the recovery criterion")
+    in_text(SUPP_TEXT, "none of the 50 head--configuration pairs met the criterion")
 
 
 # ------------------------------------------------------------------ running text
@@ -394,7 +397,7 @@ def test_running_text_numbers() -> None:
         round(-max(v["within"]["delta"] for v in others), 3),
         round(-min(v["within"]["delta"] for v in others), 3),
     ) == (0.026, 0.041)
-    in_text(MAIN_TEXT, "all other learned models trail by 0.018--0.029 pooled and 0.026--0.041 within")
+    in_text(MAIN_TEXT, "All other learned models trail by 0.018--0.029 pooled and 0.026--0.041 within")
     loss = [A3["auc"][m]["pooled"] - A3["auc"][m]["within"] for m in A3["auc"] if m != "CLIM"]
     assert (round(min(loss), 3), round(max(loss), 3)) == (0.020, 0.030)
     in_text(MAIN_TEXT, "of every learned model is 0.020--0.030 lower than its pooled AUC")
@@ -421,13 +424,13 @@ def test_joint_holm_sensitivity() -> None:
     assert round(fam["interface"]["FOURIER_FULL1-LSTM_QNN"]["p_joint"], 3) == 0.116 and round(0.05 / 8, 3) == 0.006
     in_text(
         MAIN_TEXT,
-        "its combined $p$-value of 0.020 exceeds the first Holm threshold of $0.05/3 = 0.017$",
+        "its joint $p$-value of 0.020 exceeds the first Holm threshold of $0.05/3 = 0.017$",
         "guarantees a family-wise error rate of at most $2\\alpha$",
     )
     in_text(
         SUPP_TEXT,
-        "the smallest joint $p$-values are 0.020 for Random Forest against XGBoost (first Holm "
-        "threshold 0.017), 0.063 for Random Forest against \\texttt{LSTM+QNN} and 0.116 for Full Fourier-1 "
+        "The smallest joint $p$-values are 0.020 for Random Forest against XGBoost (first Holm "
+        "threshold 0.017), 0.063 for Random Forest against \\texttt{LSTM+QNN}, and 0.116 for Full Fourier-1 "
         "against the circuit (threshold 0.006)",
     )
 
@@ -439,7 +442,7 @@ def test_corrected_interpretations() -> None:
     assert qtl["pooled"]["p_cr2"] < 0.05 and qtl["within"]["p_cr2"] < 0.05
     assert (round(qtl["pooled"]["delta"], 3), round(qtl["pooled"]["p_cr2"], 3)) == (0.026, 0.002)
     assert (round(qtl["within"]["delta"], 3), round(qtl["within"]["p_cr2"], 3)) == (0.029, 0.010)
-    in_text(MAIN_TEXT, "on both metrics ($+0.026$ pooled, $p=0.002$, and $+0.029$ within stations, $p=0.010$")
+    in_text(MAIN_TEXT, "on both metrics ($+0.026$ pooled and $+0.029$ within stations")
     for gone in (
         "behaves alike",
         "rested on separating stations",
@@ -452,8 +455,7 @@ def test_corrected_interpretations() -> None:
         assert gone not in MAIN_TEXT, gone
     in_text(
         MAIN_TEXT,
-        "Under our training and selection protocol, the variational circuit extracted less of the planted signal than "
-        "linear models built on explicit trigonometric features",
+        "never above a Fourier control, and below \\texttt{Full Fourier-1} in all 10",
         "As trained: resolved before Holm only. Procedure: not resolved",
     )
     w = [v["within"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
@@ -465,7 +467,7 @@ def test_corrected_interpretations() -> None:
     vc = {k: [v[k]["mde_cr2"] for v in A3["vs_climatology"].values()] for k in ("pooled", "within")}
     ranges = [round(f(vc[k]), 3) for k in ("pooled", "within") for f in (min, max)]
     assert ranges == [0.032, 0.043, 0.038, 0.059]
-    assert "0.032--0.059 against a climatological reference" in abstract
+    assert "no learned model was resolved above a climatological reference" in abstract
     in_text(MAIN_TEXT, "0.032--0.043 AUC pooled and 0.038--0.059 within stations")
     adv = {k: -min(v[k]["ci_cr2"][0] for v in A3["families"]["interface"].values()) for k in ("pooled", "within")}
     assert (round(adv["pooled"], 3), round(adv["within"], 3)) == (0.015, 0.021)
@@ -495,3 +497,9 @@ def test_refit_manifest_matches_files() -> None:
         raw = (root / name.strip()).read_bytes()
         crlf = raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
         assert digest in {hashlib.sha256(raw).hexdigest(), hashlib.sha256(crlf).hexdigest()}, name
+
+
+def test_multiplicity_contrast_with_eupp_plan() -> None:
+    """The precipitation plan used per-metric Holm; the contrast with the EUPPBench plan sits in the refit section."""
+    refit = MAIN_TEXT.split("\\label{sec:architectures}")[1].split("\\label{sec:budget}")[0]
+    assert "Unlike the EUPPBench plan, in which the deposited rule already applied Holm to the joint $p$-value" in refit

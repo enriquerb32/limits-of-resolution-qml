@@ -45,7 +45,7 @@ def test_claims() -> None:
     ]
     assert min(width) < 0 < max(width)  # each interval is the narrower one for some contrasts
     in_text(MAIN_TEXT, "would change no verdict about a training procedure")
-    in_text(MAIN_TEXT, "the two disagree on zero only for two contrasts, on one metric each")
+    in_text(MAIN_TEXT, "since neither of the two contrasts is resolved on both metrics")
 
 
 def test_procedure_verdicts() -> None:
