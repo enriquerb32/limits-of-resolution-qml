@@ -43,7 +43,9 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
       - run: python -m pip install -e ".[dev]"
-      # Unit tests against independent oracles, and regression tests against the archived results.
+      # Unit tests against independent oracles, and regression tests against the archived results;
+      # tests/regression/test_archive_hashes.py checks, on this fresh checkout, the SHA-256 manifest of
+      # results/refit_v3/ and the hashes of the Zenodo deposits listed in audit/deposits.txt.
       - run: pytest tests/unit tests/regression src --doctest-modules --cov --cov-report=term --cov-fail-under=100
 
   cr2-clubsandwich:

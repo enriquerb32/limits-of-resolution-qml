@@ -24,7 +24,7 @@ def test_two_station_claims() -> None:
     assert not any(v["verdict"] == "resolved" for v in R["families"]["interface"].values())
     in_text(
         SUPP_TEXT,
-        "on the 441 test cases of these two stations (19 calendar years)",
+        "on the 441 test cases of these two stations (19 calendar years;",
         "($+0.014$ pooled, $p=0.001$; $+0.015$ within stations, $p=0.024$; Holm-adjusted joint $p=0.072$)",
         "($p=0.046$ pooled, $0.071$ within stations)",
     )

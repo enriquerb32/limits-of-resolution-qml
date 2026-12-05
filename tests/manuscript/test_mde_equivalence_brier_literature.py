@@ -104,7 +104,7 @@ def test_moved_tables_and_summary() -> None:
     in_text(
         MAIN_TEXT,
         "our verdicts are statements about these models as trained",
-        "just below the 0.78--0.91 measured on our panel",
+        "just below the 0.78--0.91 measured on the precipitation benchmark",
     )
     # the full protocol and the plan template live in the repository, cited from Table 1 and the supplement
     protocol = (ROOT / "docs" / "protocol.md").read_text(encoding="utf-8")
@@ -193,7 +193,7 @@ def test_interface_holm() -> None:
         ps = sorted(v[metric]["p_cr2"] for v in inter.values())
         assert all(p >= 0.05 / (8 - i) for i, p in enumerate(ps[:1])), metric  # the first Holm step fails
         assert not any(v[metric]["resolved_holm"] for v in inter.values()), metric
-    in_text(MAIN_TEXT, "and neither difference survives the Holm correction")
+    in_text(MAIN_TEXT, "Neither difference survives the Holm correction")
     in_text(SUPP_TEXT, "none passes on either metric")
 
 
@@ -288,7 +288,7 @@ def test_literature_table() -> None:
         "margins of $\\pm0.010$ to $\\pm0.040$ AUC ($\\pm0.015$ to $\\pm0.046$ with a correlation of 0.5",
         "In two of them the interval excludes zero in favor of the classical model at a correlation of 0.75",
         "we screened 18 QML studies",
-        "of the 14 binary-classification studies, 5 (four of them in particle physics)",
+        "Of the 14 binary-classification studies, 5 (four of them in particle physics)",
         "the smallest margins compatible with equivalence would be about $\\pm0.010$ to $\\pm0.040$ AUC",
         "none of the eight comparisons reports an interval",
     )
@@ -330,7 +330,7 @@ def test_cancellation_simulation_claims() -> None:
     in_text(
         MAIN_TEXT,
         "with a cluster/iid ratio of 0.72 or less, it covers at only 0.78--0.90",
-        "not a validated replacement rule: a low ratio can be legitimate",
+        "not a validated replacement: a low ratio can be legitimate",
     )
     in_text(
         SUPP_TEXT,
@@ -340,7 +340,7 @@ def test_cancellation_simulation_claims() -> None:
         "keeps the coverage at 0.92--0.99 in those replications and makes the interval conservative overall "
         "(0.96--0.99)",
         "($p$ from 0.041 to 0.204) and against \\texttt{LSTM+QNN} (0.031 to 0.107)",
-        "Simulation of Within-Year Cancellation, Floor and Sign-Flip Test",
+        "Simulation of Within-Year Cancellation, DeLong Floor and Sign-Flip Test",
         "give median ratios of 1.05--2.45",
         "is at most 0.033",
         "lowers the median ratio to 0.83--0.97",
@@ -349,10 +349,13 @@ def test_cancellation_simulation_claims() -> None:
 
 def test_protocol_as_main_contribution() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    assert "From archived predictions, labels and groups, the package separates" in abstract
+    assert (
+        "From stored predictions, labels, cluster identifiers and training seeds, \\texttt{benchres} computes"
+        in abstract
+    )
     in_text(
         MAIN_TEXT,
-        "It needs test predictions, labels, cluster identifiers and training seeds",
+        "The software needs only test predictions, labels, cluster identifiers and training seeds",
         "applies to any metric that is, to first order, an average of per-case contributions",
     )
     for label in ("tab:controls", "fig:architecture", "tab:literature"):  # in S

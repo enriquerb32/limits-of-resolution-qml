@@ -122,7 +122,7 @@ def test_primary_calibration_table() -> None:
     rows = table_rows(SUPP, "tab:primary_cal")
     methods = ["delong", "block_pct", "cr1_t", "cr2_bm", "jackknife_t", "wild_webb"]
     for name, cells in _groups().items():
-        key = f"{name.replace('$', '')} ({len(cells)} cells)"  # the row label states the number of cells
+        key = f"{name.replace('$', '')} ({len(cells)} settings)"  # the row label states the number of settings
         assert key in rows, (key, list(rows))
         printed = [n for c in rows[key] for n in numbers(c)]
         expected = [
@@ -154,7 +154,7 @@ def test_primary_calibration_claims() -> None:
     df = {round(r["mean_df_bm"], 1) for r in C48["rows"] if r["mask"] == "real"}
     assert df == {15.9}
     in_text(MAIN_TEXT, "covers at 0.935--0.975", "$\\nu=15.9$")
-    in_text(SUPP_TEXT, "is at most 0.012 in every cell with 19 years")  # in S
+    in_text(SUPP_TEXT, "is at most 0.012 in every setting with 19 years")  # in S
 
 
 def test_two_year_clusters() -> None:
@@ -288,6 +288,9 @@ def test_emulation_and_common_angles() -> None:
     e, s = r["E"], r["S"]
     assert len(e["seeds"]) == 15 and e["n_coefficients_per_readout"] == 6561 and e["auc_equal_exact"]
     assert e["max_logit_err_exact"] < 3e-14 and round(e["max_logit_err_exact"] * 1e14, 1) == 2.6
+    in_text(
+        MAIN_TEXT, "reproduced the logits on the test angles to within $2.6\\times10^{-14}$ and the test AUC exactly"
+    )
     loss1 = [x["auc_circuit"] - x["k1"]["auc"] for x in e["seeds"]]
     loss2 = [x["auc_circuit"] - x["k2"]["auc"] for x in e["seeds"]]
     assert (round(float(np.mean(loss1)), 3), round(max(loss1), 3)) == (0.058, 0.215)

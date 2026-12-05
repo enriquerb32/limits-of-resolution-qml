@@ -57,8 +57,8 @@ def test_ranges_in_text() -> None:
     iu0 = [x["iu_resolved_wrong_or_null"] for x in R["rows"] if x["delta_design"] == 0]
     assert round(min(w), 3) == 0.943 and round(max(w), 3) == 0.961
     assert round(min(iu0), 3) == 0.018 and round(max(iu0), 3) == 0.031
-    in_text(MAIN_TEXT, "covers the within-station difference at 0.943--0.961 in all 14 cells", "at most 3.1\\,\\%")
-    in_text(SUPP_TEXT, "in 1.8--3.1\\,\\% of replications")
+    in_text(MAIN_TEXT, "covers the within-station difference at 0.943--0.961 in all 14 settings", "at most 3.1\\,\\%")
+    in_text(SUPP_TEXT, "in only 1.8--3.1\\,\\% of replications")
     same = [
         x for x in R["rows"] if x["delta_design"] == 0.02 and x["scenario"] != "dipole"
     ]  # equal truth on both metrics
@@ -69,8 +69,8 @@ def test_ranges_in_text() -> None:
     w = {k: v["pos"] * (v["n"] - v["pos"]) for k, v in st.items()}
     share = [round(100 * w[k] / sum(w.values())) for k in ("Barcelona", "Alicante", "Valencia", "San_Javier")]
     assert share == [53, 42, 3, 2]
-    in_text(MAIN_TEXT, "carry 53\\,\\% and 42\\,\\% of the weight, Valencia 3\\,\\% and San Javier 2\\,\\%")
-    in_text(SUPP_TEXT, "the price is power, 0.11--0.20 at a design difference of 0.02 against 0.19--0.29")
+    in_text(MAIN_TEXT, "carry 53\\,\\% and 42\\,\\% of its weight, Valencia 3\\,\\% and San Javier 2\\,\\%")
+    in_text(SUPP_TEXT, "The price is power: 0.11--0.20 at a design difference of 0.02, against 0.19--0.29")
     se = [x["mean_se_cr2"]["pooled"] for x in same]
     fam = [v["pooled"]["se_cr2"] for f in load("refit_v3/analysis.json")["families"].values() for v in f.values()]
     assert [round(f(v), 3) for v in (se, fam) for f in (min, max)] == [0.013, 0.018, 0.003, 0.009]
