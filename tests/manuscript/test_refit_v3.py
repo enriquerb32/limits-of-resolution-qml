@@ -331,7 +331,7 @@ def test_teacher_table() -> None:
         "\\texttt{Full Fourier-1} in all 10",
         "No head recovered 90\\,\\% of the oracle's margin for any teacher",
         "No head, the circuit included, recovered 90\\,\\% of the oracle's margin above chance",
-        "so the test cannot serve as a positive control",
+        "even on a signal of its own form, the test cannot serve as a positive control",
     )
     in_text(SUPP_TEXT, "none of the 50 head--configuration pairs met the criterion")
 
@@ -344,8 +344,10 @@ def test_running_text_numbers() -> None:
     assert (round(100 * min(shares)), round(100 * max(shares))) == (11, 23)
     in_text(
         MAIN_TEXT,
-        "it accounts for 11--23\\,\\% of the variance of a single run "
-        "(13.6--22.8\\,\\% with independent months, 10.8--19.0\\,\\% with",
+        "it accounts for 11--23\\,\\% of the variance of a single run, depending on how the sampling error "
+        "is estimated",
+        "\\textbf{13.6\\,\\%} / 10.8\\,\\%",
+        "\\textbf{22.8\\,\\%} / 19.0\\,\\%",
     )
     iid, block = shares[:4], shares[4:]
     assert (round(100 * min(iid), 1), round(100 * max(iid), 1)) == (13.6, 22.8)
@@ -384,7 +386,9 @@ def test_running_text_numbers() -> None:
     assert eq_pooled == ["FOURIER3-LSTM_QNN", "FOURIER_FULL2-LSTM_QNN"] and not any(
         v["equivalent"] for v in inter.values()
     )
-    in_text(MAIN_TEXT, "(TOST $p=0.039$ and $0.025$)", "the smallest margins the data would accept are 0.013--0.026")
+    in_text(
+        MAIN_TEXT, "(TOST $p=0.039$ and $0.025$)", "The smallest margins the data would accept there are 0.013--0.026"
+    )
     fr = A3["secondary"]["LSTM_QNN-FROZEN_RANDOM"]["pooled"]
     assert round(fr["p_tost"], 3) == 0.012 and round(fr["p_cr2"], 2) == 0.74
     clim = A3["vs_climatology"]
@@ -463,7 +467,7 @@ def test_corrected_interpretations() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     p = [v["pooled"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
     assert (round(min(p + w), 3), round(max(p + w), 3)) == (0.010, 0.039)  # abstract: 0.010--0.039 over both metrics
-    assert "per-metric differences of about 0.010--0.039 AUC between models" in abstract
+    assert "could detect were about 0.010--0.039 AUC per metric, unadjusted for multiplicity" in abstract
     vc = {k: [v[k]["mde_cr2"] for v in A3["vs_climatology"].values()] for k in ("pooled", "within")}
     ranges = [round(f(vc[k]), 3) for k in ("pooled", "within") for f in (min, max)]
     assert ranges == [0.032, 0.043, 0.038, 0.059]
@@ -500,6 +504,9 @@ def test_refit_manifest_matches_files() -> None:
 
 
 def test_multiplicity_contrast_with_eupp_plan() -> None:
-    """The precipitation plan used per-metric Holm; the contrast with the EUPPBench plan sits in the refit section."""
+    """The precipitation plan used per-metric Holm (refit section); the opening contrasts it with the EUPPBench plan."""
     refit = MAIN_TEXT.split("\\label{sec:architectures}")[1].split("\\label{sec:budget}")[0]
-    assert "Unlike the EUPPBench plan, in which the deposited rule already applied Holm to the joint $p$-value" in refit
+    assert "The plan applied Holm to each metric separately" in refit and "not confirmatory" in refit
+    opening = MAIN_TEXT.split("\\label{sec:casestudy}")[1].split("\\label{sec:data}")[0]
+    assert "non-confirmatory demonstration" in opening
+    assert "whose decision rule was deposited before any label was read, is the prespecified one" in opening

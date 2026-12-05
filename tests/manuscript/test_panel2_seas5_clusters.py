@@ -90,7 +90,7 @@ def test_panel2_cr2_mde_claims() -> None:
     in_text(
         MAIN_TEXT,
         "For six of the seven comparisons, the observed MDEs were 0.019--0.035, "
-        "and that of the Fourier-2 contrast 0.006.",
+        "and that of the Fourier-2 contrast was 0.006.",
         "the actual CR2 MDEs were 1.36--1.67 times larger",
     )
     in_text(SUPP_TEXT, "only that of \\texttt{Fourier-2} against the hybrid (0.006)")  # in S
@@ -291,7 +291,7 @@ def test_causal_primary_families() -> None:
     in_text(SUPP_TEXT, "\\label{tab:causal}")
     rx = f["causal_own_533"]["classical"]["RF-XGB"]
     assert (round(rx["delta"], 3), round(rx["p_cr2"], 3)) == (0.009, 0.159)
-    in_text(MAIN_TEXT, "the difference was $+0.009$ and not resolved ($p=0.159$;")
+    in_text(MAIN_TEXT, "it was $+0.009$ and not resolved ($p=0.159$;")
 
 
 # ------------------------------------------------------------------ exp54: clusters against rows
@@ -357,7 +357,7 @@ def test_panel2_truncation() -> None:
     )
     in_text(
         SUPP_TEXT,
-        "two of them (Almería, May and June 2020) are eligible only because",
+        "Two of them (Almería, May and June 2020), however, are eligible only because",
         "($p\\ge0.108$), so no verdict changes",
     )
     in_text(

@@ -1,0 +1,269 @@
+{
+  "note": "Not in the deposited record (audit/prediction_external_v2.txt); added after the results, at review, so it is\nsecondary. It answers whether the cluster-robust practice of earlier clustered-AUC work (CR1, the G/(G-1)\nsandwich of Obuchowski 1997, with a normal reference, as in Obuchowski 1997 and Hong et al.) already suffices with\n19 cells, or whether the small-sample correction of CR2 with Bell-McCaffrey degrees of freedom matters.\n\nIt replays the 2,000 small test sets per scenario of exp65 --step score exactly: same deposited predictions (hash\nchecked against the truth file), same generator seed (3002), same draws in the same order. For every test set it\nscores, for each contrast:\n  * CR2 with t(nu_BM)       - the primary procedure; its coverage must equal the archived score file (checked);\n  * CR1 with z (1.96)       - the comparator asked for at review;\n  * CR1 with t(K-1)         - the CR1 of the calibration simulations (supplement, fewclusters table), for context.\n\n  python code/local_experiments/exp86_external_cr1z.py      (writes results/local_exp86_external_cr1z.json)",
+  "draws": 2000,
+  "small_k": 19,
+  "scenarios": {
+    "S0": {
+      "s_u": 0.0,
+      "contrasts": {
+        "C1": {
+          "true_difference": 0.013927355418768328,
+          "declared": true,
+          "cr2_t": {
+            "coverage": 0.958,
+            "resolved": 0.137,
+            "wrong_sign": 0.001
+          },
+          "cr1_z": {
+            "coverage": 0.933,
+            "resolved": 0.1825,
+            "wrong_sign": 0.0035
+          },
+          "cr1_t": {
+            "coverage": 0.9495,
+            "resolved": 0.1485,
+            "wrong_sign": 0.002
+          }
+        },
+        "C2": {
+          "true_difference": 0.01247348160624051,
+          "declared": true,
+          "cr2_t": {
+            "coverage": 0.9015,
+            "resolved": 0.1815,
+            "wrong_sign": 0.0
+          },
+          "cr1_z": {
+            "coverage": 0.8715,
+            "resolved": 0.2565,
+            "wrong_sign": 0.0
+          },
+          "cr1_t": {
+            "coverage": 0.8925,
+            "resolved": 0.202,
+            "wrong_sign": 0.0
+          }
+        },
+        "C3": {
+          "true_difference": -0.0021517076900885446,
+          "declared": true,
+          "cr2_t": {
+            "coverage": 0.963,
+            "resolved": 0.0405,
+            "wrong_sign": 0.0055
+          },
+          "cr1_z": {
+            "coverage": 0.946,
+            "resolved": 0.0645,
+            "wrong_sign": 0.012
+          },
+          "cr1_t": {
+            "coverage": 0.958,
+            "resolved": 0.048,
+            "wrong_sign": 0.0065
+          }
+        },
+        "C0": {
+          "true_difference": -0.0036042446098362158,
+          "declared": false,
+          "cr2_t": {
+            "coverage": 0.9645,
+            "resolved": 0.058,
+            "wrong_sign": 0.0015
+          },
+          "cr1_z": {
+            "coverage": 0.947,
+            "resolved": 0.09,
+            "wrong_sign": 0.003
+          },
+          "cr1_t": {
+            "coverage": 0.96,
+            "resolved": 0.062,
+            "wrong_sign": 0.002
+          }
+        }
+      }
+    },
+    "S1": {
+      "s_u": 0.625,
+      "contrasts": {
+        "C1": {
+          "true_difference": 0.015428794147778313,
+          "declared": true,
+          "cr2_t": {
+            "coverage": 0.946,
+            "resolved": 0.095,
+            "wrong_sign": 0.003
+          },
+          "cr1_z": {
+            "coverage": 0.928,
+            "resolved": 0.1325,
+            "wrong_sign": 0.006
+          },
+          "cr1_t": {
+            "coverage": 0.942,
+            "resolved": 0.105,
+            "wrong_sign": 0.0035
+          }
+        },
+        "C2": {
+          "true_difference": 0.003684460319353433,
+          "declared": true,
+          "cr2_t": {
+            "coverage": 0.9755,
+            "resolved": 0.0415,
+            "wrong_sign": 0.004
+          },
+          "cr1_z": {
+            "coverage": 0.9545,
+            "resolved": 0.059,
+            "wrong_sign": 0.007
+          },
+          "cr1_t": {
+            "coverage": 0.971,
+            "resolved": 0.044,
+            "wrong_sign": 0.0045
+          }
+        },
+        "C3": {
+          "true_difference": 0.0023325623258476647,
+          "declared": true,
+          "cr2_t": {
+            "coverage": 0.963,
+            "resolved": 0.049,
+            "wrong_sign": 0.012
+          },
+          "cr1_z": {
+            "coverage": 0.9385,
+            "resolved": 0.0685,
+            "wrong_sign": 0.017
+          },
+          "cr1_t": {
+            "coverage": 0.9535,
+            "resolved": 0.0525,
+            "wrong_sign": 0.012
+          }
+        },
+        "C0": {
+          "true_difference": 0.007119233992903262,
+          "declared": false,
+          "cr2_t": {
+            "coverage": 0.937,
+            "resolved": 0.0725,
+            "wrong_sign": 0.006
+          },
+          "cr1_z": {
+            "coverage": 0.9145,
+            "resolved": 0.096,
+            "wrong_sign": 0.008
+          },
+          "cr1_t": {
+            "coverage": 0.9335,
+            "resolved": 0.0835,
+            "wrong_sign": 0.007
+          }
+        }
+      }
+    },
+    "S2": {
+      "s_u": 1.25,
+      "contrasts": {
+        "C1": {
+          "true_difference": -0.039326662153725156,
+          "declared": true,
+          "cr2_t": {
+            "coverage": 0.902,
+            "resolved": 0.1255,
+            "wrong_sign": 0.0065
+          },
+          "cr1_z": {
+            "coverage": 0.8725,
+            "resolved": 0.1635,
+            "wrong_sign": 0.0105
+          },
+          "cr1_t": {
+            "coverage": 0.8915,
+            "resolved": 0.1375,
+            "wrong_sign": 0.007
+          }
+        },
+        "C2": {
+          "true_difference": -0.0013902691401892486,
+          "declared": true,
+          "cr2_t": {
+            "coverage": 0.9685,
+            "resolved": 0.0285,
+            "wrong_sign": 0.0185
+          },
+          "cr1_z": {
+            "coverage": 0.9445,
+            "resolved": 0.0495,
+            "wrong_sign": 0.0345
+          },
+          "cr1_t": {
+            "coverage": 0.9635,
+            "resolved": 0.033,
+            "wrong_sign": 0.0225
+          }
+        },
+        "C3": {
+          "true_difference": 0.024245327908339,
+          "declared": true,
+          "cr2_t": {
+            "coverage": 0.941,
+            "resolved": 0.1095,
+            "wrong_sign": 0.002
+          },
+          "cr1_z": {
+            "coverage": 0.912,
+            "resolved": 0.1465,
+            "wrong_sign": 0.0025
+          },
+          "cr1_t": {
+            "coverage": 0.931,
+            "resolved": 0.1205,
+            "wrong_sign": 0.002
+          }
+        },
+        "C0": {
+          "true_difference": -0.028586878808305904,
+          "declared": false,
+          "cr2_t": {
+            "coverage": 0.8835,
+            "resolved": 0.08,
+            "wrong_sign": 0.021
+          },
+          "cr1_z": {
+            "coverage": 0.8515,
+            "resolved": 0.108,
+            "wrong_sign": 0.025
+          },
+          "cr1_t": {
+            "coverage": 0.874,
+            "resolved": 0.0845,
+            "wrong_sign": 0.021
+          }
+        }
+      }
+    }
+  },
+  "summary_declared": {
+    "cr2_t": {
+      "coverage_min": 0.9015,
+      "coverage_max": 0.9755,
+      "wrong_sign_max": 0.0185
+    },
+    "cr1_z": {
+      "coverage_min": 0.8715,
+      "coverage_max": 0.9545,
+      "wrong_sign_max": 0.0345
+    },
+    "cr1_t": {
+      "coverage_min": 0.8915,
+      "coverage_max": 0.971,
+      "wrong_sign_max": 0.0225
+    }
+  },
+  "replay_matches_archived_cr2": true,
+  "minutes": 1.328183360894521
+}

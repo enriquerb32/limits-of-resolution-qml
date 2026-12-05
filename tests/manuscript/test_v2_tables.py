@@ -399,7 +399,7 @@ def test_abstract_claims() -> None:
     # numbers moved from the abstract to the body in the readability pass
     in_text(
         MAIN_TEXT,
-        "In the precipitation benchmark (\\Cref{sec:casestudy}), with 533 test cases, "
+        "In the precipitation benchmark of \\Cref{sec:casestudy}, with 533 test cases, "
         "this sampling error is about 0.024",
         "4-qubit variational circuit",
         "covers at 0.935--0.975",
@@ -470,9 +470,9 @@ def test_auc_correlations_in_text() -> None:
     ):
         assert claim in supp, claim
     for claim in (
-        "On the 516 validation rows of the precipitation benchmark (36.6\\,\\% wet)",
+        "The same limit applies to the validation set. On its 516 rows (36.6\\,\\% wet)",
         "a standard error of about 0.025",
-        "two configurations is 0.030--0.048 AUC",
+        "two configurations would need to differ by an estimated 0.030--0.048 AUC",
     ):
         assert claim in text, claim
 

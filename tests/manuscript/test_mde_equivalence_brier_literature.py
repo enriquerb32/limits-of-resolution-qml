@@ -103,7 +103,7 @@ def test_moved_tables_and_summary() -> None:
     assert status["Random Forest above LSTM+QNN"] == "Metric-dependent (not resolved)"
     in_text(
         MAIN_TEXT,
-        "our verdicts are statements about these models as trained",
+        "Verdicts concern the models as trained",
         "just below the 0.78--0.91 measured on the precipitation benchmark",
     )
     # the full protocol and the plan template live in the repository, cited from Table 1 and the supplement
@@ -193,7 +193,11 @@ def test_interface_holm() -> None:
         ps = sorted(v[metric]["p_cr2"] for v in inter.values())
         assert all(p >= 0.05 / (8 - i) for i, p in enumerate(ps[:1])), metric  # the first Holm step fails
         assert not any(v[metric]["resolved_holm"] for v in inter.values()), metric
-    in_text(MAIN_TEXT, "Neither difference survives the Holm correction")
+    in_text(
+        MAIN_TEXT,
+        "neither survives the Holm correction",
+        "The MDEs of these comparisons are 0.010--0.019 AUC pooled and 0.016--0.032 within stations",
+    )
     in_text(SUPP_TEXT, "none passes on either metric")
 
 
@@ -268,8 +272,9 @@ def test_literature_table() -> None:
         assert c["checked_against"].startswith("published") == (marks[key] == "P"), key
     in_text(
         MAIN_TEXT,
-        "Both choices narrow the intervals, favoring a claim of similarity judged by its margin, though a higher "
-        "correlation would narrow them further",
+        "Both choices narrow the intervals compared with a lower correlation or a single test set, which favors a "
+        "claim of similarity judged by its margin",
+        "correlations measured on the precipitation benchmark would narrow them further",
         "four of the five studies report per-model uncertainties",
         "and $\\pm0.020$ to $\\pm0.046$ in the worst case of rounding",
     )
@@ -329,8 +334,10 @@ def test_cancellation_simulation_claims() -> None:
     assert e62["FROZEN_RANDOM-LSTM_QNN"]["resolved_floor"] and e62["RF-QTL_FIXED"]["resolved_floor"]
     in_text(
         MAIN_TEXT,
-        "with a cluster/iid ratio of 0.72 or less, it covers at only 0.78--0.90",
-        "not a validated replacement: a low ratio can be legitimate",
+        "with a cluster/iid ratio of 0.72 or less (a ratio observed in our archived analysis), "
+        "it covers at only 0.78--0.90",
+        "The warning threshold, 0.71, is the 5th percentile of the ratio with independent cases on this design",
+        "not a decision rule or a validated replacement: a low ratio can be legitimate",
     )
     in_text(
         SUPP_TEXT,
@@ -350,7 +357,7 @@ def test_cancellation_simulation_claims() -> None:
 def test_protocol_as_main_contribution() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     assert (
-        "From stored predictions, labels, cluster identifiers and training seeds, \\texttt{benchres} computes"
+        "The package works from stored predictions, labels, cluster identifiers and training seeds. It computes"
         in abstract
     )
     in_text(

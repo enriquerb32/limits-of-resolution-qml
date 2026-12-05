@@ -1,0 +1,65 @@
+"""CR1 with a normal reference on the external benchmark (exp86): text, table and replay of the archived CR2."""
+
+from __future__ import annotations
+
+import json
+from decimal import ROUND_HALF_UP, Decimal
+
+from _archive import MAIN_TEXT, RES, SUPP_TEXT, in_text
+
+R = json.loads((RES / "local_exp86_external_cr1z.json").read_text(encoding="utf-8"))
+ARCHIVED = json.loads((RES / "json" / "results_exp65_external_v2_score.json").read_text(encoding="utf-8"))
+DECLARED = ("C1", "C2", "C3")
+
+
+def _r(x: float, q: str = "0.001") -> str:
+    return str(Decimal(repr(x)).quantize(Decimal(q), ROUND_HALF_UP))
+
+
+def test_replay_reproduces_the_archived_cr2() -> None:
+    assert R["replay_matches_archived_cr2"]
+    for name, sc in R["scenarios"].items():
+        for c, v in sc["contrasts"].items():
+            want = ARCHIVED["scenarios"][name]["contrasts"][c]["cr2"]
+            for k in ("coverage", "resolved", "wrong_sign"):
+                assert v["cr2_t"][k] == want[k], (name, c, k)
+
+
+def test_numbers_in_text() -> None:
+    s = R["summary_declared"]
+    z, cr2 = s["cr1_z"], s["cr2_t"]
+    assert (_r(z["coverage_min"], "0.01"), _r(z["coverage_max"], "0.01")) == ("0.87", "0.95")
+    assert (_r(z["coverage_min"]), _r(z["coverage_max"])) == ("0.872", "0.955")
+    assert (_r(cr2["coverage_min"]), _r(cr2["coverage_max"])) == ("0.902", "0.976")
+    assert _r(z["wrong_sign_max"]) == "0.035" and _r(cr2["wrong_sign_max"]) == "0.019"  # 3.5 % and 1.9 %
+    # "2--3 points of coverage": CR2 minus CR1-z over the declared contrasts
+    gain = [
+        sc["contrasts"][c]["cr2_t"]["coverage"] - sc["contrasts"][c]["cr1_z"]["coverage"]
+        for sc in R["scenarios"].values()
+        for c in DECLARED
+    ]
+    assert min(gain) >= 0.015 and max(gain) <= 0.035
+    # "nearly halves the worst rate of wrong signs"
+    assert 0.45 <= cr2["wrong_sign_max"] / z["wrong_sign_max"] <= 0.6
+    in_text(
+        MAIN_TEXT,
+        "CR1 with a normal reference covered at 0.87--0.95, below CR2",
+        "CR1-$z$ covered the true difference at 0.87--0.95 in the main contrasts and picked the worse model "
+        "in up to 3.5\\,\\% of test sets",
+        "added at review, not in the deposited record",
+    )
+    in_text(SUPP_TEXT, "CR1-$z$ covered at 0.872--0.955 and picked the wrong sign in up to 3.5\\,\\% of test sets")
+
+
+def test_supplement_table() -> None:
+    tab = SUPP_TEXT.split("\\label{tab:external-cr1z}")[1].split("\\end{table}")[0]
+    rows = [r for r in tab.split("\\\\") if "&" in r and "Sc." not in r and "Coverage" not in r]
+    assert len(rows) == 12
+    i = 0
+    for name in ("S0", "S1", "S2"):
+        for c in ("C1", "C2", "C3", "C0"):
+            v = R["scenarios"][name]["contrasts"][c]
+            cells = [x.strip() for x in rows[i].split("&")][2:]
+            want = [_r(v[m][k]) for k in ("coverage", "wrong_sign") for m in ("cr2_t", "cr1_z", "cr1_t")]
+            assert cells == want, (name, c)
+            i += 1

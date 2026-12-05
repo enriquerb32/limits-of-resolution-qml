@@ -43,7 +43,7 @@ def test_claims() -> None:
     assert "largest difference between $p$-values 0.013" in SUPP_TEXT  # moved to S4.2 in the restructuring
     floored = R["contrasts"]["RF-XGB"]["within"]["p_always_floored"]
     assert round(floored, 3) == 0.051
-    assert "the within-station $p$-value would be 0.051" in MAIN_TEXT
+    assert "its within-station $p$-value would be 0.051" in MAIN_TEXT
     assert "($p$ from 0.020 to 0.051)" in SUPP_TEXT
     nt = R["normal_theory"]
     assert round(nt["nu"], 1) == 15.9 and round(nt["q05_se_ratio"], 2) == 0.70
