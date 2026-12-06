@@ -67,9 +67,9 @@ def test_mde_ci_and_tost_in_text() -> None:
     in_text(
         MAIN_TEXT,
         "the power at the reported MDE would be 0.44 and 0.96",
-        "spans from $0.74\\times$ to $1.52\\times$ its point estimate",
+        "spans from $0.74\\times$ to $1.52\\times$ the point estimate",
     )
-    in_text(SUPP_TEXT, "0.74--1.52 times the point MDE", "0.45--1.44 times the point MDE", "would be 0.44 or 0.96")
+    in_text(SUPP_TEXT, "0.74--1.52 times the point MDE", "0.45--1.44 times the point MDE", "would then be 0.44 or 0.96")
     qnn = [v for k, v in E57["tost"].items() if k.endswith("LSTM_QNN")]
     assert (round(min(v["p_tost"] for v in qnn), 2), round(max(v["p_tost"] for v in qnn), 2)) == (0.11, 0.39)
     assert (round(min(v["smallest_margin"] for v in qnn), 3), round(max(v["smallest_margin"] for v in qnn), 3)) == (
@@ -195,7 +195,7 @@ def test_interface_holm() -> None:
         assert not any(v[metric]["resolved_holm"] for v in inter.values()), metric
     in_text(
         MAIN_TEXT,
-        "neither survives the Holm correction",
+        "Neither survives the Holm correction",
         "The MDEs of these comparisons are 0.010--0.019 AUC pooled and 0.016--0.032 within stations",
     )
     in_text(SUPP_TEXT, "none passes on either metric")
@@ -275,8 +275,8 @@ def test_literature_table() -> None:
         "Both choices narrow the intervals compared with a lower correlation or a single test set, which favors a "
         "claim of similarity judged by its margin",
         "correlations measured on the precipitation benchmark would narrow them further",
-        "four of the five studies report per-model uncertainties",
-        "and $\\pm0.020$ to $\\pm0.046$ in the worst case of rounding",
+        "Four of the five studies report per-model uncertainties",
+        "In the worst case of rounding of AUCs printed with two decimals, they are $\\pm0.020$ to $\\pm0.046$",
     )
     w = next(c for c in e60["contrasts"] if c["key"] == "wu2021_tth")
     w_one = w["se_0.75"] * (w["n_sets"] ** 0.5)
@@ -290,10 +290,12 @@ def test_literature_table() -> None:
     )
     in_text(
         MAIN_TEXT,
-        "margins of $\\pm0.010$ to $\\pm0.040$ AUC ($\\pm0.015$ to $\\pm0.046$ with a correlation of 0.5",
+        "margins of $\\pm0.010$ to $\\pm0.040$ AUC. With a correlation of 0.5, the margins are $\\pm0.015$ "
+        "to $\\pm0.046$",
         "In two of them the interval excludes zero in favor of the classical model at a correlation of 0.75",
         "we screened 18 QML studies",
-        "Of the 14 binary-classification studies, 5 (four of them in particle physics)",
+        "Of the 14 binary-classification studies, 5 print a held-out test size and a quantum and a "
+        "classical test AUC for the same setting. Four of the five are in particle physics",
         "the smallest margins compatible with equivalence would be about $\\pm0.010$ to $\\pm0.040$ AUC",
         "none of the eight comparisons reports an interval",
     )
@@ -334,10 +336,10 @@ def test_cancellation_simulation_claims() -> None:
     assert e62["FROZEN_RANDOM-LSTM_QNN"]["resolved_floor"] and e62["RF-QTL_FIXED"]["resolved_floor"]
     in_text(
         MAIN_TEXT,
-        "with a cluster/iid ratio of 0.72 or less (a ratio observed in our archived analysis), "
-        "it covers at only 0.78--0.90",
+        "with a cluster/iid ratio of 0.72 or less, a ratio observed in our archived analysis, it covers "
+        "at only 0.78--0.90",
         "The warning threshold, 0.71, is the 5th percentile of the ratio with independent cases on this design",
-        "not a decision rule or a validated replacement: a low ratio can be legitimate",
+        "not a decision rule or a validated replacement. A low ratio can be legitimate",
     )
     in_text(
         SUPP_TEXT,

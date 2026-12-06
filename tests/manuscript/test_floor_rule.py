@@ -27,9 +27,9 @@ def test_floor_trigger() -> None:
         "The warning threshold is the 5th percentile of the ratio simulated on the design with independent cases: "
         "here 0.71, derived after CR2 was fixed. For the EUPPBench frost forecasts, the rule, not this value, was "
         "deposited in advance, and it gave 0.825 pooled and 0.820 within stations.",
-        "replaces the CR2 standard error with the DeLong one (the \\emph{DeLong floor}). The floor is a diagnostic, "
-        "not a decision rule or a validated replacement: a low ratio can be legitimate, and DeLong can also "
-        "underestimate under dependence",
+        "replaces the CR2 standard error with the DeLong one (the \\emph{DeLong floor}). The floor is a "
+        "diagnostic, not a decision rule or a validated replacement. A low ratio can be legitimate, and "
+        "DeLong can also underestimate under dependence",
         "Report a clustered standard error far below the independent one as a warning, with the larger as a "
         "sensitivity check",
     )
@@ -38,7 +38,10 @@ def test_floor_trigger() -> None:
     protocol = (ROOT / "docs" / "protocol.md").read_text(encoding="utf-8")
     assert "a\n   ratio of 0.71 or less, the 5th percentile of the ratio in simulations" in protocol
     assert "This is a diagnostic, not a validated\n   replacement:" in protocol
-    in_text(SUPP_TEXT, "0.708 in 20{,}000 replications (median 0.975; 1st and 10th percentiles 0.61 and 0.76)")
+    in_text(
+        SUPP_TEXT,
+        "0.708 in 20{,}000 replications. The median is 0.975, and the 1st and 10th percentiles are 0.61 and 0.76",
+    )
 
 
 def test_floor_operating_characteristics() -> None:
@@ -115,7 +118,7 @@ def test_section_openings_and_literature_table() -> None:
         MAIN_TEXT,
         "CR2 covered the true difference across the three model comparisons at 0.90--0.98, whereas "
         "DeLong covered it at only 0.51--0.89",
-        "CR2 with 19 clusters is far more reliable than an interval that assumes independent rows, but it is not exact",
+        "CR2 with 19 clusters is far more reliable than an interval that assumes independent rows. But it is not exact",
     )
     lit = SUPP_TEXT.split("\\label{tab:literature}")[1].split("\\end{table}")[0]
     assert "adjustbox" not in lit and "\\begin{tabularx}{\\textwidth}" in lit  # legible at text size, not scaled
@@ -133,7 +136,7 @@ def test_claim_wording() -> None:
         "Nothing in our reporting protocol is specific to precipitation",
         "so the plan pre-specifies the new runs but is not a blind confirmation",
         "\\emph{protocol and its software}",
-        "simulations of the study's own test set and of other numbers of clusters and rows",
+        "simulate the study's own test set and other numbers of clusters and rows",
     )
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0].replace("\\\\ ", " ")
     assert (

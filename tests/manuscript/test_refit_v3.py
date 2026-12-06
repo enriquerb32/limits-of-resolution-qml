@@ -248,7 +248,7 @@ def test_supplement_brier_table() -> None:
         MAIN_TEXT,
         "The resulting Brier skill scores are $-0.006$ to $-0.047$",
         "(CR2 $p=0.002\\text{--}0.048$)",
-        "in uncorrected secondary comparisons, the difference is resolved for four of them",
+        "In uncorrected secondary comparisons, the difference is resolved for four of them",
     )
 
 
@@ -333,7 +333,7 @@ def test_teacher_table() -> None:
         "No head, the circuit included, recovered 90\\,\\% of the oracle's margin above chance",
         "even on a signal of its own form, the test cannot serve as a positive control",
     )
-    in_text(SUPP_TEXT, "none of the 50 head--configuration pairs met the criterion")
+    in_text(SUPP_TEXT, "None of the 50 head--configuration pairs met the criterion")
 
 
 # ------------------------------------------------------------------ running text
@@ -376,7 +376,7 @@ def test_running_text_numbers() -> None:
     ) == (0.016, 0.039)
     in_text(
         MAIN_TEXT,
-        "0.010--0.019 among LSTM-based models (under independence, 0.010--0.029 over all",
+        "0.010--0.019 among LSTM-based models. Under independence, it is 0.010--0.029 over all",
         "it is 0.016--0.039.",
     )
     inter = fam["interface"]
@@ -428,14 +428,14 @@ def test_joint_holm_sensitivity() -> None:
     assert round(fam["interface"]["FOURIER_FULL1-LSTM_QNN"]["p_joint"], 3) == 0.116 and round(0.05 / 8, 3) == 0.006
     in_text(
         MAIN_TEXT,
-        "its joint $p$-value of 0.020 exceeds the first Holm threshold of $0.05/3 = 0.017$",
+        "the joint $p$-value of 0.020 exceeds the first Holm threshold of $0.05/3 = 0.017$",
         "guarantees a family-wise error rate of at most $2\\alpha$",
     )
     in_text(
         SUPP_TEXT,
         "The smallest joint $p$-values are 0.020 for Random Forest against XGBoost (first Holm "
-        "threshold 0.017), 0.063 for Random Forest against \\texttt{LSTM+QNN}, and 0.116 for Full Fourier-1 "
-        "against the circuit (threshold 0.006)",
+        "threshold 0.017) and 0.063 for Random Forest against \\texttt{LSTM+QNN}. For Full Fourier-1 "
+        "against the circuit, it is 0.116 (threshold 0.006)",
     )
 
 
@@ -459,7 +459,7 @@ def test_corrected_interpretations() -> None:
         assert gone not in MAIN_TEXT, gone
     in_text(
         MAIN_TEXT,
-        "never above a Fourier control, and below \\texttt{Full Fourier-1} in all 10",
+        "never above a Fourier control. It was resolved below \\texttt{Full Fourier-1} in all 10",
         "As trained: resolved before Holm only. Procedure: not resolved",
     )
     w = [v["within"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
@@ -475,7 +475,7 @@ def test_corrected_interpretations() -> None:
     in_text(MAIN_TEXT, "0.032--0.043 AUC pooled and 0.038--0.059 within stations")
     adv = {k: -min(v[k]["ci_cr2"][0] for v in A3["families"]["interface"].values()) for k in ("pooled", "within")}
     assert (round(adv["pooled"], 3), round(adv["within"], 3)) == (0.015, 0.021)
-    in_text(MAIN_TEXT, "of at most 0.015 AUC on the pooled metric and 0.021 within stations")
+    in_text(MAIN_TEXT, "of at most 0.015 AUC pooled and 0.021 within stations")
     in_text(MAIN_TEXT, "the MDE on the pooled AUC is 0.010--0.027", "On the within-station AUC it is 0.016--0.039")
 
 

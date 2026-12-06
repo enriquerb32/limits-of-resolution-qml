@@ -403,7 +403,7 @@ def test_abstract_claims() -> None:
         "this sampling error is about 0.024",
         "4-qubit variational circuit",
         "covers at 0.935--0.975",
-        "as little as 0.845 with a prevalence dipole between stations",
+        "With a prevalence dipole between stations, it covers as little as 0.845",
     )
     words = re.sub(r"\$[^$]*\$", "X", abstract.split("\\bigskip")[0]).split()
     assert len(words) <= 300, len(words)  # MLST: "should not normally be more than 300 words"
@@ -462,7 +462,7 @@ def test_auc_correlations_in_text() -> None:
     text = MAIN_TEXT
     supp = SUPP_TEXT
     for claim in (  # per-pair values in S; M keeps the range and the comparison
-        "0.78 for Random Forest and \\texttt{LSTM+QNN}, 0.86",
+        "0.78 for Random Forest and \\texttt{LSTM+QNN}. It is 0.86",
         "0.91 for the two tree ensembles",
         "gives 0.045 and 0.036",
         "empirical MDEs of 0.046 and 0.035",
@@ -472,7 +472,7 @@ def test_auc_correlations_in_text() -> None:
     for claim in (
         "The same limit applies to the validation set. On its 516 rows (36.6\\,\\% wet)",
         "a standard error of about 0.025",
-        "two configurations would need to differ by an estimated 0.030--0.048 AUC",
+        "two configurations would need to differ by about 0.030--0.048 AUC",
     ):
         assert claim in text, claim
 
@@ -502,14 +502,14 @@ def test_first_panel_reproduces_partition_and_labels() -> None:
     assert panel["n"] == [2332, 516, 529]  # archived panel; the causal panel of the refit has 533 test windows
     text = MAIN_TEXT
     assert (
-        "training spans 1938--1996 (2{,}332 cases), validation spans 1997--2007 (516 cases), and the test set "
+        "Training spans 1938--1996 (2{,}332 cases), validation spans 1997--2007 (516 cases), and the test set "
         "spans 2008--2026 (533 cases," in text
     )
     assert "$P_{60}=\\qty{29.9}{\\milli\\meter}$" in text
     assert Printed(29.9, 1).matches(panel["p60"])
     assert Printed(40.6, 1).matches(100 * panel["prevalence"])
     assert Printed(40.7, 1).matches(100 * A3["n_pos"] / A3["n_test"])
-    assert "(533 cases, of which 40.7\\,\\% are wet)" in text
+    assert "(533 cases, 40.7\\,\\% wet)" in text
     a_b = A3["stations"]["Alicante"]["n"] + A3["stations"]["Barcelona"]["n"]
     assert Printed(82.7, 1).matches(100 * a_b / A3["n_test"]) and "82.7\\,\\% of the test cases" in text
 

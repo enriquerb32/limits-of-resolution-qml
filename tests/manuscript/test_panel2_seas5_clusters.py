@@ -31,7 +31,9 @@ def test_ratio_shares_in_main_text() -> None:
     assert round(100 * max(r["p_ratio_le_0_59"] for r in k19), 1) == 1.2
     assert round(100 * max(r["p_ratio_le_0_72"] for r in k19), 1) == 5.8
     in_text(
-        SUPP_TEXT, "is at most 0.012 in every setting with 19 years, and with a ratio $\\le0.72$ at most 0.058"
+        SUPP_TEXT,
+        "In every setting with 19 years, at most 0.012 of replications have a ratio $\\le0.59$, and at "
+        "most 0.058 a ratio $\\le0.72$",
     )  # in S
     assert "as low as 0.60 or 0.72 in more than 1.2" not in MAIN_TEXT
 
@@ -61,7 +63,7 @@ def test_p60_period() -> None:
     in_text(
         SUPP_TEXT,
         "Barcelona March 1924, Valencia November 1937, Alicante October 1938, San Javier August 1944",
-        "all from data up to 1996",
+        "come from data up to 1996",
     )
     assert "all from 1938--1996" not in SUPP_TEXT
 
@@ -317,7 +319,8 @@ def test_clusters_rows_claims() -> None:
     assert _fit("iid")[1] <= 0 or _fit("iid")[0] / _fit("iid")[1] > 1000  # no cluster term with independent cases
     in_text(
         MAIN_TEXT,
-        "The fitted crossover is about 110 rows per cluster under year$\\times$station effects, and 290--460 rows",
+        "The fitted crossover is about 110 rows per cluster under year$\\times$station effects. Under "
+        "scorer-specific or autocorrelated year effects, it is 290--460 rows",
         "Across all 128 simulated designs, CR2 maintains 0.930--0.967 coverage "
         "and a 3.3--7.0\\,\\% false-positive rate",
         "DeLong, by contrast, produces up to 17.6\\,\\% false positives",
@@ -358,7 +361,7 @@ def test_panel2_truncation() -> None:
     in_text(
         SUPP_TEXT,
         "Two of them (Almería, May and June 2020), however, are eligible only because",
-        "($p\\ge0.108$), so no verdict changes",
+        "($p\\ge0.108$). No verdict changes",
     )
     in_text(
         SUPP_TEXT,

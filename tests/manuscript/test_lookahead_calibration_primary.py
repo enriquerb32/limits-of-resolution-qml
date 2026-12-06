@@ -73,7 +73,7 @@ def test_label_completeness_and_p60_set() -> None:
     in_text(
         SUPP_TEXT,
         "2{,}847 labeled months up to 1996",
-        "Alicante 699, Barcelona 809, San Javier 629, Valencia 710",
+        "Alicante 699, Barcelona 809, San Javier 629 and Valencia 710",
         "all 528 labeled validation months",
     )
 
@@ -154,7 +154,7 @@ def test_primary_calibration_claims() -> None:
     df = {round(r["mean_df_bm"], 1) for r in C48["rows"] if r["mask"] == "real"}
     assert df == {15.9}
     in_text(MAIN_TEXT, "covers at 0.935--0.975", "$\\nu=15.9$")
-    in_text(SUPP_TEXT, "is at most 0.012 in every setting with 19 years")  # in S
+    in_text(SUPP_TEXT, "In every setting with 19 years, at most 0.012 of replications have a ratio $\\le0.59$")  # in S
 
 
 def test_two_year_clusters() -> None:
@@ -382,7 +382,7 @@ def test_external_benchmark() -> None:
     in_text(
         MAIN_TEXT,
         "4.4 to 6.6 times larger than the DeLong standard error",
-        "not resolved ($[-0.016,+0.049]$, with $\\nu=13.5$",
+        "not resolved ($[-0.016,+0.049]$). The effective degrees of freedom are $\\nu=13.5$",
         "DeLong declares this difference resolved ($[+0.012,+0.021]$)",
     )
     assert "wrong sign in 16" not in MAIN_TEXT

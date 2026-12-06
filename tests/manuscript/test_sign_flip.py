@@ -40,7 +40,7 @@ def test_table() -> None:
 def test_claims() -> None:
     assert R["changed_by_sign_flip"] == [] and R["changed_by_always_flooring"] == ["RF-XGB/within"]
     assert round(R["max_abs_p_difference"], 3) == 0.013
-    assert "largest difference between $p$-values 0.013" in SUPP_TEXT  # moved to S4.2 in the restructuring
+    assert "largest difference between their $p$-values is 0.013" in SUPP_TEXT  # moved to S4.2 in the restructuring
     floored = R["contrasts"]["RF-XGB"]["within"]["p_always_floored"]
     assert round(floored, 3) == 0.051
     assert "its within-station $p$-value would be 0.051" in MAIN_TEXT
@@ -49,8 +49,8 @@ def test_claims() -> None:
     assert round(nt["nu"], 1) == 15.9 and round(nt["q05_se_ratio"], 2) == 0.70
     assert round(nt["coverage"]["0.72"], 2) == 0.83 and round(nt["coverage"]["0.59"], 2) == 0.75
     # moved to the supplement in the 2026-12-04 cuts; the main text keeps the conclusion
-    assert "but 0.83 in the samples in which the standard error is at most 0.72 times its true value" in SUPP_TEXT
-    assert "as any $t$ interval does when its standard error comes out small" in MAIN_TEXT
+    assert "but 0.83 when the standard error is at most 0.72 times its true value" in SUPP_TEXT
+    assert "covers at only 0.78--0.90. Any $t$ interval does so when its standard error comes out small" in MAIN_TEXT
     ind = table_rows(SUPP, "tab:cancellation_sim")["Independent"]
     assert [numbers(c)[0].value for c in ind[3:5]] == [0.841, 0.740]
     assert "coverages of 0.841 and 0.740" in SUPP_TEXT

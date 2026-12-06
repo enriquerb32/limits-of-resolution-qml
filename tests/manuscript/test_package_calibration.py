@@ -35,7 +35,7 @@ def test_agrees_with_exp71_and_exp48() -> None:
     assert len(pairs) == 60 and sum(x > 1.96 for x in z) == 4 and max(z) < 3
     assert max(abs(p - q) for p, q in pairs) <= 0.013
     in_text(
-        SUPP_TEXT, "by at most 0.013 (60 comparisons, of which 4 differ by more than 1.96 Monte Carlo standard errors"
+        SUPP_TEXT, "by at most 0.013. Of the 60 comparisons, 4 differ by more than 1.96 Monte Carlo standard errors"
     )
     for r in R["pooled"]["rows"]:
         b = next(x for x in E48 if x["mask"] == "real" and x["scenario"] == r["scenario"] and x["delta"] == r["delta"])
@@ -57,6 +57,6 @@ def test_claims() -> None:
         for rows in (one, two)
     ]
     assert [round(p, 2) for p in power] == [0.28, 0.22]
-    in_text(SUPP_TEXT, "the power at a difference of 0.02 with independent years falls from 0.28 to 0.22")
+    in_text(SUPP_TEXT, "The power at a difference of 0.02 with independent years falls from 0.28 to 0.22")
     for label in ("app:fewclusters", "tab:years_needed"):
         assert label in SUPP_TEXT.split("\\label{tab:deviations}")[1].split("\\end{table}")[0]

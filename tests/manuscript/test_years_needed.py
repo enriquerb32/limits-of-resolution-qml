@@ -41,7 +41,7 @@ def test_claims() -> None:
     lstm, qnn = y["RF-PureLSTM"], y["PureLSTM-LSTM_QNN"]
     assert (lstm["0.02"]["point"], lstm["0.01"]["point"]) == (34, 128)
     assert (qnn["0.02"]["point"], qnn["0.01"]["point"]) == (17, 60)
-    assert "would take about 34 test years instead of 19, and a difference of 0.01 about 128" in MAIN_TEXT
+    assert "would take about 34 test years instead of 19. A difference of 0.01 would take about 128" in MAIN_TEXT
     assert "Between the LSTM and \\texttt{LSTM+QNN}, the numbers are 17 and 60" in MAIN_TEXT
     # "uncertain by a factor of about two"
     for v in (lstm, qnn):
