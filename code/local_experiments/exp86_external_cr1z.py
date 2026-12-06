@@ -2,7 +2,7 @@
 """
 exp86_external_cr1z.py - external benchmark v2: CR1 with a normal reference, on the same small test sets
 ========================================================================================================
-Not in the deposited record (audit/prediction_external_v2.txt); added after the results, at review, so it is
+Not in the deposited record (audit/prediction_external_v2.txt); added after the results, so it is
 secondary. It answers whether the cluster-robust practice of earlier clustered-AUC work (CR1, the G/(G-1)
 sandwich of Obuchowski 1997, with a normal reference, as in Obuchowski 1997 and Hong et al.) already suffices with
 19 cells, or whether the small-sample correction of CR2 with Bell-McCaffrey degrees of freedom matters.
@@ -11,7 +11,7 @@ It replays the 2,000 small test sets per scenario of exp65 --step score exactly:
 checked against the truth file), same generator seed (3002), same draws in the same order. For every test set it
 scores, for each contrast:
   * CR2 with t(nu_BM)       - the primary procedure; its coverage must equal the archived score file (checked);
-  * CR1 with z (1.96)       - the comparator asked for at review;
+  * CR1 with z (1.96)       - the comparator of earlier clustered-AUC work;
   * CR1 with t(K-1)         - the CR1 of the calibration simulations (supplement, fewclusters table), for context.
 
   python code/local_experiments/exp86_external_cr1z.py      (writes results/local_exp86_external_cr1z.json)

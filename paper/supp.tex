@@ -1178,32 +1178,36 @@ S2 & C1 & $-0.039$ & 0.902 & 0.510 & 0.126 & 0.619 & 0.007 & 0.066 & 2.53 & 0.07
 
 \emph{CR1 with a normal reference.} Earlier work on clustered, paired comparisons uses the CR1 standard error with a normal reference \citep{obuchowski1997,hong2026}. To separate the contribution of clustering from that of the small-sample correction, we replayed the same 2{,}000 test sets per scenario. They use the same deposited predictions, generator seed and draws, and the CR2 results reproduce \Cref{tab:external-v2} exactly. We added CR1 with $z=1.96$ and CR1 with $t_{K-1}$ (\path{exp86_external_cr1z.py}). This comparison is not in the deposited record; we added it after the analysis. Over the three declared contrasts, CR1-$z$ covered at 0.872--0.955 and picked the wrong sign in up to 3.5\,\% of test sets. CR2 reached 0.902--0.976 and 1.9\,\% (\Cref{tab:external-cr1z}). Clustering accounts for most of the gain over DeLong. The small-sample correction adds 2--3 points of coverage and nearly halves the worst rate of wrong signs.
 
+\emph{Jackknife and wild cluster bootstrap.} CR2 covered at only 0.90 in two of the declared contrasts. We therefore also replayed the same test sets with the two other small-sample procedures of the calibration simulations (\Cref{tab:primary_cal}): the delete-one-cell jackknife with $t_{K-1}$, and the studentized wild cluster bootstrap with Webb weights (\path{exp87_external_jackknife_wild.py}). This comparison is also outside the deposited record and was added after the analysis. Over the three declared contrasts, the jackknife covered at 0.905--0.980 and picked the wrong sign in up to 1.2\,\% of test sets, at the cost of resolving fewer differences. The wild bootstrap covered at 0.880--0.959, with up to 3.0\,\% wrong signs (\Cref{tab:external-cr1z}). Neither procedure lifts the lowest coverage much above 0.90.
+
 \begin{table}[htbp]
 \centering
-\caption{External benchmark v2, same small tests as \Cref{tab:external-v2}: coverage of the true difference and share resolved with the wrong sign. The procedures are CR2 with Bell--McCaffrey degrees of freedom (the primary procedure), CR1 with a normal reference (CR1-$z$) and CR1 with $t_{K-1}$. Added after the analysis, not in the deposited record (\protect\path{exp86_external_cr1z.py}).}
+\caption{External benchmark v2, same small tests as \Cref{tab:external-v2}: coverage of the true difference and share resolved with the wrong sign. The procedures are CR2 with Bell--McCaffrey degrees of freedom (the primary procedure), CR1 with a normal reference (CR1-$z$), CR1 with $t_{K-1}$, the delete-one-cell jackknife with $t_{K-1}$ (JK) and the studentized wild cluster bootstrap with Webb weights (Wild). Added after the analysis, not in the deposited record (\protect\path{exp86_external_cr1z.py}, \protect\path{exp87_external_jackknife_wild.py}).}
 \label{tab:external-cr1z}
 {\small
-\begin{tabular}{@{}llcccccc@{}}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}llcccccccccc@{}}
 \toprule
-& & \multicolumn{3}{c}{Coverage} & \multicolumn{3}{c}{Wrong sign} \\
-Sc. & Contrast & CR2 & CR1-$z$ & CR1-$t_{K-1}$ & CR2 & CR1-$z$ & CR1-$t_{K-1}$ \\
+& & \multicolumn{5}{c}{Coverage} & \multicolumn{5}{c}{Wrong sign} \\
+\cmidrule(lr){3-7}\cmidrule(l){8-12}
+Sc. & Contrast & CR2 & CR1-$z$ & CR1-$t_{K-1}$ & JK & Wild & CR2 & CR1-$z$ & CR1-$t_{K-1}$ & JK & Wild \\
 \midrule
-S0 & C1 RF $-$ LR & 0.958 & 0.933 & 0.950 & 0.001 & 0.004 & 0.002 \\
-   & C2 XGB $-$ RF & 0.902 & 0.872 & 0.893 & 0.000 & 0.000 & 0.000 \\
-   & C3 MLP $-$ RF & 0.963 & 0.946 & 0.958 & 0.006 & 0.012 & 0.007 \\
-   & C0 RF(A) $-$ RF(B) & 0.965 & 0.947 & 0.960 & 0.002 & 0.003 & 0.002 \\
+S0 & C1 RF $-$ LR & 0.958 & 0.933 & 0.950 & 0.969 & 0.946 & 0.001 & 0.004 & 0.002 & 0.001 & 0.002 \\
+   & C2 XGB $-$ RF & 0.902 & 0.872 & 0.893 & 0.905 & 0.885 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 \\
+   & C3 MLP $-$ RF & 0.963 & 0.946 & 0.958 & 0.974 & 0.955 & 0.006 & 0.012 & 0.007 & 0.003 & 0.009 \\
+   & C0 RF(A) $-$ RF(B) & 0.965 & 0.947 & 0.960 & 0.965 & 0.956 & 0.002 & 0.003 & 0.002 & 0.002 & 0.003 \\
 \addlinespace
-S1 & C1 & 0.946 & 0.928 & 0.942 & 0.003 & 0.006 & 0.004 \\
-   & C2 & 0.976 & 0.955 & 0.971 & 0.004 & 0.007 & 0.005 \\
-   & C3 & 0.963 & 0.939 & 0.954 & 0.012 & 0.017 & 0.012 \\
-   & C0 & 0.937 & 0.915 & 0.934 & 0.006 & 0.008 & 0.007 \\
+S1 & C1 & 0.946 & 0.928 & 0.942 & 0.955 & 0.938 & 0.003 & 0.006 & 0.004 & 0.003 & 0.004 \\
+   & C2 & 0.976 & 0.955 & 0.971 & 0.980 & 0.959 & 0.004 & 0.007 & 0.005 & 0.004 & 0.006 \\
+   & C3 & 0.963 & 0.939 & 0.954 & 0.973 & 0.950 & 0.012 & 0.017 & 0.012 & 0.009 & 0.014 \\
+   & C0 & 0.937 & 0.915 & 0.934 & 0.947 & 0.930 & 0.006 & 0.008 & 0.007 & 0.004 & 0.007 \\
 \addlinespace
-S2 & C1 & 0.902 & 0.873 & 0.892 & 0.007 & 0.011 & 0.007 \\
-   & C2 & 0.969 & 0.945 & 0.964 & 0.019 & 0.035 & 0.023 \\
-   & C3 & 0.941 & 0.912 & 0.931 & 0.002 & 0.003 & 0.002 \\
-   & C0 & 0.884 & 0.852 & 0.874 & 0.021 & 0.025 & 0.021 \\
+S2 & C1 & 0.902 & 0.873 & 0.892 & 0.923 & 0.880 & 0.007 & 0.011 & 0.007 & 0.006 & 0.010 \\
+   & C2 & 0.969 & 0.945 & 0.964 & 0.978 & 0.953 & 0.019 & 0.035 & 0.023 & 0.012 & 0.030 \\
+   & C3 & 0.941 & 0.912 & 0.931 & 0.952 & 0.918 & 0.002 & 0.003 & 0.002 & 0.002 & 0.003 \\
+   & C0 & 0.884 & 0.852 & 0.874 & 0.899 & 0.866 & 0.021 & 0.025 & 0.021 & 0.016 & 0.022 \\
 \bottomrule
-\end{tabular}}
+\end{tabular}}}
 \end{table}
 
 \emph{v2 predictions.}

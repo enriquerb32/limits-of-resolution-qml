@@ -8,6 +8,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from _archive import MAIN_TEXT, RES, SUPP_TEXT, in_text
 
 R = json.loads((RES / "local_exp86_external_cr1z.json").read_text(encoding="utf-8"))
+JW = json.loads((RES / "local_exp87_external_jackknife_wild.json").read_text(encoding="utf-8"))
 ARCHIVED = json.loads((RES / "json" / "results_exp65_external_v2_score.json").read_text(encoding="utf-8"))
 DECLARED = ("C1", "C2", "C3")
 
@@ -17,12 +18,44 @@ def _r(x: float, q: str = "0.001") -> str:
 
 
 def test_replay_reproduces_the_archived_cr2() -> None:
-    assert R["replay_matches_archived_cr2"]
-    for name, sc in R["scenarios"].items():
-        for c, v in sc["contrasts"].items():
-            want = ARCHIVED["scenarios"][name]["contrasts"][c]["cr2"]
-            for k in ("coverage", "resolved", "wrong_sign"):
-                assert v["cr2_t"][k] == want[k], (name, c, k)
+    for replay in (R, JW):
+        assert replay["replay_matches_archived_cr2"]
+        for name, sc in replay["scenarios"].items():
+            for c, v in sc["contrasts"].items():
+                want = ARCHIVED["scenarios"][name]["contrasts"][c]["cr2"]
+                for k in ("coverage", "resolved", "wrong_sign"):
+                    assert v["cr2_t"][k] == want[k], (name, c, k)
+
+
+def test_jackknife_and_wild_in_text() -> None:
+    """exp87: every small test set is scored (no jackknife left a single class), and the printed ranges."""
+    for sc in JW["scenarios"].values():
+        for v in sc["contrasts"].values():
+            assert v["jackknife_single_class"] == 0
+            assert v["cr2_t"]["n"] == v["jackknife_t"]["n"] == v["wild_webb"]["n"] == 2000
+    s = JW["summary_declared"]
+    jk, wild, cr2 = s["jackknife_t"], s["wild_webb"], s["cr2_t"]
+    assert (_r(jk["coverage_min"]), _r(jk["coverage_max"]), _r(jk["wrong_sign_max"])) == ("0.905", "0.980", "0.012")
+    assert (_r(wild["coverage_min"]), _r(wild["coverage_max"]), _r(wild["wrong_sign_max"])) == ("0.880", "0.959", "0.030")
+    # "CR2 covered at only 0.90 in two of the declared contrasts"
+    low = [
+        (k, c) for k, sc in JW["scenarios"].items() for c in DECLARED if _r(sc["contrasts"][c]["cr2_t"]["coverage"], "0.01") == "0.90"
+    ]
+    assert len(low) == 2
+    # "at the cost of resolving fewer differences": the jackknife resolves less often than CR2 in every declared cell
+    assert all(
+        sc["contrasts"][c]["jackknife_t"]["resolved"] < sc["contrasts"][c]["cr2_t"]["resolved"]
+        for sc in JW["scenarios"].values()
+        for c in DECLARED
+    )
+    # "neither lifts the lowest coverage much above 0.90"
+    assert max(jk["coverage_min"], wild["coverage_min"]) - cr2["coverage_min"] < 0.01
+    in_text(
+        SUPP_TEXT,
+        "the jackknife covered at 0.905--0.980 and picked the wrong sign in up to 1.2\\,\\% of test sets",
+        "The wild bootstrap covered at 0.880--0.959, with up to 3.0\\,\\% wrong signs",
+    )
+    in_text(MAIN_TEXT, "neither the jackknife nor the wild cluster bootstrap lifted the lowest coverage much above 0.90")
 
 
 def test_numbers_in_text() -> None:
@@ -58,8 +91,9 @@ def test_supplement_table() -> None:
     i = 0
     for name in ("S0", "S1", "S2"):
         for c in ("C1", "C2", "C3", "C0"):
-            v = R["scenarios"][name]["contrasts"][c]
+            v = {**R["scenarios"][name]["contrasts"][c], **JW["scenarios"][name]["contrasts"][c]}
             cells = [x.strip() for x in rows[i].split("&")][2:]
-            want = [_r(v[m][k]) for k in ("coverage", "wrong_sign") for m in ("cr2_t", "cr1_z", "cr1_t")]
+            methods = ("cr2_t", "cr1_z", "cr1_t", "jackknife_t", "wild_webb")
+            want = [_r(v[m][k]) for k in ("coverage", "wrong_sign") for m in methods]
             assert cells == want, (name, c)
             i += 1
