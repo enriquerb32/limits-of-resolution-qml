@@ -1323,6 +1323,8 @@ Fourier-2 $-$ LSTM+QNN & $+0.0031$ & $+0.0041$ & 0.259 & $[-0.001,+0.007]$ (0.14
 
 These tables complete \Cref{M-sec:eupp}, as section 8 of the plan requires (\path{audit/plan_eupp.txt}). All come from the single run of \path{exp80_eupp_analysis.py} (\path{results/local_exp80_eupp_analysis.json}); \path{scripts/make_eupp_tables.py} prints the rows. Cases, clusters and intervals are as in \Cref{M-tab:eupp} unless stated. R: resolved. MD: metric-dependent. --: not resolved. $^{n}$: not equivalent within $\pm0.01$ AUC.
 
+\textbf{Question.} The benchmark paper used $t$ tests per station and lead time with a Benjamini--Hochberg correction. Our question is a different one: the difference over all stations.
+
 \textbf{Checks.} In the simulated design, CR2 covered close to nominal with independent weeks and undercovered with AR(1) weeks (\Cref{M-sec:eupp}). The cluster/iid ratios (CR1 over DeLong, as in Box~\ref{M-box:terms} of the main text) are 1.81--2.69, and CR2 over DeLong agrees to two decimals. They are far above the thresholds of the DeLong floor (0.825 pooled, 0.820 within stations), so the floor never applies. Every station has both classes.
 
 \textbf{Predictions.} P1 (median CR2/DeLong ratio above 1.5: 2.31), P2 (median MDE between 0.001 and 0.01: 0.0020) and P3 (a metric-dependent contrast: F2 and F3) held. So did P4 (DeLong excludes zero on both metrics, CR2 does not resolve: F2 and F3) and P5 (CR2 calibrated). Of the two expectations, which do not count as tests, E1 (F1 resolved) held and E2 (F5 not resolved) failed.

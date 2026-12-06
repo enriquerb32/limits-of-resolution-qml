@@ -70,6 +70,8 @@ def main():
                              sharex=True)
     for ax, metric, title in zip(axes, ('pooled', 'within'), ('Pooled AUC', 'Within-station AUC')):
         ax.axvspan(-MARGIN, MARGIN, color=BAND, lw=0, zorder=0)
+        for edge in (-MARGIN, MARGIN):  # thin dashed edges, so the side of the margin is visible without zooming
+            ax.axvline(edge, color=MUTED, lw=0.6, ls=(0, (3, 2)), zorder=1)
         ax.axvline(0, color=INK, lw=1.2, zorder=1)
         for yy, v in pos:
             d, cis = intervals(v[metric])
@@ -90,7 +92,7 @@ def main():
         t.set_fontweight('bold')
     axes[0].set_ylim(y + 0.4, 0.6)
     handles = [plt.Line2D([], [], color=c, lw=2, marker=m, ms=4.5, mec='#fcfcfb') for _, c, m in PROC]
-    handles.append(plt.Rectangle((0, 0), 1, 1, fc=BAND, ec='none'))
+    handles.append(plt.Rectangle((0, 0), 1, 1, fc=BAND, ec=MUTED, lw=0.6, ls=(0, (3, 2))))
     fig.legend(handles, [p[0] for p in PROC] + ['Margin ±0.01'], loc='lower center', bbox_to_anchor=(0.52, 1.0), ncol=2, frameon=False,
                fontsize=9.5, handlelength=2.2)
     fig.tight_layout()

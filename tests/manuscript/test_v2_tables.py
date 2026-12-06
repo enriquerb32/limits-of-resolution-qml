@@ -394,7 +394,7 @@ def test_abstract_claims() -> None:
     assert not any(v["verdict"] == "resolved" for v in fam["interface"].values())
     assert not any(v["verdict"] == "resolved" and v["pooled"]["delta"] > 0 for v in A3["vs_climatology"].values())
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    for claim in ("19 yearly clusters", "0.010--0.039 AUC", "quantum--classical benchmark"):
+    for claim in ("19 yearly clusters", "quantum--classical benchmark"):
         assert claim in abstract, claim
     # numbers moved from the abstract to the body in the readability pass
     in_text(

@@ -466,8 +466,8 @@ def test_corrected_interpretations() -> None:
     assert (round(min(w), 3), round(max(w), 3)) == (0.016, 0.039)
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     p = [v["pooled"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
-    assert (round(min(p + w), 3), round(max(p + w), 3)) == (0.010, 0.039)  # abstract: 0.010--0.039 over both metrics
-    assert "could detect were about 0.010--0.039 AUC per metric, unadjusted for multiplicity" in abstract
+    assert (round(min(p + w), 3), round(max(p + w), 3)) == (0.010, 0.039)  # pooled and within ranges of Sec. 6.4
+    assert "0.010--0.039" not in abstract and "On the within-station AUC it is 0.016--0.039" in MAIN_TEXT
     vc = {k: [v[k]["mde_cr2"] for v in A3["vs_climatology"].values()] for k in ("pooled", "within")}
     ranges = [round(f(vc[k]), 3) for k in ("pooled", "within") for f in (min, max)]
     assert ranges == [0.032, 0.043, 0.038, 0.059]
