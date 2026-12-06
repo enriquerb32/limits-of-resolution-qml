@@ -330,8 +330,7 @@ def test_teacher_table() -> None:
         "\\texttt{Fourier-2} is resolved above the circuit in 5 configurations, \\texttt{Full Fourier-4} in 5, and "
         "\\texttt{Full Fourier-1} in all 10",
         "No head recovered 90\\,\\% of the oracle's margin for any teacher",
-        "No head, the circuit included, recovered 90\\,\\% of the oracle's margin above chance",
-        "even on a signal of its own form, the test cannot serve as a positive control",
+        "never above a Fourier control, so the test cannot serve as a positive control",
     )
     in_text(SUPP_TEXT, "None of the 50 head--configuration pairs met the criterion")
 
@@ -387,7 +386,7 @@ def test_running_text_numbers() -> None:
         v["equivalent"] for v in inter.values()
     )
     in_text(
-        MAIN_TEXT, "(TOST $p=0.039$ and $0.025$)", "The smallest margins the data would accept there are 0.013--0.026"
+        MAIN_TEXT, "(TOST $p=0.039$ and $0.025$)", "the smallest margins the data would accept are 0.013--0.026"
     )
     fr = A3["secondary"]["LSTM_QNN-FROZEN_RANDOM"]["pooled"]
     assert round(fr["p_tost"], 3) == 0.012 and round(fr["p_cr2"], 2) == 0.74
@@ -459,7 +458,7 @@ def test_corrected_interpretations() -> None:
         assert gone not in MAIN_TEXT, gone
     in_text(
         MAIN_TEXT,
-        "never above a Fourier control. It was resolved below \\texttt{Full Fourier-1} in all 10",
+        "resolved below \\texttt{Full Fourier-1} in all ten configurations and never above a Fourier control",
         "As trained: resolved before Holm only. Procedure: not resolved",
     )
     w = [v["within"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]

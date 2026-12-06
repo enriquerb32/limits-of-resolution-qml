@@ -58,7 +58,7 @@ def test_p60_period() -> None:
     }
     in_text(
         MAIN_TEXT,
-        "the 60th percentile of monthly precipitation pooled across the 2{,}847 labeled station-months up to 1996",
+        "the 60th percentile of the 2{,}847 labeled station-months up to 1996",
     )
     in_text(
         SUPP_TEXT,

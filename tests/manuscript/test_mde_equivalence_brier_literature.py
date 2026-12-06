@@ -195,7 +195,7 @@ def test_interface_holm() -> None:
         assert not any(v[metric]["resolved_holm"] for v in inter.values()), metric
     in_text(
         MAIN_TEXT,
-        "Neither survives the Holm correction",
+        "neither survives the Holm correction",
         "The MDEs of these comparisons are 0.010--0.019 AUC pooled and 0.016--0.032 within stations",
     )
     in_text(SUPP_TEXT, "none passes on either metric")

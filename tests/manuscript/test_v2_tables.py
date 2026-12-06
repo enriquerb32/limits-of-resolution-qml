@@ -502,8 +502,8 @@ def test_first_panel_reproduces_partition_and_labels() -> None:
     assert panel["n"] == [2332, 516, 529]  # archived panel; the causal panel of the refit has 533 test windows
     text = MAIN_TEXT
     assert (
-        "Training spans 1938--1996 (2{,}332 cases), validation spans 1997--2007 (516 cases), and the test set "
-        "spans 2008--2026 (533 cases," in text
+        "training 1938--1996 (2{,}332 cases), validation 1997--2007 (516 cases) and test 2008--2026 (533 cases,"
+        in text
     )
     assert "$P_{60}=\\qty{29.9}{\\milli\\meter}$" in text
     assert Printed(29.9, 1).matches(panel["p60"])
