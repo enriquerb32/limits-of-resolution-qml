@@ -405,19 +405,19 @@ All five recorded predictions about the design held. Of two expectations about t
 
 \begin{table}[htbp]
 \centering
-\caption{EUPPBench frost case study: the five contrasts of the declared family (35{,}935 cases, 45 weeks as clusters). 95\,\% CR2 intervals ($\nu=43.3$). Ratio: cluster/iid ratio (\Cref{box:terms}; CR2 over DeLong agrees to two decimals). MDE: MDE of CR2 (80\,\% power, per metric; \Cref{box:terms}). Ratio and MDE are given as pooled / within-station. Holm: on the joint $p$-value. R, resolved after Holm; MD, metric-dependent. 4 weeks: verdict with four-week clusters, reported as a sensitivity; (R), resolved before Holm only; --, not resolved (with two-week clusters every verdict is unchanged). $^{\ast}$Score-dependent. RAW-LR: raw ensemble with lapse-rate correction.}
+\caption{EUPPBench frost case study: the five contrasts of the declared family (35{,}935 cases, 45 weeks as clusters). 95\,\% CR2 intervals ($\nu=43.3$). Ratio: cluster/iid ratio (\Cref{box:terms}; CR2 over DeLong agrees to two decimals). MDE: MDE of CR2 (80\,\% power, per metric; \Cref{box:terms}). Ratio and MDE are given as pooled / within-station. Holm $p$: Holm-adjusted joint $p$-value. Before Holm: R, both CR2 intervals exclude zero with the same sign; MD, only one does (metric-dependent); --, neither. After Holm: R, resolved after Holm on the joint $p$-value; --, not resolved. 4 weeks: the two verdicts, before / after Holm, with four-week clusters, reported as a sensitivity (with two-week clusters every verdict is unchanged). $^{\ast}$Score-dependent. RAW-LR: raw ensemble with lapse-rate correction.}
 \label{tab:eupp}
 {\small
 \adjustbox{max width=\textwidth}{%
-\begin{tabular}{@{}lccccccl@{}}
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
-Difference & Pooled $\hat\Delta$ [CI] & Within-station $\hat\Delta$ [CI] & Ratio & MDE & Holm $p$ & Verdict & 4 weeks \\
+Difference & Pooled $\hat\Delta$ [CI] & Within-station $\hat\Delta$ [CI] & Ratio & MDE & Holm $p$ & Before Holm & After Holm & 4 weeks \\
 \midrule
-F1 EMOS $-$ RAW-LR & $+0.0075$ $[+0.0047,+0.0103]$ & $+0.0033$ $[+0.0009,+0.0056]$ & 2.62 / 2.69 & 0.0040 / 0.0033 & 0.021 & R$^{\ast}$ & (R) \\
-F2 MBM $-$ EMOS & $-0.0015$ $[-0.0026,-0.0004]$ & $-0.0007$ $[-0.0017,+0.0004]$ & 2.62 / 2.31 & 0.0016 / 0.0015 & 0.203 & MD$^{\ast}$ & -- \\
-F3 DRN $-$ EMOS & $-0.0016$ $[-0.0023,-0.0008]$ & $-0.0009$ $[-0.0017,+0.0000]$ & 1.81 / 2.16 & 0.0011 / 0.0012 & 0.103 & MD$^{\ast}$ & MD \\
-F4 ANET $-$ EMOS & $+0.0025$ $[+0.0010,+0.0041]$ & $+0.0039$ $[+0.0018,+0.0060]$ & 2.31 / 1.99 & 0.0022 / 0.0030 & 0.008 & R$^{\ast}$ & (R) \\
-F5 ANET $-$ DRN & $+0.0041$ $[+0.0027,+0.0055]$ & $+0.0048$ $[+0.0024,+0.0071]$ & 1.98 / 2.19 & 0.0020 / 0.0033 & 0.001 & R & R \\
+F1 EMOS $-$ RAW-LR & $+0.0075$ $[+0.0047,+0.0103]$ & $+0.0033$ $[+0.0009,+0.0056]$ & 2.62 / 2.69 & 0.0040 / 0.0033 & 0.021 & R$^{\ast}$ & R & R / -- \\
+F2 MBM $-$ EMOS & $-0.0015$ $[-0.0026,-0.0004]$ & $-0.0007$ $[-0.0017,+0.0004]$ & 2.62 / 2.31 & 0.0016 / 0.0015 & 0.203 & MD$^{\ast}$ & -- & -- / -- \\
+F3 DRN $-$ EMOS & $-0.0016$ $[-0.0023,-0.0008]$ & $-0.0009$ $[-0.0017,+0.0000]$ & 1.81 / 2.16 & 0.0011 / 0.0012 & 0.103 & MD$^{\ast}$ & -- & MD / -- \\
+F4 ANET $-$ EMOS & $+0.0025$ $[+0.0010,+0.0041]$ & $+0.0039$ $[+0.0018,+0.0060]$ & 2.31 / 1.99 & 0.0022 / 0.0030 & 0.008 & R$^{\ast}$ & R & R / -- \\
+F5 ANET $-$ DRN & $+0.0041$ $[+0.0027,+0.0055]$ & $+0.0048$ $[+0.0024,+0.0071]$ & 1.98 / 2.19 & 0.0020 / 0.0033 & 0.001 & R & R & R / R \\
 \bottomrule
 \end{tabular}}%
 }
@@ -489,27 +489,27 @@ Pairing keeps the MDEs low. Two models scored on the same station-months face th
 
 \begin{table}[htbp]
 \centering
-\caption{Paired comparisons for the two primary families on both co-primary metrics (15-seed means, 533 test cases, 19 calendar years as clusters). CR2: the primary 95\,\% interval (Bell--McCaffrey $\nu=15.9$) and its $p$-value. Years$\times$seeds: two-way bootstrap interval ($B=2{,}000$), as run; the recommended CR2 with seed variance is in \Cref{S-tab:cr2_seeds}. Cluster/iid: CR1 over DeLong standard error. MDE: MDE of CR2 (80\,\% power, per metric; \Cref{box:terms}). Verdict on the models as trained, after Holm on the joint $p$-value within the family (\Cref{sec:multiplicity}), with the Holm-adjusted $p_J$ in parentheses: --, not resolved. Before the correction, $^{a}$both CR2 intervals exclude zero with the same sign, $^{b}$only one does (metric-dependent). DeLong quantities: \Cref{S-tab:paired_delong}. Notes: no difference here is resolved for a training procedure (item 4 of \Cref{tab:protocol}). Under the deposited per-metric rule, RF $-$ XGBoost passes Holm on the pooled AUC only.}
+\caption{Paired comparisons for the two primary families on both co-primary metrics (15-seed means, 533 test cases, 19 calendar years as clusters). CR2: the primary 95\,\% interval (Bell--McCaffrey $\nu=15.9$) and its $p$-value. Years$\times$seeds: two-way bootstrap interval ($B=2{,}000$), as run; the recommended CR2 with seed variance is in \Cref{S-tab:cr2_seeds}. Cluster/iid: CR1 over DeLong standard error. MDE: MDE of CR2 (80\,\% power, per metric; \Cref{box:terms}). Verdicts on the models as trained. Before Holm: R, both CR2 intervals exclude zero with the same sign; MD, only one does (metric-dependent); --, neither. After Holm: verdict after Holm on the joint $p$-value within the family (\Cref{sec:multiplicity}), with the Holm-adjusted $p_J$ in parentheses; --, not resolved. DeLong quantities: \Cref{S-tab:paired_delong}. Notes: no difference here is resolved for a training procedure (item 4 of \Cref{tab:protocol}). Under the deposited per-metric rule, RF $-$ XGBoost passes Holm on the pooled AUC only.}
 \label{tab:paired_ci}
 {\small
 \adjustbox{max width=\textwidth}{%
-\begin{tabular}{@{}llcccccc@{}}
+\begin{tabular}{@{}llccccccc@{}}
 \toprule
-Difference & Metric & $\hat\Delta$ & CR2 95\,\% CI ($p$) & Years$\times$seeds 95\,\% CI & Cluster/iid & MDE & Verdict \\
+Difference & Metric & $\hat\Delta$ & CR2 95\,\% CI ($p$) & Years$\times$seeds 95\,\% CI & Cluster/iid & MDE & Before Holm & After Holm ($p_J$) \\
 \midrule
-RF $-$ XGBoost & pooled & $+0.0162$ & $[+0.009,+0.023]$ ($<0.001$) & $[+0.007,+0.026]$ & 0.74 & 0.010 & --$^{a}$ (0.059) \\
- & within & $+0.0147$ & $[+0.003,+0.027]$ (0.020) & $[-0.000,+0.031]$ & 0.81 & 0.017 & \\
-RF $-$ LSTM & pooled & $+0.0180$ & $[-0.001,+0.037]$ (0.067) & $[+0.000,+0.039]$ & 0.96 & 0.027 & -- (0.359) \\
- & within & $+0.0160$ & $[-0.008,+0.040]$ (0.180) & $[-0.006,+0.041]$ & 0.83 & 0.034 & \\
-XGBoost $-$ LSTM & pooled & $+0.0018$ & $[-0.017,+0.021]$ (0.840) & $[-0.015,+0.024]$ & 0.98 & 0.027 & -- (0.906) \\
- & within & $+0.0013$ & $[-0.022,+0.025]$ (0.906) & $[-0.023,+0.027]$ & 0.85 & 0.033 & \\
+RF $-$ XGBoost & pooled & $+0.0162$ & $[+0.009,+0.023]$ ($<0.001$) & $[+0.007,+0.026]$ & 0.74 & 0.010 & R & -- (0.059) \\
+ & within & $+0.0147$ & $[+0.003,+0.027]$ (0.020) & $[-0.000,+0.031]$ & 0.81 & 0.017 & & \\
+RF $-$ LSTM & pooled & $+0.0180$ & $[-0.001,+0.037]$ (0.067) & $[+0.000,+0.039]$ & 0.96 & 0.027 & -- & -- (0.359) \\
+ & within & $+0.0160$ & $[-0.008,+0.040]$ (0.180) & $[-0.006,+0.041]$ & 0.83 & 0.034 & & \\
+XGBoost $-$ LSTM & pooled & $+0.0018$ & $[-0.017,+0.021]$ (0.840) & $[-0.015,+0.024]$ & 0.98 & 0.027 & -- & -- (0.906) \\
+ & within & $+0.0013$ & $[-0.022,+0.025]$ (0.906) & $[-0.023,+0.027]$ & 0.85 & 0.033 & & \\
 \midrule
-RF $-$ LSTM+QNN & pooled & $+0.0234$ & $[+0.004,+0.043]$ (0.021) & $[+0.006,+0.043]$ & 0.89 & 0.027 & --$^{b}$ (0.189) \\
- & within & $+0.0259$ & $[-0.002,+0.053]$ (0.063) & $[-0.001,+0.054]$ & 0.93 & 0.039 & \\
-Linear-4D $-$ LSTM+QNN & pooled & $-0.0009$ & $[-0.015,+0.013]$ (0.895) & $[-0.017,+0.013]$ & 1.18 & 0.019 & -- (1.000) \\
- & within & $+0.0011$ & $[-0.021,+0.024]$ (0.916) & $[-0.024,+0.026]$ & 1.19 & 0.032 & \\
-LSTM $-$ LSTM+QNN & pooled & $+0.0054$ & $[-0.008,+0.018]$ (0.399) & $[-0.011,+0.019]$ & 1.04 & 0.018 & -- (0.797) \\
- & within & $+0.0099$ & $[-0.011,+0.031]$ (0.338) & $[-0.013,+0.034]$ & 1.08 & 0.030 & \\
+RF $-$ LSTM+QNN & pooled & $+0.0234$ & $[+0.004,+0.043]$ (0.021) & $[+0.006,+0.043]$ & 0.89 & 0.027 & MD & -- (0.189) \\
+ & within & $+0.0259$ & $[-0.002,+0.053]$ (0.063) & $[-0.001,+0.054]$ & 0.93 & 0.039 & & \\
+Linear-4D $-$ LSTM+QNN & pooled & $-0.0009$ & $[-0.015,+0.013]$ (0.895) & $[-0.017,+0.013]$ & 1.18 & 0.019 & -- & -- (1.000) \\
+ & within & $+0.0011$ & $[-0.021,+0.024]$ (0.916) & $[-0.024,+0.026]$ & 1.19 & 0.032 & & \\
+LSTM $-$ LSTM+QNN & pooled & $+0.0054$ & $[-0.008,+0.018]$ (0.399) & $[-0.011,+0.019]$ & 1.04 & 0.018 & -- & -- (0.797) \\
+ & within & $+0.0099$ & $[-0.011,+0.031]$ (0.338) & $[-0.013,+0.034]$ & 1.08 & 0.030 & & \\
 \bottomrule
 \end{tabular}}%
 }
@@ -529,7 +529,7 @@ Secondary analyses point the same way (\Cref{S-app:refit}). The trained circuit 
 \begin{figure}[tbp]
     \centering
     \safefig{figs/fig_forest.pdf}{\textwidth}
-    \caption{No interface control is resolved against the circuit on both metrics. Paired AUC differences between 15-seed means with 95\,\% intervals (533 test cases), for each comparison individually, before Holm. Blue squares: the unadjusted primary CR2 interval. Grey circles: DeLong. Orange triangles: years$\times$seeds, as run (CR2 with seed variance in \Cref{S-tab:cr2_seeds}). The $\pm0.01$ band is shown for context (equivalence uses the 90\,\% CR2 interval). Before correction, $^{*}$both intervals exclude zero for the models as trained, $^{1}$only one does (metric-dependent); none is resolved after Holm. Values in \Cref{tab:paired_ci} and \Cref{S-tab:refit_interface}.}
+    \caption{No interface control is resolved against the circuit on both metrics. Paired AUC differences between 15-seed means with 95\,\% intervals (533 test cases), for each comparison individually, before Holm. Blue squares: the unadjusted primary CR2 interval. Grey circles: DeLong. Orange triangles: years$\times$seeds, as run (CR2 with seed variance in \Cref{S-tab:cr2_seeds}). The $\pm0.01$ band is shown for context (equivalence uses the 90\,\% CR2 interval). Before Holm, as in \Cref{tab:paired_ci}: [R], both CR2 intervals exclude zero with the same sign for the models as trained; [MD], only one does (metric-dependent). None is resolved after Holm. Values in \Cref{tab:paired_ci} and \Cref{S-tab:refit_interface}.}
     \label{fig:paired_ci}
 \end{figure}
 

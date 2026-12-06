@@ -63,7 +63,8 @@ def main():
         for gg, lab, _, key in ROWS:
             if gg == g:
                 v = table[key]
-                mark = ' *' if v['verdict'] == 'resolved' else (' ¹' if v['verdict'] == 'metric-dependent' else '')
+                # verdict before Holm, in the notation of the tables (none is resolved after Holm)
+                mark = '  [R]' if v['verdict'] == 'resolved' else ('  [MD]' if v['verdict'] == 'metric-dependent' else '')
                 pos.append((y, v)); ticks.append(y); labels.append(lab.replace(' - ', f' {MINUS} ') + mark); y -= 1.0
         y -= 0.4
     fig, axes = plt.subplots(1, 2, figsize=(7.6, 0.25 * (len(ROWS) + 2 * len(groups)) + 1.2), sharey=True,
@@ -90,6 +91,9 @@ def main():
     axes[0].set_yticklabels(labels + [g for _, g in heads])
     for t in axes[0].get_yticklabels()[len(ticks):]:
         t.set_fontweight('bold')
+    for t in axes[0].get_yticklabels()[:len(ticks)]:
+        if t.get_text().endswith(('[R]', '[MD]')):
+            t.set_fontweight('bold')
     axes[0].set_ylim(y + 0.4, 0.6)
     handles = [plt.Line2D([], [], color=c, lw=2, marker=m, ms=4.5, mec='#fcfcfb') for _, c, m in PROC]
     handles.append(plt.Rectangle((0, 0), 1, 1, fc=BAND, ec=MUTED, lw=0.6, ls=(0, (3, 2))))
