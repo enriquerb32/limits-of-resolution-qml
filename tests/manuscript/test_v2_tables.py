@@ -416,8 +416,8 @@ def test_xgboost_trees_in_text() -> None:
     trees = it["trees_used"]
     assert (min(trees), max(trees), np.median(trees)) == (2, 121, 16)
     assert sum(t <= 3 for t in trees) == 5
-    assert "median 16 trees after early stopping, 2--3 in five seeds" in SUPP_TEXT  # archived pipeline, in S
-    assert "in the 15 seeds of the paper early stopping keeps 2 to 121 trees" in SUPP_TEXT
+    assert "early stopping keeps 2 to 121 trees (median 16, 2--3 in five seeds" in SUPP_TEXT  # archived pipeline, in S
+    assert "In the 15 seeds of the paper, early stopping keeps 2 to 121 trees" in SUPP_TEXT
 
 
 def test_cluster_periods_in_text() -> None:

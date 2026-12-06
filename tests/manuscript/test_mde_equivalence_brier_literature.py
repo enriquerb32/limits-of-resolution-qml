@@ -364,7 +364,6 @@ def test_protocol_as_main_contribution() -> None:
     )
     in_text(
         MAIN_TEXT,
-        "The software needs only test predictions, labels, cluster identifiers and training seeds",
         "applies to any metric that is, to first order, an average of per-case contributions",
     )
     for label in ("tab:controls", "fig:architecture", "tab:literature"):  # in S

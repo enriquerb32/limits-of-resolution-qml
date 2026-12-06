@@ -139,7 +139,7 @@ Monthly aggregation (\path{code/local_experiments/dataset_v2.py}) produces three
 
 \begin{table}[htbp]
 \centering
-\caption{Daily records of the first panel: span of the union of the five files and share of calendar days missing in each variable over that span (\%).}
+\caption{Daily records of the first panel. Span of the union of the five files, and share of calendar days missing in each variable over that span (\%).}
 \label{tab:etl}
 {\small
 \begin{tabular}{lccccccc}
@@ -189,11 +189,11 @@ Each case has 35 covariates. They are 12 precipitation lags, 17 physical indicat
 \multirow{2}{*}{Antecedent} & Precipitation lags (12) & Monthly precipitation totals for months $t-12, \dots, t-1$ (rescaled to the month length; at least 10 observed days) \\
 & Pressure variability & Standard deviation of daily station-level pressure in month $t-1$ \\
 \midrule
-\multirow{8}{*}{Physical} & Mean pressure & Monthly mean of the daily (max + min)/2 station-level pressure of the AEMET daily records ($\mathrm{hPa}$; not reduced to sea level, so it also encodes station altitude) \\
+\multirow{8}{*}{Physical} & Mean pressure & Monthly mean of the daily (max + min)/2 station-level pressure of the AEMET daily records ($\mathrm{hPa}$). Not reduced to sea level, so it also encodes station altitude \\
 & Diurnal temperature range & Mean daily maximum minus minimum temperature ($^\circ\mathrm{C}$) \\
 & Mean wind speed & Monthly-mean surface wind speed ($\mathrm{m/s}$) \\
 & Evapotranspiration & Monthly reference evapotranspiration (FAO-56 Penman--Monteith; humidity from $T_{\min}$, radiation from sunshine duration, $u_2=0.748\,u_{10}$ from the observed wind), mean over observed days times the month length \\
-& Summer evapotranspiration & Antecedent summer (JJA) accumulated $\text{ET}_0$, defined only when all three months are available; otherwise the last complete summer (causal pipeline) or interpolated within the station (archived pipeline; \Cref{sec:lookahead}) \\
+& Summer evapotranspiration & Antecedent summer (JJA) accumulated $\text{ET}_0$, defined only when all three months are available. Otherwise, the last complete summer (causal pipeline) or interpolated within the station (archived pipeline; \Cref{sec:lookahead}) \\
 & Evapotranspiration lags & $\text{ET}_0$ of month $t-2$; $\text{ET}_0$ summed over months $t-3$ to $t-1$ \\
 & Evaporative deficit & $\text{ET}_0$ minus precipitation of month $t-2$ \\
 & Pressure-variability ratio $\times$ wind speed & Pressure-variability ratio (below) times mean wind speed (time-varying; not a geographic indicator) \\
@@ -238,24 +238,24 @@ This section specifies each model and control of the precipitation benchmark, ho
 
 \begin{table}[htbp]
 \centering
-\caption{Specification of the 15-seed experiments (tree and training settings: archived pipeline; refit settings in \Cref{tab:refit_search}). All models use the same 2{,}332 training cases (1938--1996), 516 validation cases (1997--2007) and 529 test cases (2008--2026), seeds 0--14 (\texttt{torch.manual\_seed}, \texttt{numpy.random.seed}, \texttt{random\_state}); the seed index is nominal across frameworks.}
+\caption{Specification of the 15-seed experiments (tree and training settings: archived pipeline; refit settings in \Cref{tab:refit_search}). All models use the same 2{,}332 training cases (1938--1996), 516 validation cases (1997--2007) and 529 test cases (2008--2026). They use seeds 0--14 (\texttt{torch.manual\_seed}, \texttt{numpy.random.seed}, \texttt{random\_state}); the seed index is nominal across frameworks.}
 \label{tab:core_spec}
 \small
 \begin{tabular}{@{}p{0.2\textwidth}p{0.74\textwidth}@{}}
 \toprule
 \textbf{Item} & \textbf{Specification} \\
 \midrule
-Random Forest & 350 trees, maximum depth 11, minimum split 13, minimum leaf 10, $\sqrt{p}$ features (validation AUC 0.701); balanced class weights; mean imputation fitted on the training rows. \\
-XGBoost & learning rate 0.036, maximum depth 3, minimum child weight 3.01, subsample 0.99, column subsample 0.62, $\lambda=0.074$, $\gamma=2.94$; best iteration in the search 1, that is two trees (validation AUC 0.723); in the 15 seeds of the paper early stopping keeps 2 to 121 trees (median 16 trees after early stopping, 2--3 in five seeds; \path{exp44_xgb_iterations.py}); up to 2{,}000 rounds with early stopping after 50 rounds without improvement of the validation AUC; \texttt{scale\_pos\_weight} $=n_{\text{neg}}/n_{\text{pos}}$ of the training rows. \\
-Standalone LSTM & 2-layer bidirectional LSTM (16 units per direction, dropout 0.3) over the 12 precipitation lags; its final states are concatenated with all 35 features, batch normalization, a 16-unit GELU layer (dropout 0.2, layer normalization) and a linear output; 10{,}103 parameters. \\
-Linear-4D control & 2-layer bidirectional LSTM (8 units per direction, dropout 0.2); projection of the LSTM state and features ($51\to4$, dropout 0.1), sigmoid scaled to $[0,\pi]$, linear $4\to4$ map (20 parameters), layer normalization, linear output; 2{,}609 parameters. \\
-LSTM+QNN & The control with the linear map replaced by the 4-qubit circuit of \Cref{fig:vqc_circuit} (re-uploaded $R_Y$ then $R_Z$ encoding, one \texttt{StronglyEntanglingLayers} block of range 1 per layer, two layers; $\langle Z_j\rangle$ readout); 2{,}613 parameters, 24 quantum. \\
-LSTM+QTL & The standalone LSTM of the same seed, frozen in evaluation mode; adapter $67\to8\to4$ with sigmoid output, angles $\pi\times$output; single $R_Y$ encoding; one \texttt{StronglyEntanglingLayers} call with two layers (ranges 1 and 2); layer normalization and linear output; weighted cross-entropy; AdamW $2\times10^{-3}$, batch 8, at most 15 epochs, patience 4; 617 trainable parameters, 24 quantum. \\
+Random Forest & 350 trees, maximum depth 11, minimum split 13, minimum leaf 10, $\sqrt{p}$ features (validation AUC 0.701). Balanced class weights; mean imputation fitted on the training rows. \\
+XGBoost & learning rate 0.036, maximum depth 3, minimum child weight 3.01, subsample 0.99, column subsample 0.62, $\lambda=0.074$, $\gamma=2.94$. Best iteration in the search 1, that is two trees (validation AUC 0.723). In the 15 seeds of the paper, early stopping keeps 2 to 121 trees (median 16, 2--3 in five seeds; \path{exp44_xgb_iterations.py}). Up to 2{,}000 rounds, with early stopping after 50 rounds without improvement of the validation AUC. \texttt{scale\_pos\_weight} $=n_{\text{neg}}/n_{\text{pos}}$ of the training rows. \\
+Standalone LSTM & 2-layer bidirectional LSTM (16 units per direction, dropout 0.3) over the 12 precipitation lags. Its final states are concatenated with all 35 features. Then come batch normalization, a 16-unit GELU layer (dropout 0.2, layer normalization) and a linear output; 10{,}103 parameters. \\
+Linear-4D control & 2-layer bidirectional LSTM (8 units per direction, dropout 0.2). Projection of the LSTM state and features ($51\to4$, dropout 0.1) and sigmoid scaled to $[0,\pi]$. Linear $4\to4$ map (20 parameters), layer normalization, linear output; 2{,}609 parameters. \\
+LSTM+QNN & The control with the linear map replaced by the 4-qubit circuit of \Cref{fig:vqc_circuit}; 2{,}613 parameters, 24 quantum. Re-uploaded $R_Y$ then $R_Z$ encoding, one \texttt{StronglyEntanglingLayers} block of range 1 per layer, two layers and a $\langle Z_j\rangle$ readout. \\
+LSTM+QTL & The standalone LSTM of the same seed, frozen in evaluation mode. Adapter $67\to8\to4$ with sigmoid output, angles $\pi\times$output; single $R_Y$ encoding. One \texttt{StronglyEntanglingLayers} call with two layers (ranges 1 and 2); layer normalization and linear output. Weighted cross-entropy; AdamW $2\times10^{-3}$, batch 8, at most 15 epochs, patience 4; 617 trainable parameters, 24 quantum. \\
 QTL-classical / QTL tensor-81 & LSTM+QTL with the circuit replaced by \texttt{Linear(4,4)} or by \texttt{Linear(81,4)} on $\prod_{j}\{1,\cos q_j,\sin q_j\}$. \\
 Fourier-$d$ & The Linear-4D control with the map applied to $[\sin kq_j,\cos kq_j]_{k\le d}$, $d=1,\dots,4$ (maps of 36, 68, 100 and 132 parameters). \\
 Full Fourier-$d$ & The Linear-4D control with the map applied to $\prod_{j=1}^{4}\{1,\cos kq_j,\sin kq_j\}_{k\le d}$, $d=1$ (81 features) or $d=2$ (625 features). \\
 Frozen circuits & LSTM+QNN with the 24 circuit weights drawn from $U(-\pi,\pi)$ or set to 0 and not trained. \\
-Neural training (archived pipeline) & AdamW (learning rate $5\times10^{-3}$, weight decay $10^{-4}$), reduction on plateau (patience 3, factor 0.5), binary cross-entropy with positive-class weight, batch 16, at most 25 epochs, gradient clipping at 1.0, double precision; early stopping on validation loss (patience 6), best checkpoint restored. In the refit the same loop is used with the learning rate, weight decay, maximum epochs, patience and batch size selected by the search of each model (\Cref{tab:refit_search}), and every seed is the best of three starts. \\
+Neural training (archived pipeline) & AdamW (learning rate $5\times10^{-3}$, weight decay $10^{-4}$), reduction on plateau (patience 3, factor 0.5) and binary cross-entropy with positive-class weight. Batch 16, at most 25 epochs, gradient clipping at 1.0, double precision; early stopping on validation loss (patience 6), best checkpoint restored. In the refit, the search of each model selects the learning rate, weight decay, maximum epochs, patience and batch size of the same loop (\Cref{tab:refit_search}). Every seed is the best of three starts. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -282,7 +282,7 @@ Neural training (archived pipeline) & AdamW (learning rate $5\times10^{-3}$, wei
 \node[draw=inkgray!70, dashed, rounded corners=3pt, inner sep=3pt, fit=(c1)(c2)(c3)(c4), label={[font=\footnotesize, text=inkgray]below:interface controls: each replaces only the circuit, on the same four angles}] (ctlbox) {};
 \draw[arr, dashed, draw=inkgray!70] (ctlbox.north) -- node[left, font=\footnotesize, text=inkgray] {replaces the circuit} (circ.south);
 \end{tikzpicture}
-\caption{The hybrid model \texttt{LSTM+QNN} and its classical controls. The LSTM reads the 12 precipitation lags; its 16-dimensional state is concatenated with all 35 features, lags included ($16+35=51\to4$; \Cref{tab:core_spec}). A classical network thus compresses the inputs to four angles; the quantum circuit (blue) is the only part that a control replaces, so each control asks one question about what the circuit contributes. \texttt{LSTM+QTL} has the same structure with a frozen pre-trained LSTM and a single-encoding circuit. The trained circuit can also be emulated exactly by a classical Fourier expansion with $9^4$ coefficients per readout (\Cref{app:emulation}).}
+\caption{The hybrid model \texttt{LSTM+QNN} and its classical controls. The LSTM reads the 12 precipitation lags; its 16-dimensional state is concatenated with all 35 features, lags included ($16+35=51\to4$; \Cref{tab:core_spec}). A classical network thus compresses the inputs to four angles. The quantum circuit (blue) is the only part that a control replaces, so each control asks one question about what the circuit contributes. \texttt{LSTM+QTL} has the same structure with a frozen pre-trained LSTM and a single-encoding circuit. The trained circuit can also be emulated exactly by a classical Fourier expansion with $9^4$ coefficients per readout (\Cref{app:emulation}).}
 \label{fig:architecture}
 \end{figure}
 
@@ -418,14 +418,14 @@ viii & Holm on joint $p$-values (\Cref{app:joint_proof}), used as the multiplici
 -- & Sign-flip test and conditional coverage (\Cref{app:sign_flip}) & After results & No decision changes; a DeLong floor on every standard error would change one \\
 -- & Value 0.71 of the DeLong-floor trigger (the DeLong floor itself is in the plan as a sensitivity analysis) & Before results, from the archived run & Sensitivity check \\
 -- & Years needed for a target difference (\Cref{tab:years_needed}) & After results & Planning only \\
--- & Trees re-tuned with 30 trials, the budget of the neural models (protocol item 6; \path{exp85_trees_30_trials.py}) & After results, in review & Same settings and test predictions; no number changes \\
--- & Declared families on Alicante and Barcelona only (\Cref{app:two_stations}) & After results, in review & No verdict changes \\
--- & Label completeness of the 533 test targets of the refit (\Cref{sec:lookahead}; \path{exp83_label_completeness_533.py}) & After results, in review & None: all complete \\
--- & Within/cross-station decomposition on the refit (\Cref{app:noise_budget}; \path{exp84_cancellation_refit.py}) & After results, in review & None on verdicts \\
+-- & Trees re-tuned with 30 trials, the budget of the neural models (protocol item 6; \path{exp85_trees_30_trials.py}) & After results & Same settings and test predictions; no number changes \\
+-- & Declared families on Alicante and Barcelona only (\Cref{app:two_stations}) & After results & No verdict changes \\
+-- & Label completeness of the 533 test targets of the refit (\Cref{sec:lookahead}; \path{exp83_label_completeness_533.py}) & After results & None: all complete \\
+-- & Within/cross-station decomposition on the refit (\Cref{app:noise_budget}; \path{exp84_cancellation_refit.py}) & After results & None on verdicts \\
 -- & Decomposition of the external \emph{a priori} MDE (\Cref{tab:mde_decomp}; not in its record) & After results & Explanatory \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{EUPPBench frost forecasts (plan \href{https://doi.org/10.5281/zenodo.24729004}{doi:10.5281/zenodo.24729004}; \path{audit/deviations_eupp.txt})}} \\
-D1 & Section 8 admits two readings: the script of the plan compares verdicts before Holm, for resolved differences only; a stricter reading compares verdicts after Holm, for every contrast (\path{exp81}). The verdicts follow the plan; the four-week verdicts are reported as a sensitivity column & After results & By the stricter reading F1, F2 and F4 would be exploratory; no estimate or verdict changes \\
+D1 & Section 8 admits two readings. The script of the plan compares verdicts before Holm, for resolved differences only. A stricter reading compares verdicts after Holm, for every contrast (\path{exp81}). The verdicts follow the plan; the four-week verdicts are reported as a sensitivity column & After results & By the stricter reading F1, F2 and F4 would be exploratory; no estimate or verdict changes \\
 \bottomrule
 \end{tabularx}}
 \end{table}
@@ -436,7 +436,7 @@ Most selected settings lie at an edge of the search space, but the edges rarely 
 
 \begin{table}[htbp]
 \centering
-\caption{Settings selected by the search (Optuna TPE, 30 trials, validation AUC; best of the 3 top trials re-evaluated with seeds 101--103) and epochs actually run in the 15 final fits (each the best of 3 starts). Val.\ AUC: mean over the three re-evaluation seeds.}
+\caption{Settings selected by the search, and epochs actually run in the 15 final fits (each the best of 3 starts). The search used Optuna TPE with 30 trials and validation AUC; the best of the 3 top trials was re-evaluated with seeds 101--103. Val.\ AUC: mean over the three re-evaluation seeds.}
 \label{tab:refit_search}
 {\small
 \adjustbox{max width=\textwidth}{%
@@ -535,7 +535,7 @@ LSTM $-$ LSTM+QNN & pooled & 0.365 & 0.017 & 0.018 \\
 
 \begin{table}[htbp]
 \centering
-\caption{Refit, interface family: each control at the circuit's interface against the trained circuit of \texttt{LSTM+QNN} (positive: the control scores higher). Verdict: before any multiplicity correction. After Holm on the joint $p$-value over these eight contrasts, the multiplicity rule of the paper, none is resolved (smallest joint $p$, 0.116 for Full Fourier-1, against a threshold of 0.006); under the deposited per-metric Holm, none passes on either metric. Columns as in \Cref{app:paired_refit}.}
+\caption{Refit, interface family: each control at the circuit's interface against the trained circuit of \texttt{LSTM+QNN} (positive: the control scores higher). Verdict: before any multiplicity correction. After Holm on the joint $p$-value over these eight contrasts, the multiplicity rule of the paper, none is resolved. The smallest joint $p$ is 0.116, for Full Fourier-1, against a threshold of 0.006. Under the deposited per-metric Holm, none passes on either metric. Columns as in \Cref{app:paired_refit}.}
 \label{tab:refit_interface}
 {\small
 \adjustbox{max width=\textwidth}{%
@@ -673,7 +673,7 @@ Circuit above / below (of 10) & & & 4 / 0 & 0 / 5 & 0 / 10 & 0 / 5 \\
 
 \textbf{Results. No head recovered 90\,\% of the oracle's margin for any teacher}, not even the circuit. None of the 50 head--configuration pairs met the criterion (\Cref{tab:teacher_main}). The circuit is resolved above \texttt{Linear-4D} in 4 of the 10 configurations and never below it, but it is never resolved above a Fourier control. Instead, \texttt{Fourier-2} is resolved above the circuit in 5 configurations, \texttt{Full Fourier-4} in 5, and \texttt{Full Fourier-1} in all 10. Under the two nulls, no comparison excludes zero.
 
-Under our training and selection protocol, the variational circuit extracted less of the planted signal than linear models built on explicit trigonometric features. These include \texttt{Full Fourier-1}, whose 81 features use only the lowest frequencies of the circuit. The shortfall is not one of expressivity. In a pilot, a circuit started at the teacher's weights reached a mean test AUC of 0.847, against 0.775--0.777 for Full Fourier-1 (oracle 0.85; \path{exp64_circuit_budget_pilot.py}). The shortfall therefore lies in training and selection, and the experiment is not a positive control. The test set separates the circuit from a linear map in some configurations. It does not show, however, that it could detect a circuit advantage over the Fourier controls. We did not separate two possible causes of the shortfall. Hyperparameters were selected on 516 validation cases, with little resolution (\Cref{M-sec:design_implications}), and each head reused the setting selected on the real data.
+Under our training and selection protocol, the variational circuit extracted less of the planted signal than linear models built on explicit trigonometric features. These include \texttt{Full Fourier-1}, whose 81 features use only the lowest frequencies of the circuit. The circuit can represent the teacher by construction. In a pilot, a circuit whose 24 circuit weights started at the teacher's reached a mean test AUC of 0.847, against 0.775--0.777 for Full Fourier-1 (oracle 0.85; \path{exp64_circuit_budget_pilot.py}). The shortfall therefore lies in reaching that solution from a random start with this data and selection, and the experiment is not a positive control. The test set separates the circuit from a linear map in some configurations. It does not show, however, that it could detect a circuit advantage over the Fourier controls. We did not separate two possible causes of the shortfall. Hyperparameters were selected on 516 validation cases, with little resolution (\Cref{M-sec:design_implications}), and each head reused the setting selected on the real data.
 
 \subsection{Climatology and Summary of the Verdicts}
 \label{app:verdicts}
@@ -689,7 +689,7 @@ Three archived analyses, not refitted, point the same way (\Cref{app:refs}). Wit
 
 \begin{table}[htbp]
 \centering
-\caption{Summary of methodological (top block) and empirical case-study (bottom block) verdicts. ``Supported'' indicates a methodological property verified within the stated simulation or benchmark conditions. Empirical claims about models refer to the 15 trained runs of each model family; broader claims about a training procedure require an interval with seed variance to exclude zero as well. The table uses the years$\times$seeds bootstrap, as run; CR2 with the seed variance, which the protocol now recommends, changes no verdict (\Cref{tab:cr2_seeds}).}
+\caption{Summary of methodological (top block) and empirical case-study (bottom block) verdicts. ``Supported'' indicates a methodological property verified within the stated simulation or benchmark conditions. Empirical claims about models refer to the 15 trained runs of each model family. Broader claims about a training procedure require an interval with seed variance to exclude zero as well. The table uses the years$\times$seeds bootstrap, as run; CR2 with the seed variance, which the protocol now recommends, changes no verdict (\Cref{tab:cr2_seeds}).}
 \label{tab:verdicts}
 {\footnotesize
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{2.3cm}X>{\raggedright\arraybackslash}p{2.4cm}@{}}
@@ -708,7 +708,7 @@ Test-sampling error exceeds random-seed variability for every model & \Cref{M-ta
 \addlinespace[3pt]
 Paired MDE of 15-seed means is 0.010--0.027 AUC (pooled) and 0.016--0.039 (within stations) & \Cref{M-tab:paired_ci} & 95\,\% interval 0.74--1.52$\times$ the estimate; per metric and unadjusted & Supported (with that uncertainty) \\
 \midrule
-Random Forest above XGBoost & \Cref{M-tab:paired_ci} & Holds with 2- and 3-year blocks; not resolved in the archived run, with the earlier tree settings, after joint Holm, or with seed variance (within stations) & As trained: resolved before Holm only. Procedure: not resolved \\
+Random Forest above XGBoost & \Cref{M-tab:paired_ci} & Holds with 2- and 3-year blocks. Not resolved in the archived run, with the earlier tree settings, after joint Holm, or with seed variance (within stations) & As trained: resolved before Holm only. Procedure: not resolved \\
 \addlinespace[3pt]
 Random Forest above \texttt{LSTM+QNN} & \Cref{M-tab:paired_ci} & Resolved on pooled AUC ($p=0.021$) but not within stations ($p=0.063$) & Metric-dependent (not resolved) \\
 \addlinespace[3pt]
@@ -726,7 +726,7 @@ A learned model adds skill to operational ECMWF SEAS5 at lead 2 & \Cref{A-tab:se
 \subsection{Two Stations Only}
 \label{app:two_stations}
 
-The estimand refers to new years with the observed station mix, in which Alicante and Barcelona supply 82.7\,\% of the test cases (\Cref{M-sec:data}). We therefore repeated the CR2 inference for the 14 contrasts of the three declared families on the 441 test cases of these two stations. They span 19 calendar years (\path{exp82_two_stations.py}; archived predictions only, no retraining). This analysis was run after the results, during pre-submission review, and is outside the plan. No contrast is resolved after Holm on the joint $p$-value, as on all four stations. Random Forest against XGBoost is again the only one resolved individually ($+0.014$ pooled, $p=0.001$; $+0.015$ within stations, $p=0.024$; Holm-adjusted joint $p=0.072$). Random Forest against \texttt{LSTM+QNN} stays metric-dependent ($p=0.046$ pooled, $0.071$ within stations). The circuit is not resolved above or below any interface control on both metrics. The main corrected verdicts were unchanged in this post hoc sensitivity analysis, which uses the same 19 years and is not an independent replication.
+The estimand refers to new years with the observed station mix, in which Alicante and Barcelona supply 82.7\,\% of the test cases (\Cref{M-sec:data}). We therefore repeated the CR2 inference for the 14 contrasts of the three declared families on the 441 test cases of these two stations. They span 19 calendar years (\path{exp82_two_stations.py}; archived predictions only, no retraining). This analysis was run after the results and is outside the plan. No contrast is resolved after Holm on the joint $p$-value, as on all four stations. Random Forest against XGBoost is again the only one resolved individually ($+0.014$ pooled, $p=0.001$; $+0.015$ within stations, $p=0.024$; Holm-adjusted joint $p=0.072$). Random Forest against \texttt{LSTM+QNN} stays metric-dependent ($p=0.046$ pooled, $0.071$ within stations). The circuit is not resolved above or below any interface control on both metrics. The main corrected verdicts were unchanged in this post hoc sensitivity analysis, which uses the same 19 years and is not an independent replication.
 
 \subsection{Comparison with the Archived Pipeline}
 
@@ -856,7 +856,7 @@ Seasonal pattern, scores (strong) & 0.95 & 1543 & 0.949 & 0.831 & 0.751 (193) & 
 
 \begin{table}[htbp]
 \centering
-\caption{$p$-values of CR2, of the sign-flip test over years and of CR2 with the standard error floored at the DeLong one in every case (refit, 533 test cases, declared families; unadjusted).}
+\caption{$p$-values of CR2, of the sign-flip test over years and of CR2 with the standard error floored at the DeLong one in every case. Refit, 533 test cases, declared families; unadjusted.}
 \label{tab:sign_flip}
 {\small
 \begin{tabular}{@{}lcccccc@{}}
@@ -903,7 +903,7 @@ The truth is the difference for new independent years. It is analytic where no s
 
 \begin{table}[htbp]
 \centering
-\caption{Coverage of 95\,\% intervals for the difference for new years (minimum--maximum over the settings of each row; 600 replications per setting). CR2-BM: CR2 with Bell--McCaffrey degrees of freedom (the primary procedure); CR1: $t_{K-1}$; jackknife: delete-one-year, $t_{K-1}$; wild: studentized wild cluster bootstrap, Webb weights; block: percentile year-block bootstrap.}
+\caption{Coverage of 95\,\% intervals for the difference for new years (minimum--maximum over the settings of each row; 600 replications per setting). CR2-BM: CR2 with Bell--McCaffrey degrees of freedom (the primary procedure). CR1: $t_{K-1}$. Jackknife: delete-one-year, $t_{K-1}$. Wild: studentized wild cluster bootstrap, Webb weights. Block: percentile year-block bootstrap.}
 \label{tab:primary_cal}
 {\small
 \adjustbox{max width=\textwidth}{%
@@ -927,7 +927,7 @@ Under every mechanism with independent years, CR2 with Bell--McCaffrey degrees o
 
 \begin{table}[htbp]
 \centering
-\caption{Calibration of the within-station AUC and of the two-metric rule on the test mask of the refit (533 rows, 19 years; 4{,}000 replications per setting; \protect\path{exp71_within_calibration.py}). Coverage of the 95\,\% interval at design differences $\Delta=0$ / 0.02. Two-metric false: share of replications at $\Delta=0$ in which the two-metric rule resolves a difference although one metric has a true difference of zero. Last column, at $\Delta=0.02$: share resolved by the two-metric rule / by the pooled CR2 interval alone.}
+\caption{Calibration of the within-station AUC and of the two-metric rule on the test mask of the refit. The mask has 533 rows in 19 years; 4{,}000 replications per setting (\protect\path{exp71_within_calibration.py}). Coverage of the 95\,\% interval at design differences $\Delta=0$ / 0.02. Two-metric false: share of replications at $\Delta=0$ in which the two-metric rule resolves a difference although one metric has a true difference of zero. Last column, at $\Delta=0.02$: share resolved by the two-metric rule / by the pooled CR2 interval alone.}
 \label{tab:within_cal}
 {\small
 \adjustbox{max width=\textwidth}{%
@@ -1087,7 +1087,7 @@ How large must a test set be to detect a given difference, before any model is t
 
 \begin{table}[htbp]
 \centering
-\caption{Approximate MDE for the AUC difference of two models on the same test set (Hanley--McNeil standard errors combined with an inter-model correlation of 0.75 as in \citealp{hanley1983}; AUC 0.68, $\alpha=0.05$, power 0.80). Test-set size $N$ and positive-class prevalence $\pi$.}
+\caption{Approximate MDE for the AUC difference of two models on the same test set. Hanley--McNeil standard errors are combined with an inter-model correlation of 0.75, as in \citet{hanley1983}; AUC 0.68, $\alpha=0.05$, power 0.80. Test-set size $N$ and positive-class prevalence $\pi$.}
 \label{tab:hm_mde}
 {\small
 \begin{tabular}{rcc}
@@ -1117,7 +1117,7 @@ A variance decomposition explains why: $\operatorname{Var}(\hat\Delta) = a/(Km)+
 \begin{figure}[htbp]
     \centering
     \safefig{figs/fig_clusters_rows.pdf}{0.82\textwidth}
-    \caption{When cluster effects persist as rows are added, the number of clusters $K$, not the rows per cluster $m$, sets the floor of resolution (simulation with known truth, 1{,}000 replications per design). Vertical axis: spread-based MDE, $2.80\times$ the standard deviation of the estimated AUC difference across replications, an approximation to the 80\,\%-power MDE (not the power of the CR2 test or of the two-metric rule). Dotted lines: the $N^{-1/2}$ improvement expected if every row were independent (anchored at $m=12$).}
+    \caption{When cluster effects persist as rows are added, the number of clusters $K$, not the rows per cluster $m$, sets the floor of resolution. Simulation with known truth, 1{,}000 replications per design. Vertical axis: spread-based MDE, $2.80\times$ the standard deviation of the estimated AUC difference across replications. It approximates the 80\,\%-power MDE, not the power of the CR2 test or of the two-metric rule. Dotted lines: the $N^{-1/2}$ improvement expected if every row were independent (anchored at $m=12$).}
     \label{fig:clusters_rows}
 \end{figure}
 
@@ -1147,7 +1147,7 @@ The design is implemented in \path{exp65_external_v2.py}. A generator $f$ (the l
 
 \begin{table}[htbp]
 \centering
-\caption{External benchmark v2: 2{,}000 small tests of 19 cells per scenario. True $\Delta$: on 80{,}000 reference cells. Coverage of the true difference, share resolved and share resolved with the wrong sign, for CR2 and DeLong; ratio: median SE$_\text{CR2}$/SE$_\text{DeLong}$ in the small tests; MDE a priori (deposited with the truth; \protect\path{audit/prediction_external_v2.txt}) and empirical ($2.80\times$ the SD of the small-test estimates, a spread-based approximation, not the difference the CR2 test detects with 80\,\% power). C0 is not a null (see text).}
+\caption{External benchmark v2: 2{,}000 small tests of 19 cells per scenario. True $\Delta$: on 80{,}000 reference cells. Coverage of the true difference, share resolved and share resolved with the wrong sign, for CR2 and DeLong. Ratio: median SE$_\text{CR2}$/SE$_\text{DeLong}$ in the small tests. MDE: a priori (deposited with the truth; \protect\path{audit/prediction_external_v2.txt}) and empirical. The empirical MDE is $2.80\times$ the SD of the small-test estimates, a spread-based approximation, not the difference the CR2 test detects with 80\,\% power. C0 is not a null (see text).}
 \label{tab:external-v2}
 {\small
 \adjustbox{max width=\textwidth}{%
@@ -1174,11 +1174,11 @@ S2 & C1 & $-0.039$ & 0.902 & 0.510 & 0.126 & 0.619 & 0.007 & 0.066 & 2.53 & 0.07
 \end{tabular}}}
 \end{table}
 
-\emph{CR1 with a normal reference.} Earlier work on clustered, paired comparisons uses the CR1 standard error with a normal reference \citep{obuchowski1997,hong2026}. To separate the contribution of clustering from that of the small-sample correction, we replayed the same 2{,}000 test sets per scenario. They use the same deposited predictions, generator seed and draws, and the CR2 results reproduce \Cref{tab:external-v2} exactly. We added CR1 with $z=1.96$ and CR1 with $t_{K-1}$ (\path{exp86_external_cr1z.py}). This comparison is not in the deposited record; we added it at review. Over the three declared contrasts, CR1-$z$ covered at 0.872--0.955 and picked the wrong sign in up to 3.5\,\% of test sets. CR2 reached 0.902--0.976 and 1.9\,\% (\Cref{tab:external-cr1z}). Clustering accounts for most of the gain over DeLong. The small-sample correction adds 2--3 points of coverage and nearly halves the worst rate of wrong signs.
+\emph{CR1 with a normal reference.} Earlier work on clustered, paired comparisons uses the CR1 standard error with a normal reference \citep{obuchowski1997,hong2026}. To separate the contribution of clustering from that of the small-sample correction, we replayed the same 2{,}000 test sets per scenario. They use the same deposited predictions, generator seed and draws, and the CR2 results reproduce \Cref{tab:external-v2} exactly. We added CR1 with $z=1.96$ and CR1 with $t_{K-1}$ (\path{exp86_external_cr1z.py}). This comparison is not in the deposited record; we added it after the analysis. Over the three declared contrasts, CR1-$z$ covered at 0.872--0.955 and picked the wrong sign in up to 3.5\,\% of test sets. CR2 reached 0.902--0.976 and 1.9\,\% (\Cref{tab:external-cr1z}). Clustering accounts for most of the gain over DeLong. The small-sample correction adds 2--3 points of coverage and nearly halves the worst rate of wrong signs.
 
 \begin{table}[htbp]
 \centering
-\caption{External benchmark v2, same small tests as \Cref{tab:external-v2}: coverage of the true difference and share resolved with the wrong sign for CR2 with Bell--McCaffrey degrees of freedom (the primary procedure), CR1 with a normal reference (CR1-$z$) and CR1 with $t_{K-1}$ (\protect\path{exp86_external_cr1z.py}; added at review, not in the deposited record).}
+\caption{External benchmark v2, same small tests as \Cref{tab:external-v2}: coverage of the true difference and share resolved with the wrong sign. The procedures are CR2 with Bell--McCaffrey degrees of freedom (the primary procedure), CR1 with a normal reference (CR1-$z$) and CR1 with $t_{K-1}$. Added after the analysis, not in the deposited record (\protect\path{exp86_external_cr1z.py}).}
 \label{tab:external-cr1z}
 {\small
 \begin{tabular}{@{}llcccccc@{}}
@@ -1219,7 +1219,7 @@ In the small tests the CR2/DeLong ratio is 1.1--2.7, below the 4.4--6.6 of v1 an
 
 \begin{table}[htbp]
 \centering
-\caption{Decomposition of the a priori MDE of the external benchmark (\protect\path{exp72_mde_unequal_clusters.py}; post hoc). $\rho$ val.: intraclass correlation of the influence values on the validation cells (as recorded); $\rho$ implied: the value that the design effect of the small tests implies under the unequal-size formula. HM/DeLong: iid Hanley--McNeil MDE over the MDE from the median DeLong standard error of the small tests. Last two columns: a priori over empirical MDE, as recorded (median cell size) and with the unequal-size design effect.}
+\caption{Decomposition of the a priori MDE of the external benchmark (\protect\path{exp72_mde_unequal_clusters.py}; post hoc). $\rho$ val.: intraclass correlation of the influence values on the validation cells (as recorded). $\rho$ implied: the value that the design effect of the small tests implies under the unequal-size formula. HM/DeLong: iid Hanley--McNeil MDE over the MDE from the median DeLong standard error of the small tests. Last two columns: a priori over empirical MDE, as recorded (median cell size) and with the unequal-size design effect.}
 \label{tab:mde_decomp}
 {\small
 \begin{tabular}{@{}llccccc@{}}
@@ -1245,7 +1245,7 @@ S2 & MLP $-$ RF & $+0.126$ & $+0.194$ & 0.94 & 0.68 & 0.78 \\
 
 Could published QML comparisons resolve the differences they report? This section reanalyzes eight AUC comparisons from the numbers the papers print and explains how the protocol extends to regression errors.
 
-\textbf{Reanalysis.} The same question can be asked of published work, using only the numbers a paper prints. The reanalysis is illustrative, not a systematic review. From a targeted search (search and inclusion in \Cref{A-app:lit_search}), we screened 18 QML studies that compare a quantum model with a classical one. The four weather and climate studies cited in the Introduction of the main text report regression errors, which cannot be reanalyzed without per-case predictions. Of the 14 binary-classification studies, 5 print a held-out test size and a quantum and a classical test AUC for the same setting. Four of the five are in particle physics, and together they give 8 comparisons (\Cref{tab:literature}).
+\textbf{Reanalysis.} The same question can be asked of published work, using only the numbers a paper prints. The reanalysis is illustrative, not a systematic review. From a targeted search (search and inclusion in \Cref{A-app:lit_search}), we screened 18 QML studies that compare a quantum model with a classical one. The three weather and climate studies and the time-series benchmark cited in the Introduction of the main text report regression errors, which cannot be reanalyzed without per-case predictions. Of the 14 binary-classification studies, 5 print a held-out test size and a quantum and a classical test AUC for the same setting. Four of the five are in particle physics, and together they give 8 comparisons (\Cref{tab:literature}).
 
 For each comparison, \Cref{tab:literature} gives an approximate 95\,\% interval for the reported difference from the paired Hanley--McNeil standard error, treating test cases as independent. It also gives the smallest equivalence margin those data would accept. Two assumptions enter. The correlation between the two AUCs is set to 0.75, just below the 0.78--0.91 measured on the precipitation benchmark. When the AUCs are means over several test sets, the pooled test size is used. Both choices narrow the intervals compared with a lower correlation or a single test set, which favors a claim of similarity judged by its margin. The correlations measured on the precipitation benchmark would narrow them further. These are scenarios under assumptions taken from the precipitation benchmark, not reconstructions of the intervals the original studies would report.
 
@@ -1253,7 +1253,7 @@ The authors state six of the comparisons as similarity (``comparable'', ``simila
 
 \begin{table}[htbp]
 \centering
-\caption{Published QML-versus-classical AUC comparisons (best quantum minus best classical model, as printed, in the setting the authors emphasize). Test size: test cases per test set, times the number of independent test sets averaged. 95\,\% CI: $\hat\Delta\pm1.96\,\text{SE}$ with the paired Hanley--McNeil standard error at the pooled test size and an AUC correlation of 0.75, test cases treated as independent. Smallest margin: smallest equivalence margin the data would accept, $\max(|\text{lo}_{90}|,|\text{hi}_{90}|)$, at a correlation of 0.75 (in parentheses 0.5). MDE: 80\,\%-power MDE of the same paired difference, a measure of design sensitivity. Two-decimal AUCs add up to $\pm0.01$ to the smallest margin (search and inclusion in \Cref{A-app:lit_search}). $^{a}$Class balance not printed; 0.5 assumed. $^{b}$Test sets redrawn at random from one pool, so the pooled size overstates the independent information; the interval excludes zero also for one test set. $^{c}$Table I of the arXiv version (521 genuine, 478 fraud); the text says 1{,}000. $^{\mathrm{P}}$\,Values checked against the published version; $^{\mathrm{X}}$\,values transcribed from the arXiv version (for Grossi et al.\ the published version confirms the wording and the test size only). Search, inclusion, screened studies and the check of the approximation in \Cref{A-app:lit_search}.}
+\caption{Published QML-versus-classical AUC comparisons (best quantum minus best classical model, as printed, in the setting the authors emphasize). Test size: test cases per test set, times the number of independent test sets averaged. 95\,\% CI: $\hat\Delta\pm1.96\,\text{SE}$ with the paired Hanley--McNeil standard error at the pooled test size and an AUC correlation of 0.75, test cases treated as independent. Smallest margin: smallest equivalence margin the data would accept, $\max(|\text{lo}_{90}|,|\text{hi}_{90}|)$, at a correlation of 0.75 (in parentheses 0.5). MDE: 80\,\%-power MDE of the same paired difference, a measure of design sensitivity. Two-decimal AUCs add up to $\pm0.01$ to the smallest margin (search and inclusion in \Cref{A-app:lit_search}). $^{a}$Class balance not printed; 0.5 assumed. $^{b}$Test sets redrawn at random from one pool, so the pooled size overstates the independent information; the interval excludes zero also for one test set. $^{c}$Table I of the arXiv version (521 genuine, 478 fraud); the text says 1{,}000. $^{\mathrm{P}}$\,Values checked against the published version. $^{\mathrm{X}}$\,Values transcribed from the arXiv version; for Grossi et al.\ the published version confirms the wording and the test size only. Search, inclusion, screened studies and the check of the approximation in \Cref{A-app:lit_search}.}
 \label{tab:literature}
 {\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -1273,7 +1273,7 @@ The authors state six of the comparisons as similarity (``comparable'', ``simila
 \end{tabularx}}
 \end{table}
 
-\textbf{Extension to regression errors.} The weather and climate studies of the Introduction of the main text report regression errors (MSE, MAE), and the protocol applies to them unchanged. A mean error is a mean of per-case losses. As for the Brier score, its influence values are therefore the centered per-case loss differences of the two models, summed within clusters for CR2. The a priori MDE of a paired difference is $2.80\,\mathrm{SD}(d_i)\sqrt{\mathrm{DE}/N}$ for loss differences $d_i$ and design effect DE. The standard deviation of each model's residuals is not enough to plan it. The reason is that $\mathrm{SD}(d_i)$ also depends on the correlation between the two models' losses, which few papers print. Reporting the per-case predictions, or at least $\mathrm{SD}(d_i)$, would make such comparisons checkable.
+\textbf{Extension to regression errors.} The weather and climate studies and the time-series benchmark cited in the Introduction of the main text report regression errors (MSE, MAE), and the protocol applies to them unchanged. A mean error is a mean of per-case losses. As for the Brier score, its influence values are therefore the centered per-case loss differences of the two models, summed within clusters for CR2. The a priori MDE of a paired difference is $2.80\,\mathrm{SD}(d_i)\sqrt{\mathrm{DE}/N}$ for loss differences $d_i$ and design effect DE. The standard deviation of each model's residuals is not enough to plan it. The reason is that $\mathrm{SD}(d_i)$ also depends on the correlation between the two models' losses, which few papers print. Reporting the per-case predictions, or at least $\mathrm{SD}(d_i)$, would make such comparisons checkable.
 
 
 % ============================================================
@@ -1299,7 +1299,7 @@ The second panel uses AEMET stations B278 (Palma de Mallorca airport), 9981A (To
 
 \begin{table}[htbp]
 \centering
-\caption{Second panel (Mallorca, Tortosa, Alcantarilla, Almería; 884 test rows, 19 years, 15 seeds; pooled P60 label). $\hat\Delta$: difference of 15-seed mean AUC, with the first-panel value. CR2: primary interval, Bell--McCaffrey degrees of freedom ($\nu=17.7$). Cluster/iid: calendar-year cluster-robust (CR1) to DeLong standard error; phases: start months (of 12) for which a 12-month-cluster CR1 interval with $t_{18}$ excludes zero (a check of the cluster definition, not the primary procedure). MDE (pred.): observed 80\,\%-power MDE under DeLong and under the primary procedure (CR2), in parentheses the first-panel MDE of the same contrast and procedure scaled by $\sqrt{529/884}$ (computed after the analysis; the recorded prediction is the band in the text). Secondary analysis: $p$-values unadjusted.}
+\caption{Second panel (Mallorca, Tortosa, Alcantarilla, Almería; 884 test rows, 19 years, 15 seeds; pooled P60 label). $\hat\Delta$: difference of 15-seed mean AUC, with the first-panel value. CR2: primary interval, Bell--McCaffrey degrees of freedom ($\nu=17.7$). Cluster/iid: calendar-year cluster-robust (CR1) to DeLong standard error. Phases: start months (of 12) for which a 12-month-cluster CR1 interval with $t_{18}$ excludes zero. This checks the cluster definition; it is not the primary procedure. MDE (pred.): observed 80\,\%-power MDE under DeLong and under the primary procedure (CR2). In parentheses, the first-panel MDE of the same contrast and procedure scaled by $\sqrt{529/884}$. This scaling was computed after the analysis; the recorded prediction is the band in the text. Secondary analysis: $p$-values unadjusted.}
 \label{tab:panel2}
 {\small
 \adjustbox{max width=\textwidth}{%
@@ -1380,7 +1380,7 @@ F5 ANET $-$ DRN & pooled & $<$0.001 & $[+0.0034,+0.0048]$ & 1.98 & 0.0020 $[0.00
 
 \begin{table}[htbp]
 \centering
-\caption{Verdict and Holm-adjusted joint $p$-value of each declared contrast when one choice changes: the score, the clusters or the season. R: resolved after Holm; (R): before Holm only. Clusters and Bell--McCaffrey degrees of freedom: planned weeks 45 ($\nu=43.3$), days 302 ($\nu=301.0$), 2-week blocks 23 ($\nu=21.5$), 4-week blocks 13 ($\nu=10.7$); full year: 86{,}742 cases, 105 weeks ($\nu=103.7$). Coverage was simulated only for weekly clusters.}
+\caption{Verdict and Holm-adjusted joint $p$-value of each declared contrast when one choice changes: the score, the clusters or the season. R: resolved after Holm; (R): before Holm only. Clusters and Bell--McCaffrey degrees of freedom: planned weeks 45 ($\nu=43.3$), days 302 ($\nu=301.0$), 2-week blocks 23 ($\nu=21.5$) and 4-week blocks 13 ($\nu=10.7$). Full year: 86{,}742 cases, 105 weeks ($\nu=103.7$). Coverage was simulated only for weekly clusters.}
 \label{tab:eupp_sens}
 {\small
 \adjustbox{max width=\textwidth}{%

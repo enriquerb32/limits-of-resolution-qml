@@ -376,7 +376,7 @@ def test_running_text_numbers() -> None:
     ) == (0.016, 0.039)
     in_text(
         MAIN_TEXT,
-        "0.010--0.019 among LSTM-based models. Under independence, it is 0.010--0.029 over all",
+        "0.010--0.019 among LSTM-based models. On the within-station AUC",
         "it is 0.016--0.039.",
     )
     inter = fam["interface"]

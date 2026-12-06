@@ -46,7 +46,7 @@ def test_numbers_in_text() -> None:
         "CR1 with a normal reference covered at 0.87--0.95, below CR2",
         "CR1-$z$ covered the true difference at 0.87--0.95 in the main contrasts and picked the worse model "
         "in up to 3.5\\,\\% of test sets",
-        "added at review, not in the deposited record",
+        "added after the analysis, not in the deposited record",
     )
     in_text(SUPP_TEXT, "CR1-$z$ covered at 0.872--0.955 and picked the wrong sign in up to 3.5\\,\\% of test sets")
 
