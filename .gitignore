@@ -110,3 +110,6 @@ logs_v2/*.done
 paper/Hong.pdf
 paper/janes_pepe.pdf
 paper/old/
+
+# uv lock: the reference environment of the paper is requirements-v2.lock (Table A3)
+uv.lock

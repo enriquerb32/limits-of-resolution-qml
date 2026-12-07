@@ -161,7 +161,7 @@ def test_primary_floor_separation_and_scope() -> None:
     )
     assert "21.5" not in abstract
     in_text(MAIN_TEXT, "CR2 resolved them in at most 5\\,\\% of test sets, DeLong in up to 42\\,\\%")
-    assert "semi-synthetic benchmark with grouped test cases" in abstract
+    assert "semi-synthetic benchmark (real covariates, simulated labels, so the truth is known)" in abstract
     assert "pre-deposited truth" not in MAIN_TEXT
     assert "94--99.8" not in abstract
     assert "41--63" not in MAIN_TEXT
