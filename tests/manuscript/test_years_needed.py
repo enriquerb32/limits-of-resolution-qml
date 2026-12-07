@@ -53,3 +53,28 @@ def test_claims() -> None:
         for t in ("0.01", "0.02")
     )
     assert "tab:years_needed" in SUPP_TEXT.split("\\label{tab:deviations}")[1].split("\\end{table}")[0]
+
+
+def test_planning_example() -> None:
+    """Sec. 7.2 worked example: 600 cases in 20 groups (mean 30, CV 0.5), prevalence 0.41, AUC 0.68, r = 0.75."""
+    import benchres
+    from scipy import stats
+
+    base = benchres.paired_mde_hanley_mcneil(600, auc=0.68, prevalence=0.41, rho=0.75)
+    assert round(base, 3) == 0.045
+
+    def deff(rho: float) -> float:  # step 2, Eldridge et al. (2006), as printed in the text
+        return (1 + ((1 + 0.5**2) * 30 - 1) * rho) ** 0.5
+
+    def tfac(nu: float) -> float:  # step 3
+        return (stats.t.ppf(0.975, nu) + stats.t.ppf(0.80, nu)) / 2.80
+
+    assert round(deff(0.05), 2) == 1.68
+    assert all(round(tfac(nu), 2) == 1.07 for nu in (15.0, 16.0))
+    mde = {r: base * deff(r) * tfac(15.5) for r in (0.02, 0.05, 0.10)}
+    assert (round(mde[0.02], 2), round(mde[0.05], 2), round(mde[0.10], 2)) == (0.06, 0.08, 0.10)
+    assert (
+        "Step~1 gives an MDE of 0.045" in MAIN_TEXT
+        and "step~2 multiplies it by 1.68 and step~3 by 1.07 ($\\nu\\approx15$--16)" in MAIN_TEXT
+        and "resolves about 0.08 AUC, or 0.06--0.10 for $\\rho$ between 0.02 and 0.10" in MAIN_TEXT
+    )

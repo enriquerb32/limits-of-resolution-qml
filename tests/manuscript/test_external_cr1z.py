@@ -85,8 +85,12 @@ def test_numbers_in_text() -> None:
         "CR1 with a normal reference covered at 0.87--0.95, below CR2",
         "CR1-$z$ covered the true difference at 0.87--0.95 in the main contrasts and picked the worse model "
         "in up to 3.5\\,\\% of test sets",
-        "added after the analysis, not in the deposited record",
+        "This replay, like the two below, was added after the analysis and is not in the deposited record",
     )
+    # D1: N / ratio^2 on the full real test set (10,282 rows, ratio 4.4-6.6)
+    assert (round(10282 / 6.6**2, -1), round(10282 / 4.4**2, -1)) == (240, 530)
+    in_text(SUPP_TEXT, "182 test cells (10{,}282 rows)", "the CR2 standard error is 4.4 to 6.6 times larger")
+    in_text(MAIN_TEXT, "the 10{,}282 test rows carry about as much information as 240--530 independent ones")
     in_text(SUPP_TEXT, "CR1-$z$ covered at 0.872--0.955 and picked the wrong sign in up to 3.5\\,\\% of test sets")
 
 

@@ -106,11 +106,26 @@ def test_supplement_claims() -> None:
         round(p["P1"]["value"], 2) == 2.31 and round(p["P2"]["value"], 4) == 0.0020 and p["P4"]["value"] == ["F2", "F3"]
     )
     assert (
-        "Of five differences between archived EUPPBench frost forecasts that the independent-case test declared, "
-        "the protocol withheld two"
+        "the independent-case test declared all five planned differences; the protocol resolved three, withheld two, "
+        "and only one of the three kept its verdict across the sensitivity checks"
         in MAIN_TEXT
         and sum(c["resolved_after_holm"] for c in R["family"].values()) == 3
+        and all(c["delong_both"] for c in R["family"].values())
     )
+    assert "DeLong resolved all five EUPPBench differences; the protocol resolved three" in MAIN_TEXT
+
+
+def test_effective_number_of_cases() -> None:
+    """N / ratio^2: the 35,935 cases carry the information of about 5,000-11,000 independent ones (Sec. 5, 7.1, Table 6)."""
+    cr1 = [c[m]["ratio_cr1_iid"] for c in R["family"].values() for m in ("pooled", "within")]
+    lo, hi = 35935 / max(cr1) ** 2, 35935 / min(cr1) ** 2
+    assert (round(lo, -3), round(hi, -3)) == (5000, 11000)
+    for s in (
+        "whereas for these differences they carry about as much information as 5{,}000--11{,}000 independent ones",
+        "clustering leaves the 35{,}935 cases with the information of about 5{,}000--11{,}000 independent ones",
+        "$\\approx$5{,}000--11{,}000 & -- (ratio near 1)",
+    ):
+        assert s in MAIN_TEXT, s
 
 
 def test_resolved_directions_pass_bonferroni() -> None:

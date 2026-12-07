@@ -30,8 +30,8 @@ def test_floor_trigger() -> None:
         "replaces the CR2 standard error with the DeLong one (the \\emph{DeLong floor}). The floor is a "
         "diagnostic, not a decision rule or a validated replacement. A low ratio can be legitimate, and "
         "DeLong can also underestimate under dependence",
-        "Report a clustered standard error far below the independent one as a warning, with the larger as a "
-        "sensitivity check",
+        "If the clustered standard error is far below the independent one, flag it and repeat the test with the "
+        "larger of the two",
     )
     eupp = load("local_exp80_eupp_analysis.json")["floor_threshold"]
     assert (round(eupp["pooled"], 3), round(eupp["within"], 3)) == (0.825, 0.820)  # the EUPPBench design's own values
@@ -101,7 +101,8 @@ def test_floor_on_the_refit() -> None:
     in_text(SUPP_TEXT, "(ratio 0.70). That contrast remains resolved with the floor ($p=0.040$)")
     # the ratio of RF - LSTM is no longer low in the refit
     assert round(A3["families"]["classical"]["RF-PureLSTM"]["pooled"]["ratio_cr1_iid"], 2) == 0.96
-    in_text(MAIN_TEXT, "its cluster/iid ratio moved from an implausibly low 0.59 to 0.96")
+    in_text(MAIN_TEXT, "its cluster/iid ratio moved from 0.59, below the 1st percentile simulated with independent cases")
+    in_text(SUPP_TEXT, "the 1st and 10th percentiles are 0.61 and 0.76")  # 0.59 is below the 1st percentile
 
 
 def test_floor_on_brier() -> None:
@@ -151,11 +152,15 @@ def test_claim_wording() -> None:
 def test_primary_floor_separation_and_scope() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     # the abstract cites the corrected design (deposited truth); the recorded v1 design stays in Sec. 4.3 and S
-    assert "contained the true difference in as few as 51\\,\\% of test sets" in abstract
+    assert "covered the true difference in as few as 51\\,\\% of test sets" in abstract
+    # the abstract cites the differences inside the margin (Sec. 4.3), not the wrong signs of a near-null contrast
+    assert "resolved true differences too small to matter (below 0.01 AUC) in up to 42\\,\\%" in abstract
     assert (
         "CR2 intervals covered it in 90--98\\,\\% (nominal 95\\,\\%) in the main contrasts "
-        "and picked the worse model in at most 1.9\\,\\%" in abstract
+        "and resolved such differences in at most 5\\,\\%" in abstract
     )
+    assert "21.5" not in abstract
+    in_text(MAIN_TEXT, "CR2 resolved them in at most 5\\,\\% of test sets, DeLong in up to 42\\,\\%")
     assert "semi-synthetic benchmark with grouped test cases" in abstract
     assert "pre-deposited truth" not in MAIN_TEXT
     assert "94--99.8" not in abstract

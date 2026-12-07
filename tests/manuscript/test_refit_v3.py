@@ -332,7 +332,7 @@ def test_teacher_table() -> None:
         "\\texttt{Fourier-2} is resolved above the circuit in 5 configurations, \\texttt{Full Fourier-4} in 5, and "
         "\\texttt{Full Fourier-1} in all 10",
         "No head recovered 90\\,\\% of the oracle's margin for any teacher",
-        "never above a Fourier control, so the test cannot serve as a positive control",
+        "never above a Fourier control. The planted signals therefore cannot serve as a positive control",
     )
     in_text(SUPP_TEXT, "None of the 50 head--configuration pairs met the criterion")
 
