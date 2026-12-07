@@ -702,7 +702,7 @@ CR2 showed approximately nominal coverage in the simulated independent-year scen
 \addlinespace[3pt]
 Treating grouped test cases as independent leads to undercoverage and wrong-sign decisions & \Cref{M-sec:external} & DeLong against CR2: coverage 0.51--0.89 against 0.90--0.98; sign errors up to 21.5\,\% against 1.9\,\% & Supported on this benchmark \\
 \addlinespace[3pt]
-When cluster effects do not average out, the number of clusters, not the number of rows, sets the floor of resolution & \Cref{fig:clusters_rows} & 128 simulated designs; on the second panel, six of seven CR2 MDEs are 1.36--1.67 times what row-count scaling predicts & Supported in simulation, consistent on re-test \\
+When cluster effects do not average out, the number of clusters, not the number of rows, sets the floor of resolution & \Cref{M-fig:clusters_rows} & 128 simulated designs; on the second panel, six of seven CR2 MDEs are 1.36--1.67 times what row-count scaling predicts & Supported in simulation, consistent on re-test \\
 \addlinespace[3pt]
 An \emph{a priori} MDE accurately predicts the resolution of a planned benchmark & \Cref{M-sec:external} & 0.51--0.93 of the empirical MDE (0.65--1.01 with unequal cluster sizes where $\rho>0$), mainly because $\rho$ was underestimated & Not supported (optimistic) \\
 \addlinespace[3pt]
@@ -1112,16 +1112,10 @@ The empirical resolution curve, computed on subsets of test years, is in \Cref{A
 \subsection{Clusters Against Rows}
 \label{app:clusters_rows}
 
-The simulation behind \Cref{M-sec:design} (\path{exp54_power_clusters_rows.py}) applies the error mechanisms of \Cref{M-sec:simulation}. Its test sets have $K=10$ to 76 independent clusters of $m=12$ to 96 rows each (\Cref{fig:clusters_rows}). When test cases are independent, the MDE shrinks as $(Km)^{-1/2}$, so added rows and added clusters are interchangeable. When cases within a cluster depend on one another, added rows per cluster still help, but with diminishing returns.
+The simulation behind \Cref{M-sec:design} (\path{exp54_power_clusters_rows.py}) applies the error mechanisms of \Cref{M-sec:simulation}. Its test sets have $K=10$ to 76 independent clusters of $m=12$ to 96 rows each (\Cref{M-fig:clusters_rows} of the main text). When test cases are independent, the MDE shrinks as $(Km)^{-1/2}$, so added rows and added clusters are interchangeable. When cases within a cluster depend on one another, added rows per cluster still help, but with diminishing returns.
 
 A variance decomposition explains why: $\operatorname{Var}(\hat\Delta) = a/(Km)+b/K$. The first term shrinks with the total number of rows, and the second only with the number of clusters. As $m$ grows, only the floor $b/K$ remains, and the two terms are equal at $m=a/b$ rows per cluster. The fitted crossover is about 110 rows per cluster under year$\times$station effects. Under scorer-specific or autocorrelated year effects, it is 290--460 rows, beyond the largest simulated $m$ of 96. This is the design effect $1+(m-1)\rho$, with intraclass correlation $\rho$ and $a/b=(1-\rho)/\rho$. Not every form of dependence produces such a floor: it arises when a between-cluster variance component does not shrink as rows are added.
 
-\begin{figure}[htbp]
-    \centering
-    \safefig{figs/fig_clusters_rows.pdf}{0.82\textwidth}
-    \caption{When cluster effects persist as rows are added, the number of clusters $K$, not the rows per cluster $m$, sets the floor of resolution. Simulation with known truth, 1{,}000 replications per design. Vertical axis: spread-based MDE, $2.80\times$ the standard deviation of the estimated AUC difference across replications. It approximates the 80\,\%-power MDE, not the power of the CR2 test or of the two-metric rule. Dotted lines: the $N^{-1/2}$ improvement expected if every row were independent (anchored at $m=12$).}
-    \label{fig:clusters_rows}
-\end{figure}
 
 % ============================================================
 \section{External Benchmark}
