@@ -55,7 +55,13 @@ def test_jackknife_and_wild_in_text() -> None:
         "the jackknife covered at 0.905--0.980 and picked the wrong sign in up to 1.2\\,\\% of test sets",
         "The wild bootstrap covered at 0.880--0.959, with up to 3.0\\,\\% wrong signs",
     )
-    in_text(MAIN_TEXT, "neither the jackknife nor the wild cluster bootstrap lifted the lowest coverage much above 0.90")
+    # main text: the jackknife is more conservative than CR2 on the declared contrasts (1.2 % against 1.9 % wrong signs)
+    assert (_r(jk["wrong_sign_max"]), _r(cr2["wrong_sign_max"])) == ("0.012", "0.019")
+    in_text(
+        MAIN_TEXT,
+        "the jackknife was more conservative than CR2: it picked the wrong sign in at most 1.2\\,\\% of test sets against 1.9\\,\\%, but resolved fewer differences",
+        "Neither it nor the wild cluster bootstrap lifted the lowest coverage much above 0.90",
+    )
 
 
 def test_numbers_in_text() -> None:
