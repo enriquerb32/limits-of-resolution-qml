@@ -40,16 +40,17 @@ def test_table() -> None:
             assert len(printed) == len(e), (f, cell)
             assert all(n.matches(v) for n, v in zip(printed, e, strict=True)), (f, cell, e)
         k = C[f]
-        assert cells[5].replace("$^{\\ast}$", "") == VERDICT[k["verdict"]], f  # before Holm
-        assert ("ast" in cells[5]) == k["score_dependent"], f
-        assert cells[6] == ("R" if c["resolved_after_holm"] else "--"), f  # after Holm
+        assert cells[5] == ("R" if c["delong_both"] else "--"), f  # DeLong column: resolves all five
+        assert cells[6].replace("$^{\\ast}$", "") == VERDICT[k["verdict"]], f  # before Holm
+        assert ("ast" in cells[6]) == k["score_dependent"], f
+        assert cells[7] == ("R" if c["resolved_after_holm"] else "--"), f  # after Holm
         four = {
             "resolved": "R / R",
             "resolved before Holm only": "R / --",
             "metric-dependent": "MD / --",
             "not resolved": "-- / --",
         }
-        assert cells[7] == four[k["blocks"]["4 weeks"]["verdict"]], f
+        assert cells[8] == four[k["blocks"]["4 weeks"]["verdict"]], f
         assert k["blocks"]["2 weeks"]["verdict"] == k["verdict"], f  # caption: unchanged with two-week clusters
 
 

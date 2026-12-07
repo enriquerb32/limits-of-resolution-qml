@@ -113,6 +113,7 @@ In short, with grouped cases a difference is established only if an interval tha
 \begin{itemize}[leftmargin=1.2em]
         \item \textbf{Resolved (individually).} The unadjusted 95\,\% interval of the procedure fixed before the analysis (here CR2, \Cref{sec:sampling}) excludes zero. In the case studies, this must hold for both \emph{co-primary} metrics (\Cref{sec:estimand}), with the same sign. If it holds for only one, the difference is \emph{metric-dependent}: the verdict, not necessarily the effect, depends on the metric.
         \item \textbf{Resolved after correction.} The comparison belongs to a \emph{declared family}, a group of comparisons fixed before the analysis, and its joint $p$-value also passes the Holm correction. Only this verdict supports a claim within the family. \emph{Not resolved} means that a difference is not established, not that the models are equal.
+        \item \textbf{Verdict labels.} R: resolved individually; MD: metric-dependent; --: not resolved. \emph{Before Holm} gives the individual verdict; \emph{After Holm}, the verdict after correction within the family.
         \item \textbf{Minimum detectable difference} (MDE). The true difference that the comparison would detect in 80\,\% of similar test sets at the 5\,\% level. It describes the sensitivity of the test set and is not a threshold for an observed difference. All MDEs reported here are approximate and per metric, without multiplicity correction. The final decision is therefore less sensitive than they suggest (\Cref{sec:simulation}).
         \item \textbf{Cluster/iid ratio.} The cluster-robust (CR1) standard error divided by the one that assumes independent cases. Values above 1 indicate that the contributions of cases within a cluster covary positively; values far below 1 trigger the warning of item~1 (\Cref{sec:simulation}).
 \end{itemize}
@@ -411,19 +412,19 @@ All five recorded predictions about the design held. Of two expectations about t
 
 \begin{table}[htbp]
 \centering
-\caption{EUPPBench frost case study: the five contrasts of the declared family (35{,}935 cases, 45 weeks as clusters). 95\,\% CR2 intervals ($\nu=43.3$). Ratio: cluster/iid ratio (\Cref{box:terms}; CR2 over DeLong agrees to two decimals). MDE: MDE of CR2 (80\,\% power, per metric; \Cref{box:terms}). Ratio and MDE are given as pooled / within-station. Holm $p$: Holm-adjusted joint $p$-value. Before Holm: R, both CR2 intervals exclude zero with the same sign; MD, only one does (metric-dependent); --, neither. After Holm: R, resolved after Holm on the joint $p$-value; --, not resolved. 4 weeks: the two verdicts, before / after Holm, with four-week clusters, reported as a sensitivity (with two-week clusters every verdict is unchanged). $^{\ast}$Score-dependent. RAW-LR: raw ensemble with lapse-rate correction.}
+\caption{EUPPBench frost case study: the five contrasts of the declared family (35{,}935 cases, 45 weeks as clusters). 95\,\% CR2 intervals ($\nu=43.3$). Ratio: cluster/iid ratio (\Cref{box:terms}; CR2 over DeLong agrees to two decimals). MDE: MDE of CR2 (80\,\% power, per metric; \Cref{box:terms}). Ratio and MDE are given as pooled / within-station. Holm $p$: Holm-adjusted joint $p$-value. DeLong: verdict before Holm with the DeLong intervals in place of CR2 (\Cref{S-tab:eupp_details}). Verdicts as in \Cref{box:terms}. 4 weeks: the two verdicts, before / after Holm, with four-week clusters, reported as a sensitivity (with two-week clusters every verdict is unchanged). $^{\ast}$Score-dependent. RAW-LR: raw ensemble with lapse-rate correction.}
 \label{tab:eupp}
 {\small
 \adjustbox{max width=\textwidth}{%
-\begin{tabular}{@{}lcccccccc@{}}
+\begin{tabular}{@{}lccccccccc@{}}
 \toprule
-Difference & Pooled $\hat\Delta$ [CI] & Within-station $\hat\Delta$ [CI] & Ratio & MDE & Holm $p$ & Before Holm & After Holm & 4 weeks \\
+Difference & Pooled $\hat\Delta$ [CI] & Within-station $\hat\Delta$ [CI] & Ratio & MDE & Holm $p$ & DeLong & Before Holm & After Holm & 4 weeks \\
 \midrule
-F1 EMOS $-$ RAW-LR & $+0.0075$ $[+0.0047,+0.0103]$ & $+0.0033$ $[+0.0009,+0.0056]$ & 2.62 / 2.69 & 0.0040 / 0.0033 & 0.021 & R$^{\ast}$ & R & R / -- \\
-F2 MBM $-$ EMOS & $-0.0015$ $[-0.0026,-0.0004]$ & $-0.0007$ $[-0.0017,+0.0004]$ & 2.62 / 2.31 & 0.0016 / 0.0015 & 0.203 & MD$^{\ast}$ & -- & -- / -- \\
-F3 DRN $-$ EMOS & $-0.0016$ $[-0.0023,-0.0008]$ & $-0.0009$ $[-0.0017,+0.0000]$ & 1.81 / 2.16 & 0.0011 / 0.0012 & 0.103 & MD$^{\ast}$ & -- & MD / -- \\
-F4 ANET $-$ EMOS & $+0.0025$ $[+0.0010,+0.0041]$ & $+0.0039$ $[+0.0018,+0.0060]$ & 2.31 / 1.99 & 0.0022 / 0.0030 & 0.008 & R$^{\ast}$ & R & R / -- \\
-F5 ANET $-$ DRN & $+0.0041$ $[+0.0027,+0.0055]$ & $+0.0048$ $[+0.0024,+0.0071]$ & 1.98 / 2.19 & 0.0020 / 0.0033 & 0.001 & R & R & R / R \\
+F1 EMOS $-$ RAW-LR & $+0.0075$ $[+0.0047,+0.0103]$ & $+0.0033$ $[+0.0009,+0.0056]$ & 2.62 / 2.69 & 0.0040 / 0.0033 & 0.021 & R & R$^{\ast}$ & R & R / -- \\
+F2 MBM $-$ EMOS & $-0.0015$ $[-0.0026,-0.0004]$ & $-0.0007$ $[-0.0017,+0.0004]$ & 2.62 / 2.31 & 0.0016 / 0.0015 & 0.203 & R & MD$^{\ast}$ & -- & -- / -- \\
+F3 DRN $-$ EMOS & $-0.0016$ $[-0.0023,-0.0008]$ & $-0.0009$ $[-0.0017,+0.0000]$ & 1.81 / 2.16 & 0.0011 / 0.0012 & 0.103 & R & MD$^{\ast}$ & -- & MD / -- \\
+F4 ANET $-$ EMOS & $+0.0025$ $[+0.0010,+0.0041]$ & $+0.0039$ $[+0.0018,+0.0060]$ & 2.31 / 1.99 & 0.0022 / 0.0030 & 0.008 & R & R$^{\ast}$ & R & R / -- \\
+F5 ANET $-$ DRN & $+0.0041$ $[+0.0027,+0.0055]$ & $+0.0048$ $[+0.0024,+0.0071]$ & 1.98 / 2.19 & 0.0020 / 0.0033 & 0.001 & R & R & R & R / R \\
 \bottomrule
 \end{tabular}}%
 }
@@ -495,7 +496,7 @@ Pairing keeps the MDEs low: two models scored on the same station-months face th
 
 \begin{table}[htbp]
 \centering
-\caption{Paired comparisons for the two primary families on both co-primary metrics (15-seed means, 533 test cases, 19 calendar years as clusters). CR2: the primary 95\,\% interval (Bell--McCaffrey $\nu=15.9$) and its $p$-value. Years$\times$seeds: two-way bootstrap interval ($B=2{,}000$), as run; the recommended CR2 with seed variance is in \Cref{S-tab:cr2_seeds}. Cluster/iid: CR1 over DeLong standard error. MDE: MDE of CR2 (80\,\% power, per metric; \Cref{box:terms}). Verdicts on the models as trained. Before Holm: R, both CR2 intervals exclude zero with the same sign; MD, only one does (metric-dependent); --, neither. After Holm: verdict after Holm on the joint $p$-value within the family (\Cref{sec:multiplicity}), with the Holm-adjusted $p_J$ in parentheses; --, not resolved. DeLong quantities: \Cref{S-tab:paired_delong}. Notes: no difference here is resolved for a training procedure (item 4 of \Cref{tab:protocol}). Under the deposited per-metric rule, RF $-$ XGBoost passes Holm on the pooled AUC only.}
+\caption{Paired comparisons for the two primary families on both co-primary metrics (15-seed means, 533 test cases, 19 calendar years as clusters). CR2: the primary 95\,\% interval (Bell--McCaffrey $\nu=15.9$) and its $p$-value. Years$\times$seeds: two-way bootstrap interval ($B=2{,}000$), as run; the recommended CR2 with seed variance is in \Cref{S-tab:cr2_seeds}. Cluster/iid: CR1 over DeLong standard error. MDE: MDE of CR2 (80\,\% power, per metric; \Cref{box:terms}). Verdicts on the models as trained, as in \Cref{box:terms}, with the Holm-adjusted $p_J$ in parentheses. DeLong quantities: \Cref{S-tab:paired_delong}. Notes: no difference here is resolved for a training procedure (item 4 of \Cref{tab:protocol}). Under the deposited per-metric rule, RF $-$ XGBoost passes Holm on the pooled AUC only.}
 \label{tab:paired_ci}
 {\small
 \adjustbox{max width=\textwidth}{%
@@ -535,7 +536,7 @@ Secondary analyses point the same way (\Cref{S-app:refit}). The trained circuit 
 \begin{figure}[tbp]
     \centering
     \safefig{figs/fig_forest.pdf}{\textwidth}
-    \caption{No interface control is resolved against the circuit on both metrics. Paired AUC differences between 15-seed means with 95\,\% intervals (533 test cases), for each comparison individually, before Holm. Blue squares: the unadjusted primary CR2 interval. Grey circles: DeLong. Orange triangles: years$\times$seeds, as run (CR2 with seed variance in \Cref{S-tab:cr2_seeds}). The $\pm0.01$ band is shown for context (equivalence uses the 90\,\% CR2 interval). Before Holm, as in \Cref{tab:paired_ci}: [R], both CR2 intervals exclude zero with the same sign for the models as trained; [MD], only one does (metric-dependent). None is resolved after Holm. Values in \Cref{tab:paired_ci} and \Cref{S-tab:refit_interface}.}
+    \caption{No interface control is resolved against the circuit on both metrics. Paired AUC differences between 15-seed means with 95\,\% intervals (533 test cases), for each comparison individually, before Holm. Blue squares: the unadjusted primary CR2 interval. Grey circles: DeLong. Orange triangles: years$\times$seeds, as run (CR2 with seed variance in \Cref{S-tab:cr2_seeds}). The $\pm0.01$ band is shown for context (equivalence uses the 90\,\% CR2 interval). [R] and [MD]: verdicts before Holm (\Cref{box:terms}) for the models as trained. None is resolved after Holm. Values in \Cref{tab:paired_ci} and \Cref{S-tab:refit_interface}.}
     \label{fig:paired_ci}
 \end{figure}
 
