@@ -171,6 +171,8 @@ When two models are scored on the same test set of grouped cases, the protocol a
 \toprule
 \textbf{\#} & \textbf{Practice} & \textbf{What to do} \\
 \midrule
+\multicolumn{3}{@{}l}{\textit{Inference (1--4)}} \\
+\addlinespace[2pt]
 1 & Fix the estimand and the interval & State whether the result is for one run or a mean over seeds, and for which new cases. Fix one interval that allows cases of a cluster to err together; report the independent-case interval beside it. Report a clustered standard error far below the independent one as a warning, with the larger as a sensitivity check. The threshold comes from \texttt{calibrate\_design} for each design, and the check never decides. \\
 \addlinespace[2pt]
 2 & Report the MDE & Give it per metric, stating whether it is adjusted for multiplicity, with its uncertainty when clusters are few. When planning, allow conservatively for clustering. \\
@@ -178,12 +180,16 @@ When two models are scored on the same test set of grouped cases, the protocol a
 3 & Check the interval by simulation & Simulate test sets with the study's size and clusters under plausible forms of dependence. This checks coverage under those forms, not the dependence of the real data. If no method covers well, treat its verdicts as exploratory. Fix the cluster level in advance and re-check verdicts with coarser clusters. \\
 \addlinespace[2pt]
 4 & Separate seed and test-set variation & Report both. The primary interval decides for the models as trained. A claim about a training procedure also needs an interval that includes both sources, such as CR2 with the seed variance added. Here a training procedure is judged by the seed mean of the selected setting, given the training data and search. More seeds reduce the training variation, not the test-sampling error. \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Comparison design (5--7)}} \\
 \addlinespace[2pt]
 5 & Use a simple reference & Compare with a base-rate forecast under a proper score, after recalibration on held-out data, and with an operational forecast if one exists. \\
 \addlinespace[2pt]
 6 & Give models the same chance & Same rows, a declared search of the same size and one software environment. An equal number of trials does not by itself equalize effort, so also report search spaces and compute \citep{dodge2019}. State and quantify any differences. \\
 \addlinespace[2pt]
 7 & Replace only the component tested & Swap it for simpler controls and plant known signals. Credit it only if it is resolved above every control after correction. \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Data and claims (8--10)}} \\
 \addlinespace[2pt]
 8 & Build labels from the target alone (if labels are derived) & Missing predictors must not change which cases are positive. \\
 \addlinespace[2pt]
