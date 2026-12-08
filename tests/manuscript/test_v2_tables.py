@@ -94,7 +94,7 @@ BUDGET_COLS = ["RF", "XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED"]
 
 
 def test_noise_budget() -> None:
-    rows = table_rows(TEX, "tab:budget")
+    rows = table_rows(SUPP, "tab:budget")  # moved to the supplement
     nb = A3["noise_budget"]
     for j, m in enumerate(BUDGET_COLS):
         assert numbers(rows["Mean AUC (15 seeds)"][j])[0].matches(nb[m]["mean"]), m

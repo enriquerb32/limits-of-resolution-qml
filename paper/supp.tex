@@ -99,6 +99,13 @@ The full wording of the protocol and a pre-analysis plan template are in the rep
 
 How were the monthly cases built, and does any input look past the date of the forecast? Three steps of the archived pipeline could look ahead, but no test input changes when the daily records are cut at the forecast date, and the causal pipeline of the refit removes all three (\Cref{sec:lookahead}). This section describes the panel, the labels and the features.
 
+\begin{figure}[htbp]
+    \centering
+    \safefig{figs/fig_design.pdf}{0.88\textwidth}
+    \caption{Chronological split and yearly cluster structure of the precipitation benchmark (\Cref{M-sec:data}). Bars show the number of valid cases per station and target year (up to 12 months per year), colored by partition. Each of the 19 test years (2008--2026) forms one cluster in the primary inference. Only 2008--2011 (boxed) contain all four stations.}
+    \label{fig:design}
+\end{figure}
+
 \subsection{Monthly Panel and Labels}
 
 The daily files of each station are read separately (\path{code/etl_v2.py}). They hold precipitation, maximum and minimum pressure, maximum and minimum temperature, sunshine duration, mean wind speed and maximum gust. Each file is placed on a full daily calendar from the first to the last date found in any of them. Precipitation is taken from its own file only: a trace (``Ip'') counts as 0\,mm, and an empty or unparseable entry is missing. At the daily level, missing covariates stay missing: no value is carried forward or backward. \Cref{tab:etl} lists the spans and the shares of missing days.
@@ -365,6 +372,25 @@ Outputs are in \path{results/refit_v3/} (SHA-256 manifest) and \path{results/loc
 
 This section documents the refit that gives the primary results of the precipitation benchmark. It covers the plan, how it was executed, every deviation from it, and the full tables behind \Cref{M-sec:casestudy}. Outputs, date audits and logs are in \path{results/refit_v3/} with a SHA-256 manifest of the files as written by the run (one exception, deviation ix below). The file \path{test_rows.csv} of that folder (\path{export_refit_v3_test_rows.py}) gives the station, month, year and label of the 533 test rows in the order of the predictions. It was added after the run and is not in the manifest. With it, the archived CR2 results of all 20 contrasts between models can be reproduced on both metrics.
 
+\begin{table}[htbp]
+\centering
+\caption{Noise budget for a single model's pooled test AUC (15 seeds per model, 533 test cases). SE of one AUC measures test-sampling uncertainty, assuming independent months (iid, DeLong) or resampling calendar years (block, $B=500$). Seed share: \Cref{M-sec:multiplicity}. Moved from the main text (\Cref{M-sec:budget}).}
+\label{tab:budget}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Quantity} & \textbf{Random Forest} & \textbf{XGBoost} & \textbf{Standalone LSTM} & \textbf{LSTM+QNN} & \textbf{LSTM+QTL} \\
+\midrule
+Mean AUC (15 seeds) & 0.6825 & 0.6663 & 0.6645 & 0.6591 & 0.6561 \\
+SE of one AUC, iid / block & 0.023 / 0.025 & 0.024 / 0.027 & 0.024 / 0.028 & 0.024 / 0.027 & 0.024 / 0.027 \\
+SD across seeds & 0.0033 & 0.0093 & 0.0103 & 0.0095 & 0.0129 \\
+\textbf{Seed share, iid / block} & \textbf{2.0\,\%} / 1.7\,\% & \textbf{13.6\,\%} / 10.8\,\% & \textbf{15.9\,\%} / 11.7\,\% & \textbf{13.8\,\%} / 11.2\,\% & \textbf{22.8\,\%} / 19.0\,\% \\
+\bottomrule
+\end{tabular}}%
+}
+\end{table}
+
 \subsection{Plan and Execution}
 \label{app:refit_plan}
 
@@ -386,7 +412,7 @@ A pilot of 96 fits on planted signals, which did not use the panel labels (\path
 \item[(vi)] The DeLong-floor trigger (0.71) and the calibration simulations were computed on the 529-case design of the archived pipeline. They are applied unchanged to the 533 causal cases. The calibration of the within-station AUC and of the two-metric rule is not in the plan (\path{exp71_within_calibration.py}; \Cref{tab:within_cal}). It uses the 533-case \emph{test mask}: the exact stations and years of the refit's test rows.
 \item[(vii)] A first run of the analysis was stopped after about 25 minutes, before writing any output, because the within-station bootstrap was too slow. The function was vectorized over seeds (unit-tested to give the same values), and the analysis was rerun from the start.
 \item[(viii)] After the run, an analysis not in the plan (\path{exp70_joint_holm.py}, from \path{results/refit_v3/analysis.json} only) replaced the per-metric Holm steps. It applies Holm to the joint $p$-value of each contrast: $\max(p_\text{pooled},p_\text{within})$, or 1 when the signs differ. The reason is that the per-metric steps bound the family-wise error of the joint claims only by $2\alpha$. The joint test controls it at $\alpha$ under the stated assumptions (\Cref{app:joint_proof}). The paper therefore uses the joint test as its multiplicity rule and reports the deposited rule as a sensitivity analysis. No difference is resolved under either rule. The smallest joint $p$-values are 0.020 for Random Forest against XGBoost (first Holm threshold 0.017) and 0.063 for Random Forest against \texttt{LSTM+QNN}. For Full Fourier-1 against the circuit, it is 0.116 (threshold 0.006).
-\item[(ix)] The analysis computed the block standard error of the noise budget (\Cref{M-tab:budget}) on the first five seeds only. This was a shortcut inherited from the archived scripts. After the run, we recomputed it on all 15 seeds from the stored predictions, with the same year resamples. The first five seeds thus reproduce the values of the run. \path{exp68_refit_v3_analysis.py} now computes it on all seeds. The block fields of \path{analysis.json} were replaced by that computation, with its manifest entry updated. The file as written by the run is in the repository history. Only the block column changes, for \texttt{LSTM+QTL} the most (standard error 0.029 to 0.027, seed share 16.4 to 19.0\,\%).
+\item[(ix)] The analysis computed the block standard error of the noise budget (\Cref{tab:budget}) on the first five seeds only. This was a shortcut inherited from the archived scripts. After the run, we recomputed it on all 15 seeds from the stored predictions, with the same year resamples. The first five seeds thus reproduce the values of the run. \path{exp68_refit_v3_analysis.py} now computes it on all seeds. The block fields of \path{analysis.json} were replaced by that computation, with its manifest entry updated. The file as written by the run is in the repository history. Only the block column changes, for \texttt{LSTM+QTL} the most (standard error 0.029 to 0.027, seed share 16.4 to 19.0\,\%).
 \end{itemize}
 
 \begin{table}[htbp]
@@ -406,7 +432,7 @@ iv & Tree validation probabilities refitted for the Brier comparison & In analys
 v & Interface Holm family: eight controls, Linear-4D included & In analysis & None passes \\
 vi & DeLong-floor trigger and pooled calibration from the 529-case design & In analysis & Sensitivity checks \\
 vii & First analysis run stopped before any output; code vectorized & In analysis & None \\
-ix & Block SE of the noise budget recomputed on 15 seeds, not 5 & After results & Block column of \Cref{M-tab:budget} \\
+ix & Block SE of the noise budget recomputed on 15 seeds, not 5 & After results & Block column of \Cref{tab:budget} \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{Analyses that are not in the plan}} \\
 -- & Years$\times$seeds requirement for procedures (used in the archived analysis) & Before results & Only adds a requirement \\
@@ -706,7 +732,7 @@ When cluster effects do not average out, the number of clusters, not the number 
 \addlinespace[3pt]
 An \emph{a priori} MDE accurately predicts the resolution of a planned benchmark & \Cref{M-sec:external} & 0.51--0.93 of the empirical MDE (0.65--1.01 with unequal cluster sizes where $\rho>0$), mainly because $\rho$ was underestimated & Not supported (optimistic) \\
 \addlinespace[3pt]
-Test-sampling error exceeds random-seed variability for every model & \Cref{M-tab:budget} & Seed share is 2.0--22.8\,\% under DeLong SEs and 1.7--19.0\,\% under year-block SEs & Supported \\
+Test-sampling error exceeds random-seed variability for every model & \Cref{tab:budget} & Seed share is 2.0--22.8\,\% under DeLong SEs and 1.7--19.0\,\% under year-block SEs & Supported \\
 \addlinespace[3pt]
 Paired MDE of 15-seed means is 0.010--0.027 AUC (pooled) and 0.016--0.039 (within stations) & \Cref{M-tab:paired_ci} & 95\,\% interval 0.74--1.52$\times$ the estimate; per metric and unadjusted & Supported (with that uncertainty) \\
 \midrule

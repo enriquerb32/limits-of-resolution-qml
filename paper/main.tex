@@ -450,14 +450,7 @@ This section is a non-confirmatory demonstration of the protocol near its resolu
 
 We use daily records from four coastal stations of the Spanish State Meteorological Agency (AEMET) in the Western Mediterranean: Alicante, Barcelona Airport, San Javier Airport and Valencia. We downloaded them from \textit{datosclima.es} on 1 June 2026 and aggregated them into calendar months (\Cref{S-app:pipeline}). Each \emph{case} is one station in one target month. It is labeled wet (1) if the month's precipitation exceeds $P_{60}=\qty{29.9}{\milli\meter}$, the 60th percentile of the 2{,}847 labeled station-months up to 1996, and dry (0) otherwise. The 35 predictors use only data up to the end of the previous month, imputation included (\Cref{S-sec:lookahead}). They are the precipitation of the 12 preceding months, 17 physical indicators of the last month (including FAO-56 evapotranspiration; \citealp{allen1998}), the calendar month and the station.
 
-The split is chronological (\Cref{fig:design}): training 1938--1996 (2{,}332 cases), validation 1997--2007 (516 cases) and test 2008--2026 (533 cases, 40.7\,\% wet). Two stations lose their pressure records, so Alicante and Barcelona supply 82.7\,\% of the test cases and the 19 yearly clusters vary in size. The Bell--McCaffrey degrees of freedom are therefore $\nu=15.9$, below the $19-1=18$ of equal years. Wet-month base rates differ between stations (27--55\,\%), so the within-station AUC is co-primary (\Cref{sec:estimand}); Barcelona and Alicante carry 53\,\% and 42\,\% of its weight, Valencia 3\,\% and San Javier 2\,\%. \Cref{S-app:two_stations} repeats the analysis with these two stations only.
-
-\begin{figure}[htbp]
-    \centering
-    \safefig{figs/fig_design.pdf}{0.88\textwidth}
-    \caption{Chronological split and yearly cluster structure. Bars show the number of valid cases per station and target year (up to 12 months per year), colored by partition. Each of the 19 test years (2008--2026) forms one cluster in the primary inference. Only 2008--2011 (boxed) contain all four stations.}
-    \label{fig:design}
-\end{figure}
+The split is chronological (\Cref{S-fig:design}): training 1938--1996 (2{,}332 cases), validation 1997--2007 (516 cases) and test 2008--2026 (533 cases, 40.7\,\% wet). Two stations lose their pressure records, so Alicante and Barcelona supply 82.7\,\% of the test cases and the 19 yearly clusters vary in size. The Bell--McCaffrey degrees of freedom are therefore $\nu=15.9$, below the $19-1=18$ of equal years. Wet-month base rates differ between stations (27--55\,\%), so the within-station AUC is co-primary (\Cref{sec:estimand}); Barcelona and Alicante carry 53\,\% and 42\,\% of its weight, Valencia 3\,\% and San Javier 2\,\%. \Cref{S-app:two_stations} repeats the analysis with these two stations only.
 
 \subsection{Models, Controls and the Refit Plan}
 \label{sec:architectures}
@@ -468,33 +461,14 @@ In the main hybrid, \texttt{LSTM+QNN} (\Cref{S-fig:architecture}), an LSTM and a
 
 To isolate the circuit, \emph{interface controls} keep everything in \texttt{LSTM+QNN} except the function applied to the four angles. \texttt{Linear-4D} is a $4\times 4$ linear layer. \texttt{Fourier-1} to \texttt{Fourier-4} apply a linear layer to the sines and cosines of the multiples $kq_j$, $k\le d$, of each angle. \texttt{Full Fourier-1}, \texttt{-2} and \texttt{-4} also include all cross-angle products (81, 625 and 6{,}561 features). \texttt{Full Fourier-4} spans every function the circuit can compute, but its free linear weights make it strictly more flexible. Circuits with frozen weights and a second hybrid, \texttt{LSTM+QTL}, a quantum transfer-learning head on a frozen pre-trained LSTM \citep{mari2020}, enter secondary comparisons only (\Cref{S-app:architectures}).
 
-An earlier run (529 test cases; the \emph{archived pipeline} of the supplement) imputed missing values with some future data and tuned only the trees (\Cref{S-sec:code_versions}). We therefore refitted every model under a plan deposited before the new runs (\href{https://doi.org/10.5281/zenodo.24466944}{doi:10.5281/zenodo.24466944}; \Cref{S-app:refit_plan}). It fixes a causal pipeline, 30 Optuna trials for every neural model, 15 seeds that are each the best of three starts, and the inference. The trees were re-tuned with 50 trials. The same search with 30 trials, run after the results, selects the same settings (\Cref{S-tab:deviations}).
+An earlier run (529 test cases; the \emph{archived pipeline} of the supplement) imputed missing values with some future data and tuned only the trees (\Cref{S-sec:code_versions}). We refitted every model under a deposited plan (\href{https://doi.org/10.5281/zenodo.24466944}{doi:10.5281/zenodo.24466944}; \Cref{S-app:refit_plan}): a causal pipeline, 30 Optuna trials for every neural model and 15 seeds, each the best of three starts. The trees were re-tuned with 50 trials; the same search with 30 trials, run after the results, selects the same settings (\Cref{S-tab:deviations}).
 
 \textbf{Decisions.} We declared three families of comparisons in advance: the classical models; the main hybrid against Random Forest, \texttt{Linear-4D} and the LSTM; and the hybrid against its eight interface controls. The plan applied Holm to each metric separately. We replaced it with the joint test of \Cref{sec:multiplicity} after the analysis, so this choice is not confirmatory; under either rule, no comparison is resolved. A quantum contribution would require the circuit to be resolved above every interface control after Holm. Verdicts concern the models as trained; for training procedures we used, as run, the bootstrap over years and seeds (years$\times$seeds). Our later calibration found this interval somewhat too narrow, but CR2 with the seed variance changes no verdict (\Cref{S-tab:cr2_seeds}).
 
 \subsection{The Noise Budget}
 \label{sec:budget}
 
-For every model, test-sampling error outweighs seed variability (\Cref{tab:budget}). Seed variability is negligible for Random Forest; for the other models it accounts for 11--23\,\% of the variance of a single run, depending on how the sampling error is estimated. Because each seed keeps the best of three starts, these shares may understate the seed variance of a single random start. Averaging 15 seeds removes most of the seed part but not the test-sampling error.
-
-\begin{table}[htbp]
-\centering
-\caption{Noise budget for a single model's pooled test AUC (15 seeds per model, 533 test cases). SE of one AUC measures test-sampling uncertainty, assuming independent months (iid, DeLong) or resampling calendar years (block, $B=500$). Seed share: \Cref{sec:multiplicity}.}
-\label{tab:budget}
-{\small
-\adjustbox{max width=\textwidth}{%
-\begin{tabular}{lccccc}
-\toprule
-\textbf{Quantity} & \textbf{Random Forest} & \textbf{XGBoost} & \textbf{Standalone LSTM} & \textbf{LSTM+QNN} & \textbf{LSTM+QTL} \\
-\midrule
-Mean AUC (15 seeds) & 0.6825 & 0.6663 & 0.6645 & 0.6591 & 0.6561 \\
-SE of one AUC, iid / block & 0.023 / 0.025 & 0.024 / 0.027 & 0.024 / 0.028 & 0.024 / 0.027 & 0.024 / 0.027 \\
-SD across seeds & 0.0033 & 0.0093 & 0.0103 & 0.0095 & 0.0129 \\
-\textbf{Seed share, iid / block} & \textbf{2.0\,\%} / 1.7\,\% & \textbf{13.6\,\%} / 10.8\,\% & \textbf{15.9\,\%} / 11.7\,\% & \textbf{13.8\,\%} / 11.2\,\% & \textbf{22.8\,\%} / 19.0\,\% \\
-\bottomrule
-\end{tabular}}%
-}
-\end{table}
+For every model, test-sampling error outweighs seed variability (\Cref{S-tab:budget}). Seed variability is negligible for Random Forest (2\,\% of the variance of a single run); for the other models it accounts for 11--23\,\% of the variance of a single run, depending on how the sampling error is estimated. Because each seed keeps the best of three starts, these shares may understate the seed variance of a single random start. Averaging 15 seeds removes most of the seed part but not the test-sampling error.
 
 \subsection{What the Test Set Can Resolve}
 \label{sec:paired}

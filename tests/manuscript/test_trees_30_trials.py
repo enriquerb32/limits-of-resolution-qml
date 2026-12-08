@@ -29,5 +29,5 @@ def test_verdicts_unchanged() -> None:
 
 
 def test_text() -> None:
-    in_text(MAIN_TEXT, "The same search with 30 trials, run after the results, selects the same settings")
+    in_text(MAIN_TEXT, "the same search with 30 trials, run after the results, selects the same settings")
     in_text(SUPP_TEXT, "Trees re-tuned with 30 trials, the budget of the neural models")

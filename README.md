@@ -190,7 +190,7 @@ Plan: `audit/refit_plan_v3.txt` (doi:10.5281/zenodo.24466944). The run used a cl
 
 | Paper item (LaTeX label) | What it is | Archived output | Computed by |
 |---|---|---|---|
-| `tab:budget` | Noise budget of one pooled AUC | `results/refit_v3/analysis.json` (`noise_budget`; block fields over all 15 seeds, replaced after the run, Supplement deviation ix) | `exp68_refit_v3_analysis.py` |
+| S `tab:budget` | Noise budget of one pooled AUC | `results/refit_v3/analysis.json` (`noise_budget`; block fields over all 15 seeds, replaced after the run, Supplement deviation ix) | `exp68_refit_v3_analysis.py` |
 | `tab:paired_ci`, `fig:paired_ci` | Primary families on both co-primary metrics; forest plot | `results/refit_v3/analysis.json` (`families`, `secondary`) | `exp68_refit_v3_analysis.py`; figure: `scripts/make_forest_v3.py` |
 | S `tab:teacher_main` | Planted circuit signals, recovery criterion | `results/refit_v3/teacher_summary.json` | `exp67_teacher_v3.py --combine` |
 | `tab:refit_search` | Selected settings and epochs run | `results/refit_v3/search_*.json`, `final_*.json` | `exp66_refit_v3.py --step search/final` |
@@ -237,10 +237,10 @@ Items are given by their LaTeX label in `paper/main.tex` (M), `paper/supp.tex` (
 | Paper item | What it is | Archived output | Computed by (no training) | Predictions from (training) |
 |---|---|---|---|---|
 | S `tab:station_coverage` | Test windows and prevalence by station | `results/test_meta.csv`, `results/panel_v2_monthly.csv` | `scripts/make_partition_table.py` | `export_test_meta.py` |
-| archived counterpart of M `tab:budget` | Noise budget: SE of one AUC, seed SD, seed share | `results/local_exp43_v2_tables.json` (`noise_budget`) | `exp43_v2_tables.py results` | `exp17`, `exp41`, `exp27` |
+| archived counterpart of S `tab:budget` | Noise budget: SE of one AUC, seed SD, seed share | `results/local_exp43_v2_tables.json` (`noise_budget`) | `exp43_v2_tables.py results` | `exp17`, `exp41`, `exp27` |
 | archived counterpart of M `tab:paired_ci` | Paired comparisons of the classical models | `results/local_exp42_v2_summary.json` (`pairs`) | `exp42_v2_summary.py results` | `exp41_v2_classical.py` |
 | M `fig:inference_map`; S `fig:architecture` | Inference map; hybrid and its interface controls | TikZ in `paper/main.tex` and `paper/supp.tex` | — | — |
-| M `fig:design` | Study design: windows per station and year, test-year clusters | `results/panel_causal_windows.csv`, `paper/figs/fig_design.pdf` | `scripts/make_design_plot.py` | `LOR_DATASET=v2 V2_CAUSAL=1 export_causal_windows.py` (needs the daily data) |
+| S `fig:design` | Study design: windows per station and year, test-year clusters | `results/panel_causal_windows.csv`, `paper/figs/fig_design.pdf` | `scripts/make_design_plot.py` | `LOR_DATASET=v2 V2_CAUSAL=1 export_causal_windows.py` (needs the daily data) |
 | Earlier forest plot (archived pipeline; replaced by `fig:paired_ci`, see 6.1) | Forest plot of the archived paired tables | not in the paper | `scripts/make_forest_plot.py` | — |
 | M `fig:calibration` | Calibration of the candidate procedures | `paper/figs/fig_calibration.pdf` | `scripts/make_calibration_plot.py` | — |
 | A `fig:sensitivity` | Sensitivity of the resolved verdicts to the robustness checks | `paper/figs/fig_sensitivity.pdf` | `scripts/make_sensitivity_plot.py` | — |
