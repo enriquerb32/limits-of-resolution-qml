@@ -103,7 +103,7 @@ Our contribution is a reusable \emph{protocol and its software} for small scient
         \item \textbf{A demonstration on a quantum--classical precipitation benchmark} near its resolution limit, refitted under a deposited plan (\Cref{sec:casestudy}; \href{https://doi.org/10.5281/zenodo.24466944}{doi:10.5281/zenodo.24466944}). Its classical controls replace the circuit at the same interface, a reusable template for crediting a component.
 \end{enumerate}
 
-In short, with grouped cases a difference is established only if an interval that lets the cases of a cluster err together excludes zero. Practitioners can start with \Cref{sec:protocol} and \Cref{box:example}, statisticians with \Cref{sec:framework,sec:validation}, and QML readers with \Cref{sec:casestudy}.
+In short, with grouped cases a difference is established only if an interval that lets the cases of a cluster err together excludes zero. \Cref{sec:protocol} and \Cref{box:example} suffice to apply the protocol.
 
 \begin{figure}[bp]
 \refstepcounter{infobox}\label{box:terms}
@@ -550,7 +550,7 @@ Secondary analyses point the same way (\Cref{S-app:refit}). The trained circuit 
 \subsection{References and Robustness}
 \label{sec:reference}\label{sec:stationmonth}\label{sec:seas5}\label{sec:robustness}\label{sec:replication}
 
-\textbf{The climatology.} No learned model is resolved above it on either metric (pooled AUC 0.685, within-station AUC 0.668). The MDEs are 0.032--0.043 AUC pooled and 0.038--0.059 within stations. After recalibration, no learned model has a better point estimate of the Brier score (\Cref{S-app:verdicts}). Three analyses of the earlier run, not refitted, agree (\Cref{S-app:refs}): a reference with one threshold per station and calendar month, ECMWF's SEAS5 \citep{johnson2019seas5,c3s_seasonal_monthly} and a second panel of four stations. On that panel, the null results held but the ranking did not (\Cref{S-app:panel2}). \Cref{S-tab:verdicts} lists every claim with its status.
+\textbf{The climatology.} No learned model is resolved above it on either metric (pooled AUC 0.685, within-station AUC 0.668). The MDEs are 0.032--0.043 AUC pooled and 0.038--0.059 within stations. After recalibration, no learned model has a better point estimate of the Brier score (\Cref{S-app:verdicts}). Three analyses of the earlier run, not refitted, agree (\Cref{S-app:refs}): a reference with one threshold per station and calendar month, ECMWF's SEAS5 \citep{johnson2019seas5,c3s_seasonal_monthly} and a second panel of four stations. On that panel, the null results held but the ranking did not (\Cref{S-app:panel2}). Within pairs of the same station and calendar month, no model exceeded chance in the earlier run (AUC 0.449--0.495): beyond the seasonal cycle and the station, the models carried no detectable information. \Cref{S-tab:verdicts} lists every claim with its status.
 
 % ============================================================
 \section{Discussion}
