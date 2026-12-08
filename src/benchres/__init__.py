@@ -51,6 +51,7 @@ from benchres.resampling import (
     cluster_bootstrap_delta,
     cluster_robust_brier_delta,
     cluster_robust_delta,
+    cluster_robust_loss_delta,
     cluster_robust_within_delta,
     jackknife_delta,
     percentile_ci,
@@ -58,7 +59,7 @@ from benchres.resampling import (
     within_auc,
 )
 
-__version__ = "2.3.0"
+__version__ = "2.4.0"
 
 __all__ = [
     "CalibrationRow",
@@ -75,6 +76,7 @@ __all__ = [
     "cluster_bootstrap_delta",
     "cluster_robust_brier_delta",
     "cluster_robust_delta",
+    "cluster_robust_loss_delta",
     "cluster_robust_within_delta",
     "default_scenarios",
     "delong_components",
