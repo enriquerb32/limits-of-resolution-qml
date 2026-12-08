@@ -362,7 +362,7 @@ def test_protocol_as_main_contribution() -> None:
         "From stored predictions, labels and clusters, it computes small-sample cluster-robust (CR2) intervals"
         in abstract
     )
-    assert "before any model is trained, it checks interval coverage by simulating the study's own test design" in abstract
+    assert "difference. Before any model is trained, it checks interval coverage by simulating the study's own test design" in abstract
     in_text(
         MAIN_TEXT,
         "applies to any metric that is, to first order, an average of per-case contributions",

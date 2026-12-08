@@ -345,7 +345,7 @@ def test_running_text_numbers() -> None:
     assert (round(100 * min(shares)), round(100 * max(shares))) == (11, 23)
     in_text(
         MAIN_TEXT,
-        "it accounts for 11--23\\,\\% of the variance of a single run, depending on how the sampling error "
+        "Random Forest (2\\,\\% of the variance of a single run) and accounts for 11--23\\,\\% for the other models, depending on how the sampling error "
         "is estimated",
         "\\textbf{13.6\\,\\%} / 10.8\\,\\%",
         "\\textbf{22.8\\,\\%} / 19.0\\,\\%",

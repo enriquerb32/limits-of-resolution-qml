@@ -139,7 +139,9 @@ def test_claim_wording() -> None:
         "\\emph{protocol and its software}",
         "simulate the study's own test set and other numbers of clusters and rows",
         # the novelty claim names what the tools of Table 2 lack; the plan written blind is EUPPBench's only
-        "What is new is what existing tools lack (\\Cref{tab:software}): a small-sample correction for few clusters",
+        "What is new is what existing tools lack (\\Cref{tab:software}): checking interval coverage on the study's own test design",
+        "correcting clustered AUC comparisons for few clusters",
+        "a proper score such as the Brier score is a natural primary metric; \\texttt{benchres} handles it without the first-order approximation",
         "On the real labels of the same dataset, DeLong resolves one model above another where CR2 does not",
     )
     assert "On published EUPPBench frost forecasts, under a plan deposited before any label was read" in abstract

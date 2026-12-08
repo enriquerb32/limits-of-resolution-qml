@@ -71,6 +71,7 @@ def test_jackknife_claims() -> None:
     diff = max(abs(v[m]["p_jackknife"] - v[m]["p_cr2"]) for v in JK["contrasts"].values() for m in ("pooled", "within"))
     assert round(diff, 3) == 0.006
     assert "It changes no decision at the 5\\,\\% level, and its $p$-values differ from those of CR2 by at most 0.006" in SUPP_TEXT
+    assert "its $p$-values differ from those of CR2 by at most 0.006 and change no decision (\\Cref{S-tab:sign_flip})" in MAIN_TEXT
     assert "Delete-one-year jackknife for the declared contrasts" in SUPP_TEXT.split("\\label{tab:deviations}")[1]
 
 
