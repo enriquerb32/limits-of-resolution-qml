@@ -46,9 +46,9 @@ V-44,tab:panel2,panel 2 test windows,local_exp32_panel2_med2v2.json,pooled/n_tes
 V-45,tab:panel2,panel 2 climatology AUC,local_exp32_panel2_med2v2.json,pooled/climatology_auc,0.716,0.7157458267236463,verified
 V-46,tab:panel2,panel 2 LSTM - QNN,local_exp32_panel2_med2v2.json,pooled/pairs/PureLSTM-LSTM_QNN/delta,0.011,0.010971421689558336,verified
 V-47,fig:resolution,resolution curve full MDE RF-QNN means,local_exp43_v2_tables.json,resolution_curve/19/mean_RF_QNN,0.032,0.03223461533218973,verified
-V-48,sec:budget,"seed share, one run, pooled, lowest",local_exp89_noise_budget_paired.json,range_pooled_share_1/0,0.36,0.3591103296915481,verified
-V-49,sec:budget,"seed share, one run, pooled, highest",local_exp89_noise_budget_paired.json,range_pooled_share_1/1,0.51,0.5083483304916194,verified
-V-50,sec:budget,"seed share, 15 seeds, pooled, RF-QNN (lowest)",local_exp89_noise_budget_paired.json,range_pooled_share_15/0,0.08,0.0756488034488428,verified
-V-51,sec:budget,"seed share, 15 seeds, pooled, RF-XGB (highest of classical and hybrid)",local_exp89_noise_budget_paired.json,contrasts/RF-XGB/pooled/share_15,0.37,0.3741169540826196,verified
-V-52,sec:budget,"seed share, 15 seeds, pooled, Fourier-3 (lowest Fourier control)",local_exp89_noise_budget_paired.json,contrasts/FOURIER3-LSTM_QNN/pooled/share_15,0.26,0.25801469367068075,verified
-V-53,sec:budget,"seed share, 15 seeds, pooled, Full Fourier-4 (highest)",local_exp89_noise_budget_paired.json,range_pooled_share_15/1,0.55,0.5515755284183389,verified
+V-48,sec:budget,"seed share, one run, pooled, RF-QNN (lowest)",local_exp89_noise_budget_paired.json,range_pooled_share_1/0,0.57,0.5703609155393108,verified
+V-49,sec:budget,"seed share, one run, pooled, RF-XGB (highest below Full Fourier-4)",local_exp89_noise_budget_paired.json,paired/RF-XGB/pooled/share_1,0.96,0.9574962225035095,verified
+V-50,sec:budget,"seed share, 15 seeds, pooled, RF-QNN (lowest)",local_exp89_noise_budget_paired.json,range_pooled_share_S/0,0.08,0.08130651602998078,verified
+V-51,sec:budget,"seed share, 15 seeds, pooled, RF-XGB (highest below Full Fourier-4)",local_exp89_noise_budget_paired.json,paired/RF-XGB/pooled/share_S,0.6,0.6002912076065766,verified
+V-52,sec:budget,Full Fourier-4: shared sampling error not detectable,local_exp89_noise_budget_paired.json,paired/FOURIER_FULL4-LSTM_QNN/pooled/v_shared,0.0,0.0,verified
+V-53,sec:budget,"seed share of one LSTM+QTL run, iid (highest single model)",local_exp89_noise_budget_paired.json,single_model/QTL_FIXED/iid/share_1,0.272,0.27159791148553203,verified

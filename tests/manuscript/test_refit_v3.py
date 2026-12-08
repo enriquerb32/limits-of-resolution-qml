@@ -342,20 +342,22 @@ def test_running_text_numbers() -> None:
     nb = A3["noise_budget"]
     shares = [nb[m]["share_iid"] for m in ("XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
     shares += [nb[m]["share_block"] for m in ("XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
+    # the shares of the run (s2 + SE1^2) are kept in analysis.json; the paper prints those of exp89, which do not count
+    # a seed's own case-level errors twice (tests/manuscript/test_noise_budget_paired.py)
     assert (round(100 * min(shares)), round(100 * max(shares))) == (11, 23)
+    nb89 = load("local_exp89_noise_budget_paired.json")["single_model"]
+    iid = [nb89[m]["iid"]["share_1"] for m in ("RF", "XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
+    blk = [nb89[m]["block"]["share_1"] for m in ("RF", "XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
+    assert (round(100 * min(iid), 1), round(100 * max(iid), 1)) == (2.0, 27.2)
+    assert (round(100 * min(blk), 1), round(100 * max(blk), 1)) == (1.7, 22.2)
     in_text(
         MAIN_TEXT,
-        "the training seed accounts for 2\\,\\% of the variance of one run for Random Forest and 11--23\\,\\% for the "
-        "other models, depending on how the sampling error is estimated",
-        "\\textbf{13.6\\,\\%} / 10.8\\,\\%",
-        "\\textbf{22.8\\,\\%} / 19.0\\,\\%",
+        "the seed share is 2\\,\\% for Random Forest and 12--27\\,\\% for the other models, depending on how the "
+        "sampling error is estimated",
+        "\\textbf{15.8\\,\\%} / 12.1\\,\\%",
+        "\\textbf{27.2\\,\\%} / 22.2\\,\\%",
+        "2.0--27.2\\,\\% under DeLong SEs and 1.7--22.2\\,\\% under year-block SEs",
     )
-    iid, block = shares[:4], shares[4:]
-    assert (round(100 * min(iid), 1), round(100 * max(iid), 1)) == (13.6, 22.8)
-    assert (round(100 * min(block), 1), round(100 * max(block), 1)) == (10.8, 19.0)
-    blk = [nb[m]["share_block"] for m in ("RF", "XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED")]
-    assert (round(100 * min(blk), 1), round(100 * max(blk))) == (1.7, 19)
-    in_text(MAIN_TEXT, "1.7--19.0\\,\\% under year-block SEs")
     fam = A3["families"]
     lstm_based = [
         fam["hybrid"]["CTRL_LINEAR4D-LSTM_QNN"],

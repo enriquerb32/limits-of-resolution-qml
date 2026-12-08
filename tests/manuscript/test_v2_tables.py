@@ -94,17 +94,22 @@ BUDGET_COLS = ["RF", "XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED"]
 
 
 def test_noise_budget() -> None:
-    rows = table_rows(SUPP, "tab:budget")  # moved to the supplement
+    rows = table_rows(SUPP, "tab:budget")  # moved to the supplement; panel (a) from exp89 (decomposition)
     nb = A3["noise_budget"]
+    e89 = load("local_exp89_noise_budget_paired.json")["single_model"]
     for j, m in enumerate(BUDGET_COLS):
+        d = e89[m]
         assert numbers(rows["Mean AUC (15 seeds)"][j])[0].matches(nb[m]["mean"]), m
         assert numbers(rows["SD across seeds"][j])[0].matches(nb[m]["sd_seed"]), m
-        assert_row(numbers(rows["SE of one AUC, iid / block"][j]), [nb[m]["se_iid"], nb[m]["se_block"]], m)
-        share = numbers(rows["Seed share, iid / block"][j])
-        assert_row(share, [100 * nb[m]["share_iid"], 100 * nb[m]["share_block"]], m)
+        assert d["sd_seed"] == pytest.approx(nb[m]["sd_seed"], abs=1e-12)
+        se1 = [d["iid"]["se1_sq"] ** 0.5, d["block"]["se1_sq"] ** 0.5]
+        assert_row(numbers(rows["SE of one run, iid / block"][j]), se1, m)
+        assert_row(numbers(rows["SE of one run, iid / block"][j]), [nb[m]["se_iid"], nb[m]["se_block"]], m)  # as run
+        assert_row(numbers(rows["Shared SE, iid / block"][j]), [d["iid"]["v_shared"] ** 0.5, d["block"]["v_shared"] ** 0.5], m)
+        share = numbers(rows["Seed share, one run, iid / block"][j])
+        assert_row(share, [100 * d["iid"]["share_1"], 100 * d["block"]["share_1"]], m)
+        assert_row(numbers(rows["Seed share, 15 seeds, iid / block"][j]), [100 * d["iid"]["share_S"], 100 * d["block"]["share_S"]], m)
         assert nb[m]["mean"] == pytest.approx(A3["auc"][m]["pooled"], abs=1e-12)
-        sd, se = nb[m]["sd_seed"], nb[m]["se_iid"]
-        assert nb[m]["share_iid"] == pytest.approx(sd**2 / (sd**2 + se**2))
 
 
 # ------------------------------------------------------------------ Tables 3, 6, 7: paired comparisons

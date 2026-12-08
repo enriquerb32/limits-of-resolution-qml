@@ -374,7 +374,7 @@ This section documents the refit that gives the primary results of the precipita
 
 \begin{table}[htbp]
 \centering
-\caption{Noise budget (15 seeds per model, 533 test cases). (a) A single model's pooled test AUC: SE of one AUC measures test-sampling uncertainty, assuming independent months (iid, DeLong) or resampling calendar years (block, $B=500$). Seed share: \Cref{M-sec:multiplicity}. Moved from the main text (\Cref{M-sec:budget}). (b) The paired difference of two models, for the declared families (\protect\path{exp89_noise_budget_paired.py}; not in the plan, added after the results). One run: all $15\times15$ seed pairings, with the variance of the single-run difference over pairings as seed variance and the mean squared CR2 standard error as test-sampling variance. 15 seeds: the CR2 standard error of the difference of 15-seed means and the seed standard deviation of that difference, $(s_A^2/15+s_B^2/15)^{1/2}$. Seed share: seed variance over the sum of both. The 15-seed share equals $1-(\text{width of CR2}/\text{width of CR2 + seeds})^2$ in \Cref{tab:cr2_seeds}.}
+\caption{Noise budget (15 seeds per model, 533 test cases; \protect\path{exp89_noise_budget_paired.py}; panel (b) and the decomposition are not in the plan and were added after the results). A seed's own errors on individual cases enter both the variance across seeds on the fixed test set ($s^2$) and the standard error of a single run ($\text{SE}_1$), so the two are not added. With $\text{SE}_{15}$ the standard error of the 15-seed mean, the seeds' case-level errors have variance $V_\text{int}=\tfrac{15}{14}(\text{SE}_1^2-\text{SE}_{15}^2)$, the test-sampling error common to all seeds $V_\text{shared}=(15\,\text{SE}_{15}^2-\text{SE}_1^2)/14$ (shared SE: its square root), and the skill differences between seeds $\max(s^2-V_\text{int},0)$. The seed share is the part that averaging seeds removes: $s^2/(s^2+V_\text{shared})$ for one run and $(s^2/15)/(s^2/15+V_\text{shared})$ for the 15-seed mean. (a) A single model's pooled test AUC, with standard errors that assume independent months (iid, DeLong) or resample calendar years (block, $B=500$); moved from the main text (\Cref{M-sec:budget}). (b) The paired difference of two models in the declared families, with CR2 standard errors; one run: all $15\times15$ seed pairings. $^{\ast}$$V_\text{shared}$ estimated below zero and set to 0: no shared sampling error is detectable.}
 \label{tab:budget}
 {\small
 \adjustbox{max width=\textwidth}{%
@@ -384,45 +384,49 @@ This section documents the refit that gives the primary results of the precipita
 \textbf{Quantity} & \textbf{Random Forest} & \textbf{XGBoost} & \textbf{Standalone LSTM} & \textbf{LSTM+QNN} & \textbf{LSTM+QTL} \\
 \midrule
 Mean AUC (15 seeds) & 0.6825 & 0.6663 & 0.6645 & 0.6591 & 0.6561 \\
-SE of one AUC, iid / block & 0.023 / 0.025 & 0.024 / 0.027 & 0.024 / 0.028 & 0.024 / 0.027 & 0.024 / 0.027 \\
 SD across seeds & 0.0033 & 0.0093 & 0.0103 & 0.0095 & 0.0129 \\
-\textbf{Seed share, iid / block} & \textbf{2.0\,\%} / 1.7\,\% & \textbf{13.6\,\%} / 10.8\,\% & \textbf{15.9\,\%} / 11.7\,\% & \textbf{13.8\,\%} / 11.2\,\% & \textbf{22.8\,\%} / 19.0\,\% \\
+SE of one run, iid / block & 0.023 / 0.025 & 0.024 / 0.027 & 0.024 / 0.028 & 0.024 / 0.027 & 0.024 / 0.027 \\
+Shared SE, iid / block & 0.023 / 0.025 & 0.022 / 0.025 & 0.022 / 0.027 & 0.022 / 0.025 & 0.021 / 0.024 \\
+\textbf{Seed share, one run, iid / block} & \textbf{2.0\,\%} / 1.7\,\% & \textbf{15.8\,\%} / 12.1\,\% & \textbf{17.3\,\%} / 12.4\,\% & \textbf{15.8\,\%} / 12.4\,\% & \textbf{27.2\,\%} / 22.2\,\% \\
+Seed share, 15 seeds, iid / block & 0.1\,\% / 0.1\,\% & 1.2\,\% / 0.9\,\% & 1.4\,\% / 0.9\,\% & 1.2\,\% / 0.9\,\% & 2.4\,\% / 1.9\,\% \\
 \bottomrule
 \end{tabular}}%
 
 \medskip
 \adjustbox{max width=\textwidth}{%
-\begin{tabular}{@{}llccc@{}}
-\multicolumn{5}{@{}l}{(b) Paired difference: one run / 15-seed means} \\
+\begin{tabular}{@{}llccccc@{}}
+\multicolumn{7}{@{}l}{(b) Paired difference (CR2)} \\
 \toprule
-\textbf{Difference} & \textbf{Metric} & \textbf{CR2 SE} & \textbf{Seed SD of the difference} & \textbf{Seed share} \\
+& & \multicolumn{3}{c}{\textbf{Standard deviation}} & \multicolumn{2}{c}{\textbf{Seed share}} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+\textbf{Difference} & \textbf{Metric} & \textbf{Seed skill} & \textbf{Seed case errors} & \textbf{Shared sampling} & \textbf{One run} & \textbf{15 seeds} \\
 \midrule
-RF $-$ XGBoost & pooled & 0.0102 / 0.0033 & 0.0096 / 0.0026 & 47\,\% / 37\,\% \\
- & within & 0.0149 / 0.0056 & 0.0158 / 0.0042 & 53\,\% / 36\,\% \\
-RF $-$ LSTM & pooled & 0.0121 / 0.0092 & 0.0104 / 0.0028 & 43\,\% / 8\,\% \\
- & within & 0.0153 / 0.0114 & 0.0141 / 0.0038 & 46\,\% / 10\,\% \\
-XGBoost $-$ LSTM & pooled & 0.0150 / 0.0090 & 0.0134 / 0.0036 & 44\,\% / 14\,\% \\
- & within & 0.0196 / 0.0110 & 0.0202 / 0.0054 & 51\,\% / 19\,\% \\
-RF $-$ LSTM+QNN & pooled & 0.0130 / 0.0091 & 0.0098 / 0.0026 & 36\,\% / 8\,\% \\
- & within & 0.0191 / 0.0130 & 0.0198 / 0.0053 & 52\,\% / 14\,\% \\
-Linear-4D $-$ LSTM+QNN & pooled & 0.0128 / 0.0065 & 0.0110 / 0.0029 & 43\,\% / 17\,\% \\
- & within & 0.0197 / 0.0106 & 0.0225 / 0.0060 & 57\,\% / 24\,\% \\
-LSTM $-$ LSTM+QNN & pooled & 0.0133 / 0.0062 & 0.0136 / 0.0036 & 51\,\% / 26\,\% \\
- & within & 0.0193 / 0.0100 & 0.0234 / 0.0062 & 60\,\% / 28\,\% \\
-Fourier-1 $-$ LSTM+QNN & pooled & 0.0126 / 0.0046 & 0.0117 / 0.0031 & 46\,\% / 32\,\% \\
- & within & 0.0195 / 0.0082 & 0.0216 / 0.0057 & 55\,\% / 33\,\% \\
-Fourier-2 $-$ LSTM+QNN & pooled & 0.0133 / 0.0048 & 0.0128 / 0.0034 & 48\,\% / 33\,\% \\
- & within & 0.0194 / 0.0079 & 0.0224 / 0.0060 & 57\,\% / 37\,\% \\
-Fourier-3 $-$ LSTM+QNN & pooled & 0.0119 / 0.0047 & 0.0104 / 0.0028 & 43\,\% / 26\,\% \\
- & within & 0.0179 / 0.0071 & 0.0207 / 0.0055 & 57\,\% / 37\,\% \\
-Fourier-4 $-$ LSTM+QNN & pooled & 0.0127 / 0.0046 & 0.0109 / 0.0029 & 43\,\% / 29\,\% \\
- & within & 0.0177 / 0.0056 & 0.0209 / 0.0056 & 58\,\% / 50\,\% \\
-Full Fourier-1 $-$ LSTM+QNN & pooled & 0.0114 / 0.0043 & 0.0114 / 0.0030 & 50\,\% / 34\,\% \\
- & within & 0.0171 / 0.0066 & 0.0221 / 0.0059 & 63\,\% / 44\,\% \\
-Full Fourier-2 $-$ LSTM+QNN & pooled & 0.0128 / 0.0045 & 0.0109 / 0.0029 & 42\,\% / 30\,\% \\
- & within & 0.0182 / 0.0053 & 0.0206 / 0.0055 & 56\,\% / 52\,\% \\
-Full Fourier-4 $-$ LSTM+QNN & pooled & 0.0144 / 0.0034 & 0.0140 / 0.0037 & 48\,\% / 55\,\% \\
- & within & 0.0208 / 0.0052 & 0.0256 / 0.0068 & 60\,\% / 63\,\% \\
+RF $-$ XGBoost & pooled & 0.0000 & 0.0099 & 0.0021 & 96\,\% & 60\,\% \\
+ & within & 0.0080 & 0.0143 & 0.0043 & 94\,\% & 49\,\% \\
+RF $-$ LSTM & pooled & 0.0070 & 0.0082 & 0.0089 & 59\,\% & 9\,\% \\
+ & within & 0.0100 & 0.0105 & 0.0110 & 63\,\% & 10\,\% \\
+XGBoost $-$ LSTM & pooled & 0.0061 & 0.0124 & 0.0084 & 73\,\% & 15\,\% \\
+ & within & 0.0123 & 0.0169 & 0.0101 & 81\,\% & 22\,\% \\
+RF $-$ LSTM+QNN & pooled & 0.0029 & 0.0097 & 0.0087 & 57\,\% & 8\,\% \\
+ & within & 0.0144 & 0.0145 & 0.0124 & 73\,\% & 15\,\% \\
+Linear-4D $-$ LSTM+QNN & pooled & 0.0000 & 0.0114 & 0.0058 & 80\,\% & 21\,\% \\
+ & within & 0.0157 & 0.0171 & 0.0097 & 85\,\% & 28\,\% \\
+LSTM $-$ LSTM+QNN & pooled & 0.0068 & 0.0122 & 0.0053 & 87\,\% & 32\,\% \\
+ & within & 0.0171 & 0.0171 & 0.0090 & 88\,\% & 32\,\% \\
+Fourier-1 $-$ LSTM+QNN & pooled & 0.0000 & 0.0122 & 0.0033 & 93\,\% & 47\,\% \\
+ & within & 0.0127 & 0.0183 & 0.0068 & 92\,\% & 42\,\% \\
+Fourier-2 $-$ LSTM+QNN & pooled & 0.0030 & 0.0129 & 0.0035 & 93\,\% & 49\,\% \\
+ & within & 0.0141 & 0.0184 & 0.0063 & 93\,\% & 48\,\% \\
+Fourier-3 $-$ LSTM+QNN & pooled & 0.0000 & 0.0114 & 0.0037 & 90\,\% & 36\,\% \\
+ & within & 0.0129 & 0.0170 & 0.0056 & 94\,\% & 49\,\% \\
+Fourier-4 $-$ LSTM+QNN & pooled & 0.0000 & 0.0123 & 0.0034 & 92\,\% & 43\,\% \\
+ & within & 0.0129 & 0.0173 & 0.0034 & 98\,\% & 73\,\% \\
+Full Fourier-1 $-$ LSTM+QNN & pooled & 0.0043 & 0.0110 & 0.0032 & 93\,\% & 48\,\% \\
+ & within & 0.0160 & 0.0163 & 0.0051 & 95\,\% & 57\,\% \\
+Full Fourier-2 $-$ LSTM+QNN & pooled & 0.0000 & 0.0124 & 0.0032 & 93\,\% & 46\,\% \\
+ & within & 0.0112 & 0.0181 & 0.0025 & 99\,\% & 82\,\% \\
+Full Fourier-4 $-$ LSTM+QNN & pooled & 0.0000 & 0.0145 & 0.0000$^{\ast}$ & 100\,\% & 100\,\% \\
+ & within & 0.0163 & 0.0208 & 0.0000$^{\ast}$ & 100\,\% & 100\,\% \\
 \bottomrule
 \end{tabular}}%
 }
@@ -480,7 +484,7 @@ viii & Holm on joint $p$-values (\Cref{app:joint_proof}), used as the multiplici
 -- & Package calibration function against the archived calibrations (\Cref{app:fewclusters}) & After results & None on verdicts \\
 -- & Sign-flip test and conditional coverage (\Cref{app:sign_flip}) & After results & No decision changes; a DeLong floor on every standard error would change one \\
 -- & Delete-one-year jackknife for the declared contrasts (\Cref{tab:sign_flip}; \path{exp88_jackknife_refit.py}) & After results & No decision changes \\
--- & Noise budget of the paired difference (\Cref{tab:budget}b; \path{exp89_noise_budget_paired.py}) & After results & Explanatory \\
+-- & Noise budget of one model and of the paired difference, without counting seeds' case-level errors twice (\Cref{tab:budget}; \path{exp89_noise_budget_paired.py}) & After results & Explanatory; shows that CR2 + seeds is conservative \\
 -- & Value 0.71 of the DeLong-floor trigger (the DeLong floor itself is in the plan as a sensitivity analysis) & Before results, from the archived run & Sensitivity check \\
 -- & Years needed for a target difference (\Cref{tab:years_needed}) & After results & Planning only \\
 -- & Trees re-tuned with 30 trials, the budget of the neural models (protocol item 6; \path{exp85_trees_30_trials.py}) & After results & Same settings and test predictions; no number changes \\
@@ -771,7 +775,7 @@ When cluster effects do not average out, the number of clusters, not the number 
 \addlinespace[3pt]
 An \emph{a priori} MDE accurately predicts the resolution of a planned benchmark & \Cref{M-sec:external} & 0.51--0.93 of the empirical MDE (0.65--1.01 with unequal cluster sizes where $\rho>0$), mainly because $\rho$ was underestimated & Not supported (optimistic) \\
 \addlinespace[3pt]
-Test-sampling error exceeds random-seed variability for every model & \Cref{tab:budget} & Seed share is 2.0--22.8\,\% under DeLong SEs and 1.7--19.0\,\% under year-block SEs & Supported \\
+Test-sampling error exceeds random-seed variability for every model's AUC & \Cref{tab:budget} & Seed share is 2.0--27.2\,\% under DeLong SEs and 1.7--22.2\,\% under year-block SEs; for a difference of single runs the seeds dominate (57--100\,\%) & Supported for one model, not for a comparison \\
 \addlinespace[3pt]
 Paired MDE of 15-seed means is 0.010--0.027 AUC (pooled) and 0.016--0.039 (within stations) & \Cref{M-tab:paired_ci} & 95\,\% interval 0.74--1.52$\times$ the estimate; per metric and unadjusted & Supported (with that uncertainty) \\
 \midrule
@@ -1041,7 +1045,7 @@ AR(1), year$\times$station, $\rho=0.99$ & 0.0050--0.0050 & 0.905--0.908 & 0.954-
 \end{tabular}}}
 \end{table}
 
-\textbf{Years$\times$seeds bootstrap} (\path{exp73_two_way_calibration.py}, not in the deposited plan; 4{,}000 replications per setting, $B=999$). The calibrations above condition on the fitted models. Here each of the two procedures has 15 seeds that differ in skill. The AUC of one seed then varies by 0.003, 0.010 or 0.020 (standard deviation). The truth is the difference averaged over all seeds for new years, which is analytic. The design is the 529-case test set, and the scenarios are five of those above. \Cref{tab:two_way_cal} gives the coverage. With independent years, the years$\times$seeds percentile interval covers at 0.922--0.943 on the two metrics and rejects a null difference in 6--8\,\% of replications. It is somewhat too narrow, like the year-block percentile bootstrap on which it builds. Adding the seed variance of the two means, $s_A^2/S+s_B^2/S$, to the CR2 variance, with the same $t$ reference, covers at 0.950--0.964. With AR(1) years and year$\times$station effects, no procedure is calibrated on the pooled AUC.
+\textbf{Years$\times$seeds bootstrap} (\path{exp73_two_way_calibration.py}, not in the deposited plan; 4{,}000 replications per setting, $B=999$). The calibrations above condition on the fitted models. Here each of the two procedures has 15 seeds that differ in skill. The AUC of one seed then varies by 0.003, 0.010 or 0.020 (standard deviation). The truth is the difference averaged over all seeds for new years, which is analytic. The design is the 529-case test set, and the scenarios are five of those above. \Cref{tab:two_way_cal} gives the coverage. With independent years, the years$\times$seeds percentile interval covers at 0.922--0.943 on the two metrics and rejects a null difference in 6--8\,\% of replications. It is somewhat too narrow, like the year-block percentile bootstrap on which it builds. Adding the seed variance of the two means, $s_A^2/S+s_B^2/S$, to the CR2 variance, with the same $t$ reference, covers at 0.950--0.964. Each seed's own case-level errors enter both the CR2 variance and the seed variance, so this interval counts them twice and is conservative. On the refit, the overlap widens it by 0.2--36\,\% (\Cref{tab:budget}b; \path{exp89_noise_budget_paired.py}); removing it would make two intervals of \Cref{tab:cr2_seeds} exclude zero, Random Forest against XGBoost and Fourier-4 against \texttt{LSTM+QNN}, both within stations. We keep the form that \Cref{tab:two_way_cal} calibrated, whose simulated seeds make only small case-level errors of their own; a corrected estimator would need its own calibration. With AR(1) years and year$\times$station effects, no procedure is calibrated on the pooled AUC.
 
 The plan does not mention the years$\times$seeds interval, and the paper uses it only as an additional requirement, after CR2. Its undercoverage limits its meaning: excluding zero is not sufficient evidence about a training procedure. We therefore computed CR2 with the seed variance for the contrasts of the refit (\Cref{tab:cr2_seeds}). The formula assumes independent seeds, so we left out the three pairs that share a frozen LSTM. The two intervals are not nested: each is the narrower one for some contrasts. They disagree on zero in two cases, Random Forest against the LSTM (pooled) and XGBoost against the climatology (within stations). In both cases the years$\times$seeds interval excludes zero and CR2 with the seed variance does not. The opposite never happens. Neither of the two contrasts is resolved on both metrics. Using CR2 with the seed variance instead of the years$\times$seeds interval would change no verdict about a training procedure. For new studies with independent seeds, the protocol therefore recommends CR2 with the seed variance, checked on their own test design. It keeps the years$\times$seeds bootstrap as a sensitivity check. Neither interval extends to seeds shared between models, and no interval here covers variation of the training set.
 
