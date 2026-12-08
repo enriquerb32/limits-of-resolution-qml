@@ -1,4 +1,4 @@
-# Reporting protocol for small benchmarks with grouped test cases
+# Reporting protocol for benchmarks with grouped test cases
 
 Full wording of the ten items summarized in Table 1 of the paper. Items 1, 2, 4 and 10 need only the test
 predictions and are implemented in `benchres`; item 3 needs only the layout of the test set

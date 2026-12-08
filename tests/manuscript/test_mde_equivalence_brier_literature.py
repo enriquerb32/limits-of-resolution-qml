@@ -363,7 +363,7 @@ def test_protocol_as_main_contribution() -> None:
         in abstract
     )
     assert (
-        "difference. Before any model is trained, it checks interval coverage under simulated forms of dependence "
+        "difference. Before any model is trained, it checks the coverage of AUC intervals under simulated forms of dependence "
         "on the study's own test design" in abstract
     )
     in_text(

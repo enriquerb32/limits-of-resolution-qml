@@ -100,7 +100,7 @@ def test_supplement_claims() -> None:
         round(p["P1"]["value"], 2) == 2.31 and round(p["P2"]["value"], 4) == 0.0020 and p["P4"]["value"] == ["F2", "F3"]
     )
     assert (
-        "the independent-case test declared all five planned differences; the protocol resolved three, and only one of "
+        "the independent-case test declared all five planned differences on both metrics; the protocol resolved three, and only one of "
         "the three kept its verdict with every score used to rank the ensemble forecasts"
         in MAIN_TEXT
         and sum(c["resolved_after_holm"] for c in R["family"].values()) == 3
@@ -138,3 +138,13 @@ def test_frost_base_rate_and_untested_low_rates() -> None:
     assert "35{,}935 cases (22.8\\,\\% with frost)" in MAIN_TEXT
     # low base rates and clusters without positives were simulated after the results (exp91, test_extended_grid.py)
     assert "with base rates of 5--10\\,\\%, with a fifth of the clusters lacking positives" in MAIN_TEXT
+
+
+def test_pooled_cr2_resolves_all_five() -> None:
+    """Five against three comes from the within-station metric, not from clustering alone (Sec. 5, Table 3)."""
+    fam = R["family"]
+    assert all(c["pooled"]["ci"][0] > 0 or c["pooled"]["ci"][1] < 0 for c in fam.values())
+    within_zero = sorted(f for f, c in fam.items() if c["within"]["ci"][0] <= 0 <= c["within"]["ci"][1])
+    assert within_zero == ["F2", "F3"]
+    assert "CR2 excludes zero on the pooled AUC in all five; F2 and F3 fail on the within-station AUC." in MAIN_TEXT
+    assert "CR2 excludes zero on the pooled AUC in all five contrasts; F2 and F3 fail on the within-station AUC." in MAIN_TEXT

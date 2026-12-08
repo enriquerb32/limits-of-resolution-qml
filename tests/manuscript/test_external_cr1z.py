@@ -105,8 +105,17 @@ def test_numbers_in_text() -> None:
     )
     in_text(
         MAIN_TEXT,
-        "On those labels, DeLong resolves Random Forest above logistic regression ($+0.017$), whereas CR2 does not",
+        "On those labels, DeLong resolves two of the three contrasts, Random Forest above logistic regression "
+        "($+0.017$) and above the multilayer perceptron ($+0.007$), whereas CR2 resolves none",
     )
+    real = json.loads((RES / "local_exp53_external_benchmark.json").read_text())["contrasts_all_test"]
+    assert sorted(k for k, c in real.items() if c["resolved_delong"]) == ["MLP-RF", "RF-LR"]
+    assert not any(c["resolved_cr2"] for c in real.values())
+    assert round(real["RF-LR"]["delta"], 3) == 0.017 and round(-real["MLP-RF"]["delta"], 3) == 0.007
+    # effective sample size of RF - LR alone (introduction): N / ratio^2, about 240
+    ratio = real["RF-LR"]["se_cr2"] / real["RF-LR"]["se_delong"]
+    assert round(10282 / ratio**2, -1) == 240
+    assert "For this difference, the rows carry about as much information as 240 independent ones" in MAIN_TEXT
     in_text(SUPP_TEXT, "CR1-$z$ covered at 0.872--0.955 and picked the wrong sign in up to 3.5\\,\\% of test sets")
 
 

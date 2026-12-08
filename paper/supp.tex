@@ -97,7 +97,7 @@ The full wording of the protocol and a pre-analysis plan template are in the rep
 \section{Data, Labels and Features}
 \label{app:pipeline}
 
-How were the monthly cases built, and does any input look past the date of the forecast? Three steps of the archived pipeline could look ahead, but no test input changes when the daily records are cut at the forecast date, and the causal pipeline of the refit removes all three (\Cref{sec:lookahead}). This section describes the panel, the labels and the features.
+How were the monthly cases built, and does any input look past the date of the forecast? Three steps of the archived pipeline could look ahead, but no test input changes when the daily records are cut at the forecast date, and the causal pipeline of the refit removes all three (\Cref{sec:lookahead}). This section describes the panel, the labels and the features. The daily records were downloaded from \textit{datosclima.es} on 1 June 2026.
 
 \begin{figure}[htbp]
     \centering
@@ -233,6 +233,8 @@ This section specifies each model and control of the precipitation benchmark, ho
 \label{app:architectures}
 
 \Cref{tab:core_spec} specifies every model of the 15-seed experiments: architecture, optimizer, training budget and number of trainable parameters. All models are fitted on the same rows, with the seeds set immediately before each model is built.
+
+\textbf{Main hybrid and interface controls.} In \texttt{LSTM+QNN}, an LSTM and a linear layer compress the 12 preceding monthly precipitation values and the 35 predictors into four angles $q\in[0,\pi]^4$. The circuit re-uploads each angle four times, as an $R_Y$ and an $R_Z$ rotation in each of two layers. A normalization layer (LayerNorm) and a linear head read its four outputs $\langle Z_j\rangle$. The model has 2{,}613 trainable parameters, 24 of them in the circuit. \texttt{Full Fourier-1}, \texttt{-2} and \texttt{-4} have 81, 625 and 6{,}561 features. \texttt{Full Fourier-4} spans every function the circuit can compute, but its free linear weights make it strictly more flexible.
 
 \textbf{Circuit of \texttt{LSTM+QNN}.} Each of the two layers re-uploads the angles as $R_Z(q_j)R_Y(q_j)$. Because $R_Y$ acts first on $|0\rangle$, $R_Z$ is not a global phase. Each encoding is followed by one \texttt{StronglyEntanglingLayers} block of range $r=1$, a ring of nearest-neighbor CNOTs. The template is called once per layer, so both layers have $r=1$. The readout is $\langle Z_j\rangle$ on every qubit. Gradients are computed by backpropagation through the \texttt{default.qubit} state-vector simulator in double precision.
 
@@ -453,7 +455,7 @@ A pilot of 96 fits on planted signals, which did not use the panel labels (\path
 \item[(vi)] The DeLong-floor trigger (0.71) and the calibration simulations were computed on the 529-case design of the archived pipeline. They are applied unchanged to the 533 causal cases. The calibration of the within-station AUC and of the two-metric rule is not in the plan (\path{exp71_within_calibration.py}; \Cref{tab:within_cal}). It uses the 533-case \emph{test mask}: the exact stations and years of the refit's test rows.
 \item[(vii)] A first run of the analysis was stopped after about 25 minutes, before writing any output, because the within-station bootstrap was too slow. The function was vectorized over seeds (unit-tested to give the same values), and the analysis was rerun from the start.
 \item[(viii)] After the run, an analysis not in the plan (\path{exp70_joint_holm.py}, from \path{results/refit_v3/analysis.json} only) replaced the per-metric Holm steps. It applies Holm to the joint $p$-value of each contrast: $\max(p_\text{pooled},p_\text{within})$, or 1 when the signs differ. The reason is that the per-metric steps bound the family-wise error of the joint claims only by $2\alpha$. The joint test controls it at $\alpha$ under the stated assumptions (\Cref{app:joint_proof}). The paper therefore uses the joint test as its multiplicity rule and reports the deposited rule as a sensitivity analysis. No difference is resolved under either rule. The smallest joint $p$-values are 0.020 for Random Forest against XGBoost (first Holm threshold 0.017) and 0.063 for Random Forest against \texttt{LSTM+QNN}. In the interface family, the smallest is 0.116 (Full Fourier-1 against the circuit; threshold 0.006).
-\item[(ix)] The analysis computed the block standard error of the noise budget (\Cref{tab:budget}) on the first five seeds only. This was a shortcut inherited from the archived scripts. After the run, we recomputed it on all 15 seeds from the stored predictions, with the same year resamples; on the first five seeds, this reproduces the values of the run. \path{exp68_refit_v3_analysis.py} now computes it on all seeds. The block fields of \path{analysis.json} were replaced by that computation, with its manifest entry updated. The file as written by the run is in the repository history. Only the block column changes, for \texttt{LSTM+QTL} the most (standard error 0.029 to 0.027, seed share 16.4 to 19.0\,\%).
+\item[(ix)] The analysis computed the block standard error of the noise budget (\Cref{tab:budget}) on the first five seeds only. This was a shortcut inherited from the archived scripts. After the run, we recomputed it on all 15 seeds from the stored predictions, with the same year resamples; on the first five seeds, this reproduces the values of the run. \path{exp68_refit_v3_analysis.py} now computes it on all seeds. The block fields of \path{analysis.json} were replaced by that computation, with its manifest entry updated. The file as written by the run is in the repository history. Only the block column changes, for \texttt{LSTM+QTL} the most (standard error 0.029 to 0.027; seed share, as the run defined it, 16.4 to 19.0\,\%). \Cref{tab:budget} now reports 22.2\,\%, because it no longer counts the seeds' case-level errors twice (\path{exp89_noise_budget_paired.py}).
 \end{itemize}
 
 \begin{table}[htbp]
@@ -565,6 +567,10 @@ QTL tensor-81 & 0.6598 & 0.0155 & 0.6366 & 0.0240 & $+0.0007$ \\
 
 \subsection{Paired Comparisons on Both Metrics}
 \label{app:paired_refit}
+
+\textbf{Random Forest against XGBoost.} The closest comparison to being resolved also excludes zero on both metrics with two- or three-year clusters. With the earlier tree settings it was $+0.009$ and not resolved ($p=0.159$; \Cref{A-tab:causal}). With the DeLong standard error, its within-station $p$-value would be 0.051, and its within-station years$\times$seeds interval touches zero.
+
+\textbf{The circuit against its controls.} Fourier-4 and Full Fourier-1 score above the circuit on the within-station AUC ($+0.014$ and $+0.015$) but not on the pooled AUC, and neither survives the Holm correction. No control is equivalent to the circuit on the within-station AUC, where the smallest margins the data would accept are 0.013--0.026.
 
 \Cref{tab:refit_interface,tab:refit_secondary,tab:refit_clim} complete \Cref{M-tab:paired_ci}, \Cref{tab:paired_delong} gives its DeLong quantities, and \Cref{tab:refit_brier} gives the probabilistic skill. In every table the columns are:
 \begin{itemize}
