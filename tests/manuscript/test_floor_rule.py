@@ -138,7 +138,11 @@ def test_claim_wording() -> None:
         "so the plan pre-specifies the new runs but is not a blind confirmation",
         "\\emph{protocol and its software}",
         "simulate the study's own test set and other numbers of clusters and rows",
+        # the novelty claim names what the tools of Table 2 lack; the plan written blind is EUPPBench's only
+        "What is new is what existing tools lack (\\Cref{tab:software}): a small-sample correction for few clusters",
+        "On the real labels of the same dataset, DeLong resolves one model above another where CR2 does not",
     )
+    assert "under deposited analysis plans (for EUPPBench, written before any label was read)" in abstract
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0].replace("\\\\ ", " ")
     assert (
         "Validated" not in title
