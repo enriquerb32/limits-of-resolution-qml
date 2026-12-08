@@ -382,8 +382,8 @@ def test_external_benchmark() -> None:
     in_text(
         MAIN_TEXT,
         "4.4 to 6.6 times larger than the DeLong standard error",
-        "not resolved ($[-0.016,+0.049]$). The effective degrees of freedom are $\\nu=13.5$",
-        "DeLong declares this difference resolved ($[+0.012,+0.021]$)",
+        "CR2 does not ($[-0.016,+0.049]$). The effective degrees of freedom are $\\nu=13.5$",
+        "DeLong resolves it ($[+0.012,+0.021]$)",
     )
     assert "wrong sign in 16" not in MAIN_TEXT
     in_text(SUPP_TEXT, "1.37--1.40 times the empirical one")
@@ -439,7 +439,7 @@ def test_teacher_grid() -> None:
         assert (round(min(vals), 2), round(max(vals), 2)) == (lo, hi), head
     in_text(
         SUPP_TEXT,
-        "The trained circuit is above Linear-4D in 6 of 10 configurations (never below), never above Fourier-2 "
+        "The trained circuit is resolved above Linear-4D in 6 of 10 configurations (never below), never above Fourier-2 "
         "(below it in 2), and below the tensor basis in all 10",
     )
     # supplementary table of the archived grid: one row per distinct configuration, AUCs and markers from the archive

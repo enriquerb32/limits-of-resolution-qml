@@ -69,7 +69,7 @@ def test_mde_ci_and_tost_in_text() -> None:
         "the power at the reported MDE would be 0.44 and 0.96",
         "spans from $0.74\\times$ to $1.52\\times$ the point estimate",
     )
-    in_text(SUPP_TEXT, "0.74--1.52 times the point MDE", "0.45--1.44 times the point MDE", "would then be 0.44 or 0.96")
+    in_text(SUPP_TEXT, "0.74--1.52 times the point MDE", "0.45--1.44 times the point MDE", "at the reported MDE would be 0.44 or 0.96")
     qnn = [v for k, v in E57["tost"].items() if k.endswith("LSTM_QNN")]
     assert (round(min(v["p_tost"] for v in qnn), 2), round(max(v["p_tost"] for v in qnn), 2)) == (0.11, 0.39)
     assert (round(min(v["smallest_margin"] for v in qnn), 3), round(max(v["smallest_margin"] for v in qnn), 3)) == (
@@ -296,7 +296,7 @@ def test_literature_table() -> None:
         "we screened 18 QML studies",
         "Of the 14 binary-classification studies, 5 print a held-out test size and a quantum and a "
         "classical test AUC for the same setting. Four of the five are in particle physics",
-        "the smallest margins compatible with equivalence would be about $\\pm0.010$ to $\\pm0.040$ AUC",
+        "which would need margins of about $\\pm0.010$ to $\\pm0.040$ AUC that no study states",
         "none of the eight comparisons reports an interval",
     )
     assert "6 of 8" not in MAIN_TEXT and "none reports it" not in MAIN_TEXT
@@ -362,7 +362,10 @@ def test_protocol_as_main_contribution() -> None:
         "From stored predictions, labels and clusters, it computes small-sample cluster-robust (CR2) intervals"
         in abstract
     )
-    assert "difference. Before any model is trained, it checks interval coverage by simulating the study's own test design" in abstract
+    assert (
+        "difference. Before any model is trained, it checks interval coverage under simulated forms of dependence "
+        "on the study's own test design" in abstract
+    )
     in_text(
         MAIN_TEXT,
         "applies to any metric that is, to first order, an average of per-case contributions",

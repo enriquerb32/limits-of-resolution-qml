@@ -41,7 +41,7 @@ def test_ratio_shares_in_main_text() -> None:
 def test_two_station_subset_holm_statement() -> None:
     two = load("local_two_station_subset.json")["pairs"]
     assert two["RF-LSTM_QNN"]["p_cr2"] < 0.05 / 3 < load("local_exp42_v2_summary.json")["pairs"]["RF-LSTM_QNN"]["p_cr2"]
-    in_text(SUPP_TEXT, "the second $p$-value would also pass the first Holm step, which it does not on the full panel")
+    in_text(SUPP_TEXT, "The second $p$-value (0.014) would even pass the first Holm step, which it does not on the full panel")
 
 
 def test_p60_period() -> None:
@@ -288,7 +288,7 @@ def test_causal_primary_families() -> None:
         SUPP_TEXT,
         "Random Forest against the LSTM is no longer resolved, and Random Forest against \\texttt{LSTM+QNN} becomes "
         "resolved after the Holm correction",
-        "its causal $p$-values are 0.020 and 0.076 on the common rows",
+        "the causal $p$-values of Random Forest against \\texttt{LSTM+QNN} are 0.020 and 0.076 on the common rows",
     )
     in_text(SUPP_TEXT, "\\label{tab:causal}")
     rx = f["causal_own_533"]["classical"]["RF-XGB"]

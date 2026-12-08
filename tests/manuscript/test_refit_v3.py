@@ -345,8 +345,8 @@ def test_running_text_numbers() -> None:
     assert (round(100 * min(shares)), round(100 * max(shares))) == (11, 23)
     in_text(
         MAIN_TEXT,
-        "Random Forest (2\\,\\% of the variance of a single run) and accounts for 11--23\\,\\% for the other models, depending on how the sampling error "
-        "is estimated",
+        "the training seed accounts for 2\\,\\% of the variance of one run for Random Forest and 11--23\\,\\% for the "
+        "other models, depending on how the sampling error is estimated",
         "\\textbf{13.6\\,\\%} / 10.8\\,\\%",
         "\\textbf{22.8\\,\\%} / 19.0\\,\\%",
     )
@@ -435,8 +435,8 @@ def test_joint_holm_sensitivity() -> None:
     in_text(
         SUPP_TEXT,
         "The smallest joint $p$-values are 0.020 for Random Forest against XGBoost (first Holm "
-        "threshold 0.017) and 0.063 for Random Forest against \\texttt{LSTM+QNN}. For Full Fourier-1 "
-        "against the circuit, it is 0.116 (threshold 0.006)",
+        "threshold 0.017) and 0.063 for Random Forest against \\texttt{LSTM+QNN}. In the interface family, the "
+        "smallest is 0.116 (Full Fourier-1 against the circuit; threshold 0.006)",
     )
 
 

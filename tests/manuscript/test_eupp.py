@@ -108,7 +108,7 @@ def test_supplement_claims() -> None:
     )
     assert (
         "the independent-case test declared all five planned differences; the protocol resolved three, withheld two, "
-        "and only one of the three kept its verdict across the sensitivity checks"
+        "and only one of the three kept its verdict under every ranking score"
         in MAIN_TEXT
         and sum(c["resolved_after_holm"] for c in R["family"].values()) == 3
         and all(c["delong_both"] for c in R["family"].values())

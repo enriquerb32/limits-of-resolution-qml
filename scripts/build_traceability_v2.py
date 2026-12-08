@@ -57,6 +57,13 @@ C = [  # id, location, description, file, json path, expected, tolerance
  ('V-45', 'tab:panel2', 'panel 2 climatology AUC', 'local_exp32_panel2_med2v2.json', 'pooled/climatology_auc', 0.716, 0.0006),
  ('V-46', 'tab:panel2', 'panel 2 LSTM - QNN', 'local_exp32_panel2_med2v2.json', 'pooled/pairs/PureLSTM-LSTM_QNN/delta', 0.0110, 0.00006),
  ('V-47', 'fig:resolution', 'resolution curve full MDE RF-QNN means', 'local_exp43_v2_tables.json', 'resolution_curve/19/mean_RF_QNN', 0.032, 0.0006),
+ # refit, paired noise budget (exp89; not in the plan, added after the results): M sec:budget, S tab:budget (b)
+ ('V-48', 'sec:budget', 'seed share, one run, pooled, lowest', 'local_exp89_noise_budget_paired.json', 'range_pooled_share_1/0', 0.36, 0.005),
+ ('V-49', 'sec:budget', 'seed share, one run, pooled, highest', 'local_exp89_noise_budget_paired.json', 'range_pooled_share_1/1', 0.51, 0.005),
+ ('V-50', 'sec:budget', 'seed share, 15 seeds, pooled, RF-QNN (lowest)', 'local_exp89_noise_budget_paired.json', 'range_pooled_share_15/0', 0.08, 0.005),
+ ('V-51', 'sec:budget', 'seed share, 15 seeds, pooled, RF-XGB (highest of classical and hybrid)', 'local_exp89_noise_budget_paired.json', 'contrasts/RF-XGB/pooled/share_15', 0.37, 0.005),
+ ('V-52', 'sec:budget', 'seed share, 15 seeds, pooled, Fourier-3 (lowest Fourier control)', 'local_exp89_noise_budget_paired.json', 'contrasts/FOURIER3-LSTM_QNN/pooled/share_15', 0.26, 0.005),
+ ('V-53', 'sec:budget', 'seed share, 15 seeds, pooled, Full Fourier-4 (highest)', 'local_exp89_noise_budget_paired.json', 'range_pooled_share_15/1', 0.55, 0.005),
 ]
 rows, bad = [], 0
 for cid, loc, desc, f, path, exp, tol in C:

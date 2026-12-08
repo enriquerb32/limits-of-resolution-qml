@@ -88,8 +88,8 @@ def test_numbers_in_text() -> None:
     assert 0.45 <= cr2["wrong_sign_max"] / z["wrong_sign_max"] <= 0.6
     in_text(
         MAIN_TEXT,
-        "CR1 with a normal reference covered at 0.87--0.95, below CR2",
-        "CR1-$z$ covered the true difference at 0.87--0.95 in the main contrasts and picked the worse model "
+        "CR1 with a normal reference covered at 0.872--0.955, below CR2",
+        "CR1-$z$ covered the true difference at 0.872--0.955 in the main contrasts and picked the worse model "
         "in up to 3.5\\,\\% of test sets",
         "This replay, like the two below, was added after the analysis and is not in the deposited record",
     )
@@ -100,8 +100,8 @@ def test_numbers_in_text() -> None:
     # real labels: the verdict changes between DeLong and CR2 (main text summarizes the supplement)
     in_text(
         SUPP_TEXT,
-        "Random Forest scores $+0.017$ AUC above logistic regression. Judging by the rows, DeLong declares this "
-        "difference resolved ($[+0.012,+0.021]$). With the cells, CR2 finds it not resolved ($[-0.016,+0.049]$)",
+        "Random Forest scores $+0.017$ AUC above logistic regression. Treating rows as independent, DeLong "
+        "resolves it ($[+0.012,+0.021]$); clustering by cells, CR2 does not ($[-0.016,+0.049]$)",
     )
     in_text(
         MAIN_TEXT,

@@ -96,7 +96,7 @@ for c in calibrate_design(years, y.mean()):                      # 1,000 simulat
 | Module | Contents |
 |---|---|
 | `benchres.auc` | `rank_auc`, `delong_components`, `delong_covariance`, `paired_delong` (one run or S seeds per model) |
-| `benchres.resampling` | `cluster_bootstrap_aucs`, `cluster_bootstrap_delta` (paired; optional seed resampling), `jackknife_delta`, `percentile_ci` |
+| `benchres.resampling` | `cluster_bootstrap_aucs`, `cluster_bootstrap_delta` (paired; optional seed resampling), `jackknife_delta`, `percentile_ci`, `cluster_robust_loss_delta` (CR2 for any mean of per-case losses; from 2.4.0) |
 | `benchres.calibration` | `calibrate_design` (coverage, false positives and power of CR2 and DeLong on simulated test sets with the layout of the study; item 3 of the protocol), `Scenario`, `default_scenarios`, `stratum_base_rates` |
 | `benchres.decision` | `holm`, `joint_holm` (Holm on the joint p-value of several co-primary metrics within a declared family; `JointVerdict`) |
 | `benchres.power` | `mde`, `mde_factor`, `hanley_mcneil_se`, `paired_mde_hanley_mcneil`, `seed_share` |
@@ -190,7 +190,8 @@ Plan: `audit/refit_plan_v3.txt` (doi:10.5281/zenodo.24466944). The run used a cl
 
 | Paper item (LaTeX label) | What it is | Archived output | Computed by |
 |---|---|---|---|
-| S `tab:budget` | Noise budget of one pooled AUC | `results/refit_v3/analysis.json` (`noise_budget`; block fields over all 15 seeds, replaced after the run, Supplement deviation ix) | `exp68_refit_v3_analysis.py` |
+| S `tab:budget` (a) | Noise budget of one pooled AUC | `results/refit_v3/analysis.json` (`noise_budget`; block fields over all 15 seeds, replaced after the run, Supplement deviation ix) | `exp68_refit_v3_analysis.py` |
+| S `tab:budget` (b); M `sec:budget` | Noise budget of the paired difference: seed share for one run and for 15-seed means, declared families, both co-primary metrics (added after the results, not in the plan) | `results/local_exp89_noise_budget_paired.json` | `exp89_noise_budget_paired.py` (about a minute; reads the archived refit predictions only) |
 | `tab:paired_ci`, `fig:paired_ci` | Primary families on both co-primary metrics; forest plot | `results/refit_v3/analysis.json` (`families`, `secondary`) | `exp68_refit_v3_analysis.py`; figure: `scripts/make_forest_v3.py` |
 | S `tab:teacher_main` | Planted circuit signals, recovery criterion | `results/refit_v3/teacher_summary.json` | `exp67_teacher_v3.py --combine` |
 | `tab:refit_search` | Selected settings and epochs run | `results/refit_v3/search_*.json`, `final_*.json` | `exp66_refit_v3.py --step search/final` |

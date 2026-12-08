@@ -400,7 +400,8 @@ def test_abstract_claims() -> None:
     in_text(
         MAIN_TEXT,
         "In the precipitation benchmark of \\Cref{sec:casestudy}, with 533 test cases, "
-        "this sampling error is about 0.024",
+        "this error limits the smallest detectable difference between two models to 0.010--0.027 in pooled AUC",
+        "much of the single-model standard error of about $0.024$ cancels",
         "4-qubit variational circuit",
         "covers at 0.935--0.975",
         "With a prevalence dipole between stations, it covers as little as 0.845",
@@ -462,7 +463,7 @@ def test_auc_correlations_in_text() -> None:
     text = MAIN_TEXT
     supp = SUPP_TEXT
     for claim in (  # per-pair values in S; M keeps the range and the comparison
-        "0.78 for Random Forest and \\texttt{LSTM+QNN}. It is 0.86",
+        "0.78 for Random Forest and \\texttt{LSTM+QNN}, 0.86 for Random Forest and the LSTM",
         "0.91 for the two tree ensembles",
         "gives 0.045 and 0.036",
         "empirical MDEs of 0.046 and 0.035",
@@ -470,9 +471,9 @@ def test_auc_correlations_in_text() -> None:
     ):
         assert claim in supp, claim
     for claim in (
-        "The same limit applies to the validation set. On its 516 rows (36.6\\,\\% wet)",
-        "a standard error of about 0.025",
-        "two configurations would need to differ by about 0.030--0.048 AUC",
+        # shortened 2026-12-08 for the word limit; the archive checks above keep 516 rows, 36.6 % and SE 0.025
+        "The same limit applies to the validation set: on its 516 rows, assuming independent rows and an AUC "
+        "correlation of 0.75--0.90, two configurations would need to differ by about 0.030--0.048 AUC",
     ):
         assert claim in text, claim
 

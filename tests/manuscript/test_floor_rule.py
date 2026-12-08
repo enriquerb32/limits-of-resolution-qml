@@ -76,7 +76,7 @@ def test_floor_on_the_archived_contrasts() -> None:
     assert abs(lstm["df"] - qnn["df"]) < 1e-9
     floored_qnn = lstm["mde_decision"] / lstm["mde_delong"] * qnn["mde_delong"]
     assert round(floored_qnn, 3) == 0.034
-    in_text(SUPP_TEXT, "has MDE 0.033 (DeLong 0.031)", "floored its MDE would be 0.034", "falls only 0.014 above it")
+    in_text(SUPP_TEXT, "has MDE 0.033 (DeLong 0.031)", "floored its MDE would be 0.034", "lies only 0.014 above it")
     e62 = load("local_exp62_floored_cr2_observed.json")
     at75 = sorted(k for k, v in c.items() if isinstance(v, dict) and v["ratio_cr1_iid"] <= 0.75)
     assert at75 == ["RF-LSTM_QNN", "RF-PureLSTM", "RF-XGB"]
@@ -86,7 +86,7 @@ def test_floor_on_the_archived_contrasts() -> None:
         SUPP_TEXT,
         "A Brier-specific trigger would be computed in the same way",
         "another test set needs its own calibration",
-        "A trigger of 0.75 would also apply the DeLong floor",
+        "a trigger of 0.75 would also floor that contrast ($p=0.107$)",
         "($p$ from 0.110 to 0.224; not resolved either way)",
     )
 
@@ -111,7 +111,7 @@ def test_floor_on_brier() -> None:
     assert b["changed"] == ["recal/climatology/PureLSTM-CLIM"]
     v = b["recal/climatology/PureLSTM-CLIM"]
     assert round(v["ratio_cr1_iid"], 2) == 0.66 and round(v["p_cr2"], 3) == 0.016 and round(v["p_decision"], 3) == 0.095
-    in_text(SUPP_TEXT, "the LSTM is not ($p=0.095$", "(ratio 0.66; $p$ from 0.016 to 0.095)")
+    in_text(SUPP_TEXT, "the LSTM is no longer resolved as worse ($p=0.095$", "(ratio 0.66; $p$ from 0.016 to 0.095)")
 
 
 def test_section_openings_and_literature_table() -> None:
@@ -132,8 +132,7 @@ def test_claim_wording() -> None:
     assert "independently of these results" not in MAIN_TEXT and "independently of these results" not in SUPP_TEXT
     in_text(
         MAIN_TEXT,
-        "the smallest margins compatible with equivalence would be about $\\pm0.010$ to $\\pm0.040$ AUC, "
-        "under an assumed AUC correlation of 0.75 and independent cases",
+        "which would need margins of about $\\pm0.010$ to $\\pm0.040$ AUC that no study states",
         "Nothing in our reporting protocol is specific to precipitation",
         "so the plan pre-specifies the new runs but is not a blind confirmation",
         "\\emph{protocol and its software}",
@@ -142,7 +141,7 @@ def test_claim_wording() -> None:
         "What is new is what existing tools lack (\\Cref{tab:software}): checking interval coverage on the study's own test design",
         "correcting clustered AUC comparisons for few clusters",
         "a proper score such as the Brier score is a natural primary metric; \\texttt{benchres} handles it without the first-order approximation",
-        "On the real labels of the same dataset, DeLong resolves one model above another where CR2 does not",
+        "On the real labels of the same dataset, DeLong resolves Random Forest above logistic regression ($+0.017$ AUC) where CR2 does not",
     )
     assert "On published EUPPBench frost forecasts, under a plan deposited before any label was read" in abstract
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0].replace("\\\\ ", " ")
