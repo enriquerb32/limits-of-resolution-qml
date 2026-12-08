@@ -140,14 +140,13 @@ def test_claim_wording() -> None:
         # the novelty claim names what the tools of Table 2 lack; the plan written blind is EUPPBench's only
         "What is new is what existing tools lack (\\Cref{tab:software}): checking interval coverage on the study's own test design",
         "correcting clustered AUC comparisons for few clusters",
-        "a proper score such as the Brier score is a natural primary metric; \\texttt{benchres} handles it without the first-order approximation",
         "On the real labels of the same dataset, DeLong resolves Random Forest above logistic regression ($+0.017$ AUC) where CR2 does not",
     )
     assert "On published EUPPBench frost forecasts, under a plan deposited before any label was read" in abstract
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0].replace("\\\\ ", " ")
     assert (
         "Validated" not in title
-        and "When Can a Small Benchmark Tell Two Models Apart? A Protocol and Software for Clustered Test Sets" in title
+        and "When Can a Benchmark Tell Two Models Apart? A Protocol and Software for Clustered Test Sets" in title
     )
     in_text(SUPP_TEXT, "it was not chosen from the equivalence results, but it was not blind to them")
     for marker in ("XXALL", "XXTRIG", "XXCR2", "XXBRIER"):
@@ -159,14 +158,12 @@ def test_primary_floor_separation_and_scope() -> None:
     # the abstract cites the corrected design (deposited truth); the recorded v1 design stays in Sec. 4.3 and S
     assert "covered the true difference in as few as 51\\,\\% of test sets" in abstract
     # the abstract cites the differences inside the margin (Sec. 4.3), not the wrong signs of a near-null contrast
-    assert "resolved true differences too small to matter (below 0.01 AUC) in up to 42\\,\\%" in abstract
-    assert (
-        "CR2 intervals covered it in 90--98\\,\\% (nominal 95\\,\\%) in the main contrasts "
-        "and resolved such differences in at most 5\\,\\%" in abstract
-    )
+    # 2026-12-08: the abstract keeps coverage and the effective sample size; the 42 % / 5 % stay in Sec. 4.3 (below)
+    assert "against 90--98\\,\\% for CR2 (nominal 95\\,\\%) in the main contrasts" in abstract
+    assert "the 10{,}282 test rows carried about as much information as 240--530 independent ones" in abstract
     assert "21.5" not in abstract
     in_text(MAIN_TEXT, "CR2 resolved them in at most 5\\,\\% of test sets, DeLong in up to 42\\,\\%")
-    assert "semi-synthetic benchmark (real covariates, simulated labels, so the truth is known)" in abstract
+    assert "semi-synthetic benchmark (real covariates, simulated labels)" in abstract
     assert "pre-deposited truth" not in MAIN_TEXT
     assert "94--99.8" not in abstract
     assert "41--63" not in MAIN_TEXT

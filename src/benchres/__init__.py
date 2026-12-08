@@ -1,6 +1,6 @@
 """Statistical resolution tools for small machine-learning benchmarks.
 
-This package holds the inference used in the paper *When Can a Small Benchmark Tell Two
+This package holds the inference used in the paper *When Can a Benchmark Tell Two
 Models Apart?*: rank AUC, (seed-averaged) paired DeLong tests,
 cluster bootstrap and jackknife for clustered test sets, minimum detectable
 differences, and the simulated calibration of the intervals on a test-set design. It depends only on

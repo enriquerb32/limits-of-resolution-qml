@@ -51,7 +51,7 @@
 % Page Geometry
 \geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
 
-\title{\textbf{Supplementary Material to:\\ When Can a Small Benchmark Tell Two Models Apart?\\ A Protocol and Software for Clustered Test Sets}}
+\title{\textbf{Supplementary Material to:\\ When Can a Benchmark Tell Two Models Apart?\\ A Protocol and Software for Clustered Test Sets}}
 
 \author[1,*]{Enrique Real}
 \affil[1]{Independent Researcher, Alicante, Spain. ORCID: \href{https://orcid.org/0009-0006-3862-9797}{0009-0006-3862-9797}}
@@ -82,7 +82,7 @@
 \end{itemize}
 The full wording of the protocol and a pre-analysis plan template are in the repository (\path{docs/protocol.md}, \path{docs/pre_analysis_plan_template.md}).
 
-\noindent\textbf{What is elsewhere.} Sections, tables and figures numbered A are in a separate document, the \emph{record of archived analyses}, submitted as Supplementary Material 2 and also available in the repository and the Zenodo archive (\path{paper/archived_analyses.pdf}). It holds the full tables of the archived pipeline (529 test cases), the earlier simulations, the first external design, the search behind the published comparisons and the changes from the first version. No result of the main text rests on that record alone, except the sensitivity statements that cite it. The check of the circuit's Fourier emulation, which uses the archived circuits, is in this supplement (\Cref{app:emulation}).
+\noindent\textbf{What is elsewhere.} Sections, tables and figures numbered A are in a separate document, the \emph{record of archived analyses}, available in the repository and the Zenodo archive (\path{paper/archived_analyses.pdf}). It holds the full tables of the archived pipeline (529 test cases), the earlier simulations, the first external design, the search behind the published comparisons and the changes from the first version. No result of the main text rests on that record alone, except the sensitivity statements that cite it. The check of the circuit's Fourier emulation, which uses the archived circuits, is in this supplement (\Cref{app:emulation}).
 
 \noindent\textbf{Which test set each result uses.} In the precipitation benchmark a test case is one station-month, and there are two test sets with the same 19 years. The refit under the deposited plan uses the causal pipeline, has 533 test cases and gives every primary result of the main text about fitted models, except the archived analyses cited in \Cref{M-sec:reference}. The archived pipeline has 529 of these cases (\Cref{sec:lookahead}) and is kept for sensitivity analyses and for the calibrations run before the refit, which depend on the test design, not on fitted models. The two designs have the same years and degrees of freedom.
 \begin{itemize}
@@ -110,7 +110,7 @@ How were the monthly cases built, and does any input look past the date of the f
 
 The daily files of each station are read separately (\path{code/etl_v2.py}). They hold precipitation, maximum and minimum pressure, maximum and minimum temperature, sunshine duration, mean wind speed and maximum gust. Each file is placed on a full daily calendar from the first to the last date found in any of them. Precipitation is taken from its own file only: a trace (``Ip'') counts as 0\,mm, and an empty or unparseable entry is missing. At the daily level, missing covariates stay missing: no value is carried forward or backward. \Cref{tab:etl} lists the spans and the shares of missing days.
 
-\Cref{tab:station_coverage} gives the four stations, their test cases and their test-set class prevalence. The causal pipeline, primary in the refit, has four more test cases than the archived one (in parentheses).
+\Cref{tab:station_coverage} gives the four stations, their test cases and their test-set class prevalence. The causal pipeline, primary in the refit, has four more test cases than the archived one (in parentheses). In the within-station AUC, which weights each station by $n_{\text{pos}}n_{\text{neg}}$, Barcelona and Alicante carry 53\,\% and 42\,\% of the weight, Valencia 3\,\% and San Javier 2\,\%.
 
 \begin{table}[htbp]
 \centering
@@ -485,6 +485,7 @@ viii & Holm on joint $p$-values (\Cref{app:joint_proof}), used as the multiplici
 -- & Sign-flip test and conditional coverage (\Cref{app:sign_flip}) & After results & No decision changes; a DeLong floor on every standard error would change one \\
 -- & Delete-one-year jackknife for the declared contrasts (\Cref{tab:sign_flip}; \path{exp88_jackknife_refit.py}) & After results & No decision changes \\
 -- & Noise budget of one model and of the paired difference, without counting seeds' case-level errors twice (\Cref{tab:budget}; \path{exp89_noise_budget_paired.py}) & After results & Explanatory; shows that CR2 + seeds is conservative \\
+-- & Calibration with 5 and 8 clusters, prevalences of 0.05 and 0.10, clusters without positives and AUCs near 0.97 (\Cref{tab:primary_cal}b; \path{exp91_extended_grid.py}) & After results & None on verdicts \\
 -- & Value 0.71 of the DeLong-floor trigger (the DeLong floor itself is in the plan as a sensitivity analysis) & Before results, from the archived run & Sensitivity check \\
 -- & Years needed for a target difference (\Cref{tab:years_needed}) & After results & Planning only \\
 -- & Trees re-tuned with 30 trials, the budget of the neural models (protocol item 6; \path{exp85_trees_30_trials.py}) & After results & Same settings and test predictions; no number changes \\
@@ -500,8 +501,9 @@ D1 & Section 8 admits two readings. The script of the plan compares verdicts bef
 \end{table}
 
 \subsection{Search and Final Fits}
+\label{app:search}
 
-Most selected settings lie at an edge of the search space, but the edges rarely constrained the final fits (\Cref{tab:refit_search}). Batch size has only two values, so it is always at an edge. Most models selected 200 epochs and a patience of 30, the largest values, but early stopping ended their final fits well before the epoch limit. The exceptions are Full Fourier-1 and -4, which selected 25 epochs and ran to that limit. The circuit of \texttt{LSTM+QNN} selected a learning rate of 0.0036, smaller than all but those of Fourier-4 and Full Fourier-1, and stopped after 36--62 epochs. The trees were re-tuned on the causal pipeline with 50 trials each. The selected Random Forest has 250 trees of depth 5 (minimum split 19, minimum leaf 10, $\log_2 p$ features; validation AUC 0.701). The selected XGBoost has learning rate 0.042 and depth 4 (validation AUC 0.719, best iteration 4 in the search).
+Most selected settings lie at an edge of the search space, but the edges rarely constrained the final fits (\Cref{tab:refit_search}). Batch size has only two values, so it is always at an edge. Most models selected 200 epochs and a patience of 30, the largest values, but early stopping ended their final fits well before the epoch limit. The exceptions are Full Fourier-1 and -4, which selected 25 epochs and ran to that limit. The circuit of \texttt{LSTM+QNN} selected a learning rate of 0.0036, smaller than all but those of Fourier-4 and Full Fourier-1, and stopped after 36--62 epochs. The trees were re-tuned on the causal pipeline with 50 trials each. The selected Random Forest has 250 trees of depth 5 (minimum split 19, minimum leaf 10, $\log_2 p$ features; validation AUC 0.701). The selected XGBoost has learning rate 0.042 and depth 4 (validation AUC 0.719, best iteration 4 in the search). The validation set limits this search: on its 516 rows (36.6\,\% wet), a single model's AUC has a standard error of about 0.025, and assuming independent rows and an AUC correlation of 0.75--0.90, two configurations would need to differ by about 0.030--0.048 AUC to be told apart. Tuning by validation AUC may therefore select configurations largely on sampling noise, which a smooth proper score such as cross-entropy may reduce.
 
 \begin{table}[htbp]
 \centering
@@ -634,6 +636,13 @@ Full Fourier-4 $-$ LSTM+QNN & pooled & $-0.0046$ & 0.221 & $[-0.012,+0.003]$ (0.
 \end{tabular}}}
 \end{table}
 
+\begin{figure}[htbp]
+    \centering
+    \safefig{figs/fig_forest.pdf}{\textwidth}
+    \caption{No interface control is resolved against the circuit on both metrics. Paired AUC differences between 15-seed means with 95\,\% intervals (533 test cases), for each comparison individually, before Holm. Blue squares: the unadjusted primary CR2 interval. Grey circles: DeLong. Orange triangles: years$\times$seeds, as run (CR2 with seed variance in \Cref{tab:cr2_seeds}). The $\pm0.01$ band is shown for context (equivalence uses the 90\,\% CR2 interval). [R] and [MD]: verdicts before Holm (\Cref{M-box:terms}) for the models as trained. None is resolved after Holm. Values in \Cref{M-tab:paired_ci} and \Cref{tab:refit_interface}.}
+    \label{fig:paired_ci}
+\end{figure}
+
 \begin{table}[htbp]
 \centering
 \caption{Refit, secondary comparisons (unadjusted): the trained circuit against the frozen circuits, \texttt{LSTM+QTL} against its interface heads and against classical pipelines, and XGBoost against \texttt{LSTM+QNN}. Columns as in \Cref{tab:refit_interface}.}
@@ -744,7 +753,7 @@ Circuit above / below (of 10) & & & 4 / 0 & 0 / 5 & 0 / 10 & 0 / 5 \\
 
 \textbf{Results. No head recovered 90\,\% of the oracle's margin for any teacher}, not even the circuit. None of the 50 head--configuration pairs met the criterion (\Cref{tab:teacher_main}). The circuit is resolved above \texttt{Linear-4D} in 4 of the 10 configurations and never below it, but it is never resolved above a Fourier control. Instead, \texttt{Fourier-2} is resolved above the circuit in 5 configurations, \texttt{Full Fourier-4} in 5, and \texttt{Full Fourier-1} in all 10. Under the two nulls, no comparison excludes zero.
 
-Under our training and selection protocol, the variational circuit extracted less of the planted signal than linear models built on explicit trigonometric features. These include \texttt{Full Fourier-1}, whose 81 features use only the lowest frequencies of the circuit. The circuit can represent the teacher by construction. In a pilot, a circuit whose 24 weights started at the teacher's reached a mean test AUC of 0.847, against 0.775--0.777 for Full Fourier-1 (oracle 0.85; \path{exp64_circuit_budget_pilot.py}). The shortfall therefore lies in reaching that solution from a random start with this data and selection, and the experiment is not a positive control. The test set separates the circuit from a linear map in some configurations, but these runs do not show that it could detect a circuit advantage over the Fourier controls. We did not separate two possible causes of the shortfall: hyperparameters selected on 516 validation cases, which resolve little (\Cref{M-sec:design_implications}), and settings selected on the real data rather than on the planted labels.
+Under our training and selection protocol, the variational circuit extracted less of the planted signal than linear models built on explicit trigonometric features. These include \texttt{Full Fourier-1}, whose 81 features use only the lowest frequencies of the circuit. The circuit can represent the teacher by construction. In a pilot, a circuit whose 24 weights started at the teacher's reached a mean test AUC of 0.847, against 0.775--0.777 for Full Fourier-1 (oracle 0.85; \path{exp64_circuit_budget_pilot.py}). The shortfall therefore lies in reaching that solution from a random start with this data and selection, and the experiment is not a positive control. The test set separates the circuit from a linear map in some configurations, but these runs do not show that it could detect a circuit advantage over the Fourier controls. We did not separate two possible causes of the shortfall: hyperparameters selected on 516 validation cases, which resolve little (\Cref{app:search}), and settings selected on the real data rather than on the planted labels.
 
 \subsection{Climatology and Summary of the Verdicts}
 \label{app:verdicts}
@@ -783,7 +792,7 @@ Random Forest above XGBoost & \Cref{M-tab:paired_ci} & Holds with 2- and 3-year 
 \addlinespace[3pt]
 Random Forest above \texttt{LSTM+QNN} & \Cref{M-tab:paired_ci} & Resolved on pooled AUC ($p=0.021$) but not within stations ($p=0.063$) & Metric-dependent (not resolved) \\
 \addlinespace[3pt]
-The quantum circuit contributes skill beyond classical interface controls & \Cref{M-fig:paired_ci}, \Cref{tab:teacher_main} & Two controls score higher within stations (unadjusted), but neither passes Holm; on planted signals, the circuit is never resolved above a Fourier control (unadjusted) & Not claimed \\
+The quantum circuit contributes skill beyond classical interface controls & \Cref{fig:paired_ci}, \Cref{tab:teacher_main} & Two controls score higher within stations (unadjusted), but neither passes Holm; on planted signals, the circuit is never resolved above a Fourier control (unadjusted) & Not claimed \\
 \addlinespace[3pt]
 Training the quantum circuit weights improves skill & \Cref{tab:refit_secondary} & Against frozen random weights with the same setting (resolved only in the archived run) & Not resolved \\
 \addlinespace[3pt]
@@ -977,11 +986,12 @@ The truth is the difference for new independent years. It is analytic where no s
 
 \begin{table}[htbp]
 \centering
-\caption{Coverage of 95\,\% intervals for the difference for new years (minimum--maximum over the settings of each row; 600 replications per setting). CR2-BM: CR2 with Bell--McCaffrey degrees of freedom (the primary procedure). CR1: $t_{K-1}$. Jackknife: delete-one-year, $t_{K-1}$. Wild: studentized wild cluster bootstrap, Webb weights. Block: percentile year-block bootstrap.}
+\caption{Coverage of 95\,\% intervals for the difference for new years (minimum--maximum over the settings of each row; 600 replications per setting). CR2-BM: CR2 with Bell--McCaffrey degrees of freedom (the primary procedure). CR1: $t_{K-1}$. Jackknife: delete-one-year, $t_{K-1}$. Wild: studentized wild cluster bootstrap, Webb weights. Block: percentile year-block bootstrap. (a) The precipitation test design (\protect\path{exp48_primary_calibration.py}). (b) Outside that range, on a generic design of about 533 cases in clusters of unequal size (coefficient of variation 0.5), 4{,}000 replications per setting, minimum--maximum over independent clusters and cluster effects and over the two true differences (\protect\path{exp91_extended_grid.py}; not in the plan, added after the results). CR1 and jackknife: $t_{K-1}$. False: share of intervals that exclude zero at a true difference of zero (CR2, maximum); wrong sign: share that exclude zero on the wrong side at a positive difference (CR2, maximum).}
 \label{tab:primary_cal}
 {\small
 \adjustbox{max width=\textwidth}{%
 \begin{tabular}{@{}lcccccc@{}}
+\multicolumn{7}{@{}l}{(a) Precipitation test design (529 cases, 19 years unless stated)} \\
 \toprule
 Settings & DeLong & Block & CR1 & CR2-BM & Jackknife & Wild \\
 \midrule
@@ -992,10 +1002,28 @@ Settings & DeLong & Block & CR1 & CR2-BM & Jackknife & Wild \\
 AR(1) years, scorer-specific effects (2 settings) & 0.932--0.932 & 0.907--0.923 & 0.937--0.938 & 0.937--0.942 & 0.938--0.943 & 0.937--0.937 \\
 AR(1) years with year$\times$station effects (2 settings) & 0.822--0.848 & 0.843--0.872 & 0.880--0.907 & 0.883--0.908 & 0.883--0.910 & 0.872--0.902 \\
 \bottomrule
+\end{tabular}}
+
+\medskip
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lcccccc@{}}
+\multicolumn{7}{@{}l}{(b) Outside the simulated range (4 settings per row)} \\
+\toprule
+Settings & DeLong & CR1 & CR2-BM & Jackknife & False (CR2) & Wrong sign (CR2) \\
+\midrule
+5 clusters & 0.922--0.956 & 0.943--0.946 & 0.951--0.953 & 0.945--0.956 & 0.049 & 0.002 \\
+8 clusters & 0.928--0.950 & 0.944--0.954 & 0.951--0.956 & 0.953--0.955 & 0.049 & 0.001 \\
+Prevalence 0.05 & 0.942--0.943 & 0.934--0.942 & 0.941--0.948 & 0.945--0.950 & 0.059 & 0.005 \\
+Prevalence 0.10 & 0.939--0.951 & 0.942--0.947 & 0.945--0.949 & 0.947--0.950 & 0.054 & 0.002 \\
+20\,\% of clusters without positives & 0.901--0.952 & 0.943--0.948 & 0.945--0.949 & 0.946--0.954 & 0.056 & 0.001 \\
+AUC 0.965 (true differences 0 and 0.005) & 0.932--0.955 & 0.949--0.954 & 0.955--0.957 & 0.953--0.960 & 0.044 & 0.002 \\
+\bottomrule
 \end{tabular}}}
 \end{table}
 
-Under every mechanism with independent years, CR2 with Bell--McCaffrey degrees of freedom covers at 0.935--0.975. With 10 years, it is the best or joint best. The jackknife is nearly identical, and CR1 and the wild bootstrap are slightly less conservative with few years. DeLong undercovers whenever there are year$\times$station effects or a dipole (down to 0.845), and the percentile block bootstrap undercovers almost everywhere (0.873--0.942). Serial correlation of the year effects alone costs little (CR2 0.937--0.942), but combined with year$\times$station effects no procedure based on calendar-year clusters is calibrated (0.872--0.910). The simulated cluster/iid ratio of CR1 rarely falls as low as observed in the archived analysis for Random Forest against the neural models. In every setting with 19 years, at most 0.012 of replications have a ratio $\le0.59$, and at most 0.058 a ratio $\le0.72$.
+Under every mechanism with independent years, CR2 with Bell--McCaffrey degrees of freedom covers at 0.935--0.975. With 10 years, it is the best or joint best. The jackknife is nearly identical, and CR1 and the wild bootstrap are slightly less conservative with few years. DeLong undercovers whenever there are year$\times$station effects or a dipole (down to 0.845), and the percentile block bootstrap undercovers almost everywhere (0.873--0.942). Serial correlation of the year effects alone costs little (CR2 0.937--0.942), but combined with year$\times$station effects no procedure based on calendar-year clusters is calibrated (0.872--0.910). \textbf{Outside the simulated range} (\path{exp91_extended_grid.py}; not in the plan, added after the results). Panel (b) of \Cref{tab:primary_cal} repeats the check with 5 and 8 clusters ($\nu=3.5$ and 6.2), prevalences of 0.05 and 0.10, a fifth of the clusters without positives, and AUCs near 0.97. CR2 covered at 0.941--0.957 in every setting, and at 0.951--0.956 with 5 or 8 clusters; it excluded a true difference of zero in at most 5.9\,\% of test sets and picked the wrong sign in at most 0.5\,\%. DeLong undercovered whenever clusters had effects (0.901--0.943). Clusters without positives need no special treatment: they enter the pooled AUC through their negatives. Two mechanisms are not a guarantee, and with five clusters each verdict rests on very few independent units, so a study with so few clusters should check its own design with \texttt{calibrate\_design}.
+
+The simulated cluster/iid ratio of CR1 rarely falls as low as observed in the archived analysis for Random Forest against the neural models. In every setting with 19 years, at most 0.012 of replications have a ratio $\le0.59$, and at most 0.058 a ratio $\le0.72$.
 
 \textbf{Within-station AUC and the decision rule} (\path{exp71_within_calibration.py}, not in the deposited plan; 4{,}000 replications per setting). The Monte Carlo standard error of a coverage of 0.95 is about 0.0034. The calibration above concerns the pooled AUC. The precipitation benchmark also decides with the within-station AUC and with the two-metric (intersection--union) rule. Both were therefore checked with the same mechanism and scenarios on the exact test mask of the refit. It has 533 station-months in 19 years, with San Javier only in 2008--2011 (39 rows) and Valencia only in 2008--2012 (53 rows). Two of the four strata therefore appear in only 4 and 5 of the 19 clusters. The truth of the within-station difference for new years is analytic in every scenario, and equals the expression of \Cref{eq:pop_auc}. Three facts make this so: (i) a positive and a negative of the same station come from different years; (ii) the base-rate term of the dipole scenario cancels within a station; and (iii) the score difference has the same variance at every station. A Monte Carlo check on 300 copies of the design gives 0.0196 (standard error 0.0003) for an analytic 0.0200. \Cref{tab:within_cal} gives the results. CR2 with Bell--McCaffrey degrees of freedom ($\nu=15.9$) covers the within-station difference at 0.943--0.961 in all 14 settings. This includes AR(1) years with year$\times$station effects, where the pooled interval undercovers (0.893--0.902). When one of the two metrics has a true difference of zero, the two-metric rule resolves a difference in only 1.8--3.1\,\% of replications. This is below the nominal 5\,\%, as expected for a rule that needs two rejections. The price is power: 0.11--0.20 at a design difference of 0.02. The pooled AUC alone reaches 0.19--0.29 where the two metrics have the same truth. In the dipole scenario, the scorer that uses the station base rate is genuinely better on the pooled AUC but not within stations. Its true pooled difference is 0.021 at $\Delta=0$. The rule reports such cases as metric-dependent (21\,\% of replications), not resolved. This check has a limit: under these mechanisms, the DeLong interval of the within-station difference is also close to nominal (0.935--0.955). The effects that make DeLong undercover on the pooled AUC act through pairs of different stations. The check therefore shows that the small strata do not break CR2, not that CR2 is needed for this metric.
 
@@ -1401,7 +1429,7 @@ These tables complete \Cref{M-sec:eupp}, as section 8 of the plan requires (\pat
 
 \textbf{Predictions.} P1 (median CR2/DeLong ratio above 1.5: 2.31), P2 (median MDE between 0.001 and 0.01: 0.0020) and P3 (a metric-dependent contrast: F2 and F3) held. So did P4 (DeLong excludes zero on both metrics, CR2 does not resolve: F2 and F3) and P5 (CR2 calibrated). Of the two expectations, which do not count as tests, E1 (F1 resolved) held and E2 (F5 not resolved) failed.
 
-\textbf{Reading the sensitivities.} \Cref{tab:eupp_sens} shows which verdicts hold. F5 is resolved in every variant. F1 and F4 are resolved in all but two (F1: mean score and four-week clusters; F4: share score and four-week clusters). F2 is resolved in one (share score) and F3 in two (share score and daily clusters).
+\textbf{Reading the sensitivities.} \Cref{tab:eupp_sens} shows which verdicts hold. F5 is resolved in every variant. F1 and F4 are resolved in all but two (F1: mean score and four-week clusters; F4: share score and four-week clusters). F2 is resolved in one (share score) and F3 in two (share score and daily clusters). All five differences lie within $\pm0.01$ AUC by unadjusted TOST, but that margin is lenient at AUCs of 0.97--0.98: each method misorders only 2--3\,\% of pairs, so 0.01 is a third to a half of that share, and equivalence at this margin says little.
 
 \begin{table}[htbp]
 \centering

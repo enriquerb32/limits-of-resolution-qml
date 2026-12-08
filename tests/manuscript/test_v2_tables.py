@@ -399,7 +399,7 @@ def test_abstract_claims() -> None:
     assert not any(v["verdict"] == "resolved" for v in fam["interface"].values())
     assert not any(v["verdict"] == "resolved" and v["pooled"]["delta"] > 0 for v in A3["vs_climatology"].values())
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    for claim in ("19 yearly clusters", "quantum--classical benchmark"):
+    for claim in ("19 yearly clusters", "quantum--classical precipitation benchmark"):
         assert claim in abstract, claim
     # numbers moved from the abstract to the body in the readability pass
     in_text(
@@ -476,11 +476,11 @@ def test_auc_correlations_in_text() -> None:
     ):
         assert claim in supp, claim
     for claim in (
-        # shortened 2026-12-08 for the word limit; the archive checks above keep 516 rows, 36.6 % and SE 0.025
-        "The same limit applies to the validation set: on its 516 rows, assuming independent rows and an AUC "
-        "correlation of 0.75--0.90, two configurations would need to differ by about 0.030--0.048 AUC",
+        # moved to S3.2 on 2026-12-08 (word limit)
+        "on its 516 rows (36.6\\,\\% wet), a single model's AUC has a standard error of about 0.025",
+        "two configurations would need to differ by about 0.030--0.048 AUC to be told apart",
     ):
-        assert claim in text, claim
+        assert claim in supp, claim
 
 
 # ------------------------------------------------------------------ Section 2 and Table 13: the monthly panels

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this benchmark, code, or data in your research, please cite it as below."
-title: "When Can a Small Benchmark Tell Two Models Apart? A Protocol and Software for Clustered Test Sets"
+title: "When Can a Benchmark Tell Two Models Apart? A Protocol and Software for Clustered Test Sets"
 authors:
   - family-names: "Real"
     given-names: "Enrique"

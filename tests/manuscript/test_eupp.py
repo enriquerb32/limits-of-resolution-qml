@@ -32,26 +32,19 @@ def test_table() -> None:
             [p["delta"], *p["ci"]],
             [w["delta"], *w["ci"]],
             [p["ratio_cr2_iid"], w["ratio_cr2_iid"]],
-            [p["mde"], w["mde"]],
             [c["p_holm_joint"]],
-        ]
-        for cell, e in zip(cells[:5], expected, strict=True):
+        ]  # MDE (Table S32) and four-week verdicts (Table S33) moved out of Table 3 on 2026-12-08
+        for cell, e in zip(cells[:4], expected, strict=True):
             printed = numbers(cell)
             assert len(printed) == len(e), (f, cell)
             assert all(n.matches(v) for n, v in zip(printed, e, strict=True)), (f, cell, e)
         k = C[f]
-        assert cells[5] == ("R" if c["delong_both"] else "--"), f  # DeLong column: resolves all five
-        assert cells[6].replace("$^{\\ast}$", "") == VERDICT[k["verdict"]], f  # before Holm
-        assert ("ast" in cells[6]) == k["score_dependent"], f
-        assert cells[7] == ("R" if c["resolved_after_holm"] else "--"), f  # after Holm
-        four = {
-            "resolved": "R / R",
-            "resolved before Holm only": "R / --",
-            "metric-dependent": "MD / --",
-            "not resolved": "-- / --",
-        }
-        assert cells[8] == four[k["blocks"]["4 weeks"]["verdict"]], f
-        assert k["blocks"]["2 weeks"]["verdict"] == k["verdict"], f  # caption: unchanged with two-week clusters
+        assert len(cells) == 7, f
+        assert cells[4] == ("R" if c["delong_both"] else "--"), f  # DeLong column: resolves all five
+        assert cells[5].replace("$^{\\ast}$", "") == VERDICT[k["verdict"]], f  # before Holm
+        assert ("ast" in cells[5]) == k["score_dependent"], f
+        assert cells[6] == ("R" if c["resolved_after_holm"] else "--"), f  # after Holm
+        assert k["blocks"]["2 weeks"]["verdict"] == k["verdict"], f  # unchanged with two-week clusters (Table S33)
 
 
 def test_claims() -> None:
@@ -107,8 +100,8 @@ def test_supplement_claims() -> None:
         round(p["P1"]["value"], 2) == 2.31 and round(p["P2"]["value"], 4) == 0.0020 and p["P4"]["value"] == ["F2", "F3"]
     )
     assert (
-        "the independent-case test declared all five planned differences; the protocol resolved three, withheld two, "
-        "and only one of the three kept its verdict under every ranking score"
+        "the independent-case test declared all five planned differences; the protocol resolved three, and only one of "
+        "the three kept its verdict under every ranking score"
         in MAIN_TEXT
         and sum(c["resolved_after_holm"] for c in R["family"].values()) == 3
         and all(c["delong_both"] for c in R["family"].values())
@@ -143,4 +136,5 @@ def test_frost_base_rate_and_untested_low_rates() -> None:
     assert (R["n"], R["positives"]) == (35935, 8198)
     assert round(100 * R["positives"] / R["n"], 1) == 22.8
     assert "35{,}935 cases (22.8\\,\\% with frost)" in MAIN_TEXT
-    assert "Base rates below about 23\\,\\%, or clusters lacking a class, are untested" in MAIN_TEXT
+    # low base rates and clusters without positives were simulated after the results (exp91, test_extended_grid.py)
+    assert "With base rates of 5--10\\,\\%, a fifth of the clusters lacking positives" in MAIN_TEXT

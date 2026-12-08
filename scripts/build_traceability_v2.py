@@ -64,6 +64,10 @@ C = [  # id, location, description, file, json path, expected, tolerance
  ('V-51', 'sec:budget', 'seed share, 15 seeds, pooled, RF-XGB (highest below Full Fourier-4)', 'local_exp89_noise_budget_paired.json', 'paired/RF-XGB/pooled/share_S', 0.60, 0.005),
  ('V-52', 'sec:budget', 'Full Fourier-4: shared sampling error not detectable', 'local_exp89_noise_budget_paired.json', 'paired/FOURIER_FULL4-LSTM_QNN/pooled/v_shared', 0.0, 0),
  ('V-53', 'sec:budget', 'seed share of one LSTM+QTL run, iid (highest single model)', 'local_exp89_noise_budget_paired.json', 'single_model/QTL_FIXED/iid/share_1', 0.272, 0.0005),
+ # calibration outside the simulated range (exp91; not in the plan): M sec:software, sec:limitations, S tab:primary_cal (b)
+ ('V-54', 'sec:limitations', 'CR2 coverage, 5 clusters, cluster effects, delta 0', 'local_exp91_extended_grid.json', 'rows/2/coverage_cr2', 0.951, 0.0005),
+ ('V-55', 'sec:limitations', 'CR2 coverage, prevalence 0.05, independent, delta 0 (lowest)', 'local_exp91_extended_grid.json', 'rows/8/coverage_cr2', 0.941, 0.0005),
+ ('V-56', 'S tab:primary_cal', 'DeLong coverage, clusters without positives, cluster effects (lowest)', 'local_exp91_extended_grid.json', 'rows/18/coverage_delong', 0.901, 0.0005),
 ]
 rows, bad = [], 0
 for cid, loc, desc, f, path, exp, tol in C:

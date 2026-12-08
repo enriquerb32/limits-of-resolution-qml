@@ -1,6 +1,6 @@
-# When Can a Small Benchmark Tell Two Models Apart?
+# When Can a Benchmark Tell Two Models Apart?
 
-Code, data and reproducibility package for **"When Can a Small Benchmark Tell Two Models Apart? A Protocol and Software for Clustered Test Sets" (formerly "Limits of Resolution in Small Machine-Learning Benchmarks", the name that the repository and the earlier Zenodo records keep)** (Enrique Real, ORCID [0009-0006-3862-9797](https://orcid.org/0009-0006-3862-9797)).
+Code, data and reproducibility package for **"When Can a Benchmark Tell Two Models Apart? A Protocol and Software for Clustered Test Sets" (formerly "Limits of Resolution in Small Machine-Learning Benchmarks", the name that the repository and the earlier Zenodo records keep)** (Enrique Real, ORCID [0009-0006-3862-9797](https://orcid.org/0009-0006-3862-9797)).
 
 The reusable software is the Python package **`benchres`** (for *benchmark resolution*; in `src/benchres/`), which is not specific to quantum models. The repository keeps its original QML-specific name, `limits-of-resolution-qml`, for provenance, and the package keeps its former name, `qml_resolution`, as an alias, because the deposited plans, archived scripts and logs use it. New code should `import benchres`.
 
@@ -28,7 +28,7 @@ The repository has two parts:
 
 ## 1. What the paper asks and finds
 
-How large an AUC difference can a small benchmark with grouped test cases resolve, and how much does the verdict depend on the interval? The paper gives a ten-item protocol and software, tests them where the truth is known, and applies them to two case studies.
+How large an AUC difference can a benchmark with grouped test cases resolve, and how much does the verdict depend on the interval? The paper gives a ten-item protocol and software, tests them where the truth is known, and applies them to two case studies.
 
 * **Validation.** In simulations, the number of groups, not of rows, sets the floor of resolution. On a semi-synthetic benchmark with known truth, the cluster-robust (CR2) intervals covered the true difference at 0.90–0.98 and DeLong at 0.51–0.89.
 * **First case study: wet months.** Classical and quantum–classical models at four Western Mediterranean stations (533 test station-months, 19 years), refitted under a deposited plan. The detectable differences are 0.010–0.039 AUC between models and 0.032–0.059 against the climatology. No learned model is resolved above the climatology, nor the circuit above its classical controls.
@@ -191,8 +191,12 @@ Plan: `audit/refit_plan_v3.txt` (doi:10.5281/zenodo.24466944). The run used a cl
 | Paper item (LaTeX label) | What it is | Archived output | Computed by |
 |---|---|---|---|
 | S `tab:budget` (a) | Noise budget of one pooled AUC | `results/refit_v3/analysis.json` (`noise_budget`; block fields over all 15 seeds, replaced after the run, Supplement deviation ix) | `exp68_refit_v3_analysis.py` |
+| M `fig:external_coverage` (Figure 4) | Coverage on the semi-synthetic benchmark by scenario, contrast and procedure | `results/json/results_exp65_external_v2_score.json`, `results/local_exp86_external_cr1z.json`, `results/local_exp87_external_jackknife_wild.json` | `scripts/make_validation_figs.py` (seconds) |
+| M `fig:eupp` (Figure 5) | EUPPBench F1-F5, DeLong and CR2 intervals on both metrics | `results/local_exp80_eupp_analysis.json` | `scripts/make_validation_figs.py` (seconds) |
+| S `tab:primary_cal` (b) | Calibration with 5 and 8 clusters, low prevalence, clusters without positives, AUC 0.97 (added after the results, not in the plan) | `results/local_exp91_extended_grid.json` | `exp91_extended_grid.py` (a few minutes, 6 processes) |
+| S `tab:eupp_weeks` | EUPPBench: autocorrelation of the weekly cluster sums and coverage with blocks of 1, 2 and 4 weeks (added after the results, not in the plan) | `results/local_exp90_eupp_week_dependence.json` | `exp90_eupp_week_dependence.py` (needs xarray, netcdf4 and zarr and the EUPPBench forecast files; reads the saved labels of exp80) |
 | S `tab:budget` (b); M `sec:budget` | Noise budget of the paired difference: seed share for one run and for 15-seed means, declared families, both co-primary metrics (added after the results, not in the plan) | `results/local_exp89_noise_budget_paired.json` | `exp89_noise_budget_paired.py` (about a minute; reads the archived refit predictions only) |
-| `tab:paired_ci`, `fig:paired_ci` | Primary families on both co-primary metrics; forest plot | `results/refit_v3/analysis.json` (`families`, `secondary`) | `exp68_refit_v3_analysis.py`; figure: `scripts/make_forest_v3.py` |
+| M `tab:paired_ci`, S `fig:paired_ci` (Figure S4) | Primary families on both co-primary metrics; forest plot | `results/refit_v3/analysis.json` (`families`, `secondary`) | `exp68_refit_v3_analysis.py`; figure: `scripts/make_forest_v3.py` |
 | S `tab:teacher_main` | Planted circuit signals, recovery criterion | `results/refit_v3/teacher_summary.json` | `exp67_teacher_v3.py --combine` |
 | `tab:refit_search` | Selected settings and epochs run | `results/refit_v3/search_*.json`, `final_*.json` | `exp66_refit_v3.py --step search/final` |
 | `tab:refit_models`, `tab:refit_interface`, `tab:refit_secondary`, `tab:refit_clim`, `tab:refit_brier` | Full refit tables of the supplement | `results/refit_v3/analysis.json` | `exp68_refit_v3_analysis.py`; rows: `scripts/make_refit_tables.py` |
