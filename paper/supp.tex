@@ -442,6 +442,7 @@ viii & Holm on joint $p$-values (\Cref{app:joint_proof}), used as the multiplici
 -- & Calibration with highly correlated scorers (\Cref{tab:hc_cal}) & After results & None on verdicts \\
 -- & Package calibration function against the archived calibrations (\Cref{app:fewclusters}) & After results & None on verdicts \\
 -- & Sign-flip test and conditional coverage (\Cref{app:sign_flip}) & After results & No decision changes; a DeLong floor on every standard error would change one \\
+-- & Delete-one-year jackknife for the declared contrasts (\Cref{tab:sign_flip}; \path{exp88_jackknife_refit.py}) & After results & No decision changes \\
 -- & Value 0.71 of the DeLong-floor trigger (the DeLong floor itself is in the plan as a sensitivity analysis) & Before results, from the archived run & Sensitivity check \\
 -- & Years needed for a target difference (\Cref{tab:years_needed}) & After results & Planning only \\
 -- & Trees re-tuned with 30 trials, the budget of the neural models (protocol item 6; \path{exp85_trees_30_trials.py}) & After results & Same settings and test predictions; no number changes \\
@@ -878,36 +879,39 @@ Seasonal pattern, scores (strong) & 0.95 & 1543 & 0.949 & 0.831 & 0.751 (193) & 
 
 \textbf{Sign-flip test}\label{app:sign_flip} (\path{exp76_sign_flip_conditional.py}; not in the plan). The difference of each contrast is the sum of 19 yearly contributions, $T_u+\hat\Delta\,n_u/N$. If these are symmetric around zero under the null, all $2^{19}$ sign patterns are equally likely. The two-sided $p$-value is the share of patterns whose sum is at least as large in absolute value as the observed one. The test needs that symmetry and the linearization of CR2, but no variance estimate or $t$ reference. It is a sensitivity analysis, not an independent validation of CR2. \Cref{tab:sign_flip} gives the result for the 13 distinct contrasts of the three declared families. The decision at the 5\,\% level is that of CR2 for both metrics of every contrast, and the two $p$-values differ by at most 0.013. The agreement is a check on these data, not a calibration of the test.
 
+\textbf{Delete-one-year jackknife} (\path{exp88_jackknife_refit.py}; added after the results, not in the plan). The jackknife recomputes each difference with one of the 19 years left out and uses a $t$ reference with 18 degrees of freedom. It changes no decision at the 5\,\% level, and its $p$-values differ from those of CR2 by at most 0.006 (\Cref{tab:sign_flip}). The verdicts therefore do not depend on choosing CR2 over the jackknife.
+
 \textbf{DeLong floor on every standard error.} The last column of each metric uses the larger of the CR2 and DeLong standard errors for every contrast. It does so whether or not the trigger of item 1 fires. One decision changes: Random Forest against XGBoost within stations ($p$ from 0.020 to 0.051).
 
 \textbf{Conditional coverage in normal theory.} Consider a $t$ interval with $\nu=15.9$ degrees of freedom whose standard error is independent of the estimate. Its standard error falls below 0.70 times its true value in 5\,\% of samples. Its coverage is 0.95 overall, but 0.83 when the standard error is at most 0.72 times its true value. When it is at most 0.59 times, the coverage is 0.75. With independent cases, the simulation of \Cref{tab:cancellation_sim} gives a 5th percentile of the cluster/iid ratio of 0.71. In those samples, it gives coverages of 0.841 and 0.740. The low conditional coverage of CR2 is thus what any interval with an estimated standard error shows when that estimate comes out small. A low ratio identifies such samples only if the DeLong standard error is close to the true one.
 
 \begin{table}[htbp]
 \centering
-\caption{$p$-values of CR2, of the sign-flip test over years and of CR2 with the standard error floored at the DeLong one in every case. Refit, 533 test cases, declared families; unadjusted.}
+\caption{$p$-values of CR2, of the sign-flip test over years, of CR2 with the standard error floored at the DeLong one in every case and of the delete-one-year jackknife ($t_{18}$; added after the results, \protect\path{exp88_jackknife_refit.py}). Refit, 533 test cases, declared families; unadjusted.}
 \label{tab:sign_flip}
 {\small
-\begin{tabular}{@{}lcccccc@{}}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
- & \multicolumn{3}{c}{\textbf{Pooled AUC}} & \multicolumn{3}{c}{\textbf{Within-station AUC}} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Difference & CR2 & Sign-flip & DeLong floor & CR2 & Sign-flip & DeLong floor \\
+ & \multicolumn{4}{c}{\textbf{Pooled AUC}} & \multicolumn{4}{c}{\textbf{Within-station AUC}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Difference & CR2 & Sign-flip & DeLong floor & Jackknife & CR2 & Sign-flip & DeLong floor & Jackknife \\
 \midrule
-RF $-$ XGBoost & $<0.001$ & $<0.001$ & 0.002 & 0.020 & 0.020 & 0.051 \\
-RF $-$ LSTM & 0.067 & 0.058 & 0.079 & 0.180 & 0.177 & 0.257 \\
-XGBoost $-$ LSTM & 0.840 & 0.847 & 0.842 & 0.906 & 0.908 & 0.920 \\
-RF $-$ LSTM+QNN & 0.021 & 0.018 & 0.036 & 0.063 & 0.066 & 0.083 \\
-Linear-4D $-$ LSTM+QNN & 0.895 & 0.896 & 0.895 & 0.916 & 0.916 & 0.916 \\
-LSTM $-$ LSTM+QNN & 0.399 & 0.404 & 0.399 & 0.338 & 0.343 & 0.338 \\
-Fourier-1 $-$ LSTM+QNN & 0.511 & 0.508 & 0.511 & 0.192 & 0.190 & 0.192 \\
-Fourier-2 $-$ LSTM+QNN & 0.560 & 0.559 & 0.560 & 0.712 & 0.714 & 0.712 \\
-Fourier-3 $-$ LSTM+QNN & 0.810 & 0.809 & 0.810 & 0.228 & 0.241 & 0.228 \\
-Fourier-4 $-$ LSTM+QNN & 0.301 & 0.294 & 0.301 & 0.021 & 0.023 & 0.038 \\
-Full Fourier-1 $-$ LSTM+QNN & 0.116 & 0.105 & 0.116 & 0.043 & 0.040 & 0.043 \\
-Full Fourier-2 $-$ LSTM+QNN & 0.920 & 0.920 & 0.920 & 0.169 & 0.170 & 0.193 \\
-Full Fourier-4 $-$ LSTM+QNN & 0.195 & 0.193 & 0.239 & 0.456 & 0.449 & 0.486 \\
+RF $-$ XGBoost & $<0.001$ & $<0.001$ & 0.002 & $<0.001$ & 0.020 & 0.020 & 0.051 & 0.020 \\
+RF $-$ LSTM & 0.067 & 0.058 & 0.079 & 0.066 & 0.180 & 0.177 & 0.257 & 0.185 \\
+XGBoost $-$ LSTM & 0.840 & 0.847 & 0.842 & 0.840 & 0.906 & 0.908 & 0.920 & 0.907 \\
+RF $-$ LSTM+QNN & 0.021 & 0.018 & 0.036 & 0.019 & 0.063 & 0.066 & 0.083 & 0.063 \\
+Linear-4D $-$ LSTM+QNN & 0.895 & 0.896 & 0.895 & 0.896 & 0.916 & 0.916 & 0.916 & 0.916 \\
+LSTM $-$ LSTM+QNN & 0.399 & 0.404 & 0.399 & 0.399 & 0.338 & 0.343 & 0.338 & 0.339 \\
+Fourier-1 $-$ LSTM+QNN & 0.511 & 0.508 & 0.511 & 0.510 & 0.192 & 0.190 & 0.192 & 0.191 \\
+Fourier-2 $-$ LSTM+QNN & 0.560 & 0.559 & 0.560 & 0.559 & 0.712 & 0.714 & 0.712 & 0.714 \\
+Fourier-3 $-$ LSTM+QNN & 0.810 & 0.809 & 0.810 & 0.808 & 0.228 & 0.241 & 0.228 & 0.224 \\
+Fourier-4 $-$ LSTM+QNN & 0.301 & 0.294 & 0.301 & 0.296 & 0.021 & 0.023 & 0.038 & 0.019 \\
+Full Fourier-1 $-$ LSTM+QNN & 0.116 & 0.105 & 0.116 & 0.112 & 0.043 & 0.040 & 0.043 & 0.039 \\
+Full Fourier-2 $-$ LSTM+QNN & 0.920 & 0.920 & 0.920 & 0.920 & 0.169 & 0.170 & 0.193 & 0.166 \\
+Full Fourier-4 $-$ LSTM+QNN & 0.195 & 0.193 & 0.239 & 0.190 & 0.456 & 0.449 & 0.486 & 0.451 \\
 \bottomrule
-\end{tabular}}
+\end{tabular}}}
 \end{table}
 
 \subsection{Calibration of the Primary Procedure and Few-Cluster Checks}

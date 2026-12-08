@@ -6,6 +6,7 @@ from _archive import MAIN_TEXT, SUPP, SUPP_TEXT, load
 from _latex import numbers, table_rows
 
 R = load("local_exp76_sign_flip_conditional.json")
+JK = load("local_exp88_jackknife_refit.json")  # delete-one-year jackknife, added after the results
 A3 = load("refit_v3/analysis.json")
 NAMES = {
     "RF": "RF",
@@ -30,7 +31,12 @@ def test_table() -> None:
     for key, v in R["contrasts"].items():
         a, b = key.split("-")
         cells = rows[f"{NAMES[a]} - {NAMES[b]}"]
-        expected = [v[m][q] for m in ("pooled", "within") for q in ("p_cr2", "p_sign_flip", "p_always_floored")]
+        jk = JK["contrasts"][key]
+        expected = [
+            x
+            for m in ("pooled", "within")
+            for x in (v[m]["p_cr2"], v[m]["p_sign_flip"], v[m]["p_always_floored"], jk[m]["p_jackknife"])
+        ]
         assert len(cells) == len(expected)
         for cell, e in zip(cells, expected, strict=True):
             n = numbers(cell)[0]
@@ -54,6 +60,18 @@ def test_claims() -> None:
     ind = table_rows(SUPP, "tab:cancellation_sim")["Independent"]
     assert [numbers(c)[0].value for c in ind[3:5]] == [0.841, 0.740]
     assert "coverages of 0.841 and 0.740" in SUPP_TEXT
+
+
+def test_jackknife_claims() -> None:
+    assert set(JK["contrasts"]) == set(R["contrasts"]) and JK["df"] == 18
+    assert JK["changed_at_5pct"] == []
+    for key, v in JK["contrasts"].items():
+        for m in ("pooled", "within"):
+            assert v[m]["p_cr2"] == R["contrasts"][key][m]["p_cr2"]
+    diff = max(abs(v[m]["p_jackknife"] - v[m]["p_cr2"]) for v in JK["contrasts"].values() for m in ("pooled", "within"))
+    assert round(diff, 3) == 0.006
+    assert "It changes no decision at the 5\\,\\% level, and its $p$-values differ from those of CR2 by at most 0.006" in SUPP_TEXT
+    assert "Delete-one-year jackknife for the declared contrasts" in SUPP_TEXT.split("\\label{tab:deviations}")[1]
 
 
 def test_every_unplanned_analysis_is_listed() -> None:
