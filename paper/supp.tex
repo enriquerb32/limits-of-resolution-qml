@@ -1281,6 +1281,25 @@ S2 & C1 & $-0.039$ & 0.902 & 0.510 & 0.126 & 0.619 & 0.007 & 0.066 & 2.53 & 0.07
 
 \emph{Jackknife and wild cluster bootstrap.} CR2 covered at only 0.90 in two of the declared contrasts. We therefore also replayed the same test sets with the two other small-sample procedures of the calibration simulations (\Cref{tab:primary_cal}): the delete-one-cell jackknife with $t_{K-1}$, and the studentized wild cluster bootstrap with Webb weights (\path{exp87_external_jackknife_wild.py}). This comparison is also outside the deposited record and was added after the analysis. Over the three declared contrasts, the jackknife covered at 0.905--0.980 and picked the wrong sign in up to 1.2\,\% of test sets, at the cost of resolving fewer differences. The wild bootstrap covered at 0.880--0.959, with up to 3.0\,\% wrong signs (\Cref{tab:external-cr1z}). Neither procedure lifts the lowest coverage much above 0.90.
 
+\emph{Degrees of freedom.} With 19 cells of different sizes, $\nu$ varies between test sets (11.8--16.8). We replayed the same test sets once more and compared the coverage of CR2 across terciles of $\nu$ within each scenario (\path{exp93_external_nu_terciles.py}; added after the analysis, not in the deposited record). Coverage does not fall with $\nu$: over the three declared contrasts it is 0.949 in the lowest tercile and 0.950 in the highest, and the lowest tercile is below the highest in only 5 of 9 cells (\Cref{tab:external_nu}). The two coverages of 0.90 (C2 in S0, C1 in S2) are low in all three terciles (0.887--0.919), so they do not come from test sets with unusually unequal cells.
+
+\begin{table}[htbp]
+\centering
+\caption{External benchmark v2, same small tests as \Cref{tab:external-v2}: coverage of the 95\,\% CR2 interval by tercile of the Bell--McCaffrey degrees of freedom $\nu$ within each scenario (lowest / middle / highest; about 667 test sets each). Added after the analysis, not in the deposited record (\protect\path{exp93_external_nu_terciles.py}).}
+\label{tab:external_nu}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Sc. & $\nu$ by tercile & C1 RF $-$ LR & C2 XGB $-$ RF & C3 MLP $-$ RF & C0 RF(A) $-$ RF(B) \\
+\midrule
+S0 & 12.0--14.0 / 14.0--14.6 / 14.6--16.8 & 0.960 / 0.964 / 0.951 & 0.919 / 0.887 / 0.898 & 0.970 / 0.962 / 0.957 & 0.958 / 0.968 / 0.967 \\
+S1 & 11.8--14.0 / 14.0--14.6 / 14.6--16.4 & 0.949 / 0.934 / 0.955 & 0.975 / 0.976 / 0.976 & 0.973 / 0.952 / 0.964 & 0.946 / 0.940 / 0.925 \\
+S2 & 11.8--14.0 / 14.0--14.6 / 14.6--16.4 & 0.891 / 0.896 / 0.919 & 0.966 / 0.964 / 0.976 & 0.940 / 0.926 / 0.957 & 0.855 / 0.895 / 0.901 \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
 \begin{table}[htbp]
 \centering
 \caption{External benchmark v2, same small tests as \Cref{tab:external-v2}: coverage of the true difference and share resolved with the wrong sign. The procedures are CR2 with Bell--McCaffrey degrees of freedom (the primary procedure), CR1 with a normal reference (CR1-$z$), CR1 with $t_{K-1}$, the delete-one-cell jackknife with $t_{K-1}$ (JK) and the studentized wild cluster bootstrap with Webb weights (Wild). Added after the analysis, not in the deposited record (\protect\path{exp86_external_cr1z.py}, \protect\path{exp87_external_jackknife_wild.py}).}

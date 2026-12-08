@@ -1,0 +1,245 @@
+{
+  "note": "Not in the deposited record (audit/prediction_external_v2.txt); added after the analysis (review, 2026-12-09), so it\nis secondary. CR2 covered the true difference at 0.90 in two declared cells. The small test sets have 19 cells of\n10-60 rows, so their effective degrees of freedom nu (Bell-McCaffrey, which here depend only on the cell sizes) vary\nfrom draw to draw. Does CR2 undercover when nu is low, as with clusters of very different sizes\n(MacKinnon & Webb 2017)?\n\nIt replays the 2,000 small test sets per scenario of exp65 --step score exactly, as exp86 and exp87 do (same\npredictions, hash checked; generator seed 3002; same draws in the same order) and checks that the CR2 coverage of every\ncontrast equals the archived score file. For every test set it records nu and, per contrast, whether the 95 % CR2\ninterval covers the true difference. Terciles of nu are taken within each scenario (nu does not depend on the\ncontrast).\n\nPattern, fixed before the run: over the nine declared cells (three scenarios x C1-C3), the coverage in the lowest\ntercile of nu is below that in the highest tercile in at least 7 of the 9 cells, and the pooled difference (highest\nminus lowest, all nine cells) is at least 0.02. Only then does the main text get one sentence (and MacKinnon & Webb\n2017); otherwise the table stays in the supplement and the main text is not changed.\n\n  python code/local_experiments/exp93_external_nu_terciles.py   (writes results/local_exp93_external_nu_terciles.json)",
+  "draws": 2000,
+  "small_k": 19,
+  "scenarios": {
+    "S0": {
+      "s_u": 0.0,
+      "n": 2000,
+      "nu_median": 14.267305617148406,
+      "nu_range": [
+        12.044739402374024,
+        16.768896045728564
+      ],
+      "nu_cuts": [
+        13.957028425838137,
+        14.602064231655087
+      ],
+      "n_by_tercile": [
+        667,
+        666,
+        667
+      ],
+      "nu_range_by_tercile": [
+        [
+          12.044739402374024,
+          13.95697490504915
+        ],
+        [
+          13.957135467416116,
+          14.601782146830832
+        ],
+        [
+          14.602205274067213,
+          16.768896045728564
+        ]
+      ],
+      "rows_median": 567.0,
+      "max_cell_share_median": 0.10249247958745165,
+      "contrasts": {
+        "C1": {
+          "declared": true,
+          "true_difference": 0.013927355418768328,
+          "coverage": 0.958,
+          "coverage_by_tercile": [
+            0.95952023988006,
+            0.963963963963964,
+            0.9505247376311844
+          ]
+        },
+        "C2": {
+          "declared": true,
+          "true_difference": 0.01247348160624051,
+          "coverage": 0.9015,
+          "coverage_by_tercile": [
+            0.9190404797601199,
+            0.8873873873873874,
+            0.8980509745127436
+          ]
+        },
+        "C3": {
+          "declared": true,
+          "true_difference": -0.0021517076900885446,
+          "coverage": 0.963,
+          "coverage_by_tercile": [
+            0.9700149925037481,
+            0.9624624624624625,
+            0.9565217391304348
+          ]
+        },
+        "C0": {
+          "declared": false,
+          "true_difference": -0.0036042446098362158,
+          "coverage": 0.9645,
+          "coverage_by_tercile": [
+            0.9580209895052474,
+            0.9684684684684685,
+            0.967016491754123
+          ]
+        }
+      }
+    },
+    "S1": {
+      "s_u": 0.625,
+      "n": 2000,
+      "nu_median": 14.279065928660964,
+      "nu_range": [
+        11.766796768836018,
+        16.37924488555518
+      ],
+      "nu_cuts": [
+        13.965286213458915,
+        14.580044136763505
+      ],
+      "n_by_tercile": [
+        667,
+        666,
+        667
+      ],
+      "nu_range_by_tercile": [
+        [
+          11.766796768836018,
+          13.965248033021215
+        ],
+        [
+          13.965362574334316,
+          14.579188631234649
+        ],
+        [
+          14.580471889527931,
+          16.37924488555518
+        ]
+      ],
+      "rows_median": 568.5,
+      "max_cell_share_median": 0.10256410256410256,
+      "contrasts": {
+        "C1": {
+          "declared": true,
+          "true_difference": 0.015428794147778313,
+          "coverage": 0.946,
+          "coverage_by_tercile": [
+            0.9490254872563718,
+            0.933933933933934,
+            0.9550224887556222
+          ]
+        },
+        "C2": {
+          "declared": true,
+          "true_difference": 0.003684460319353433,
+          "coverage": 0.9755,
+          "coverage_by_tercile": [
+            0.974512743628186,
+            0.975975975975976,
+            0.9760119940029985
+          ]
+        },
+        "C3": {
+          "declared": true,
+          "true_difference": 0.0023325623258476647,
+          "coverage": 0.963,
+          "coverage_by_tercile": [
+            0.9730134932533733,
+            0.9519519519519519,
+            0.9640179910044977
+          ]
+        },
+        "C0": {
+          "declared": false,
+          "true_difference": 0.007119233992903262,
+          "coverage": 0.937,
+          "coverage_by_tercile": [
+            0.9460269865067467,
+            0.93993993993994,
+            0.9250374812593704
+          ]
+        }
+      }
+    },
+    "S2": {
+      "s_u": 1.25,
+      "n": 2000,
+      "nu_median": 14.279065928660964,
+      "nu_range": [
+        11.766796768836018,
+        16.37924488555518
+      ],
+      "nu_cuts": [
+        13.965286213458915,
+        14.580044136763505
+      ],
+      "n_by_tercile": [
+        667,
+        666,
+        667
+      ],
+      "nu_range_by_tercile": [
+        [
+          11.766796768836018,
+          13.965248033021215
+        ],
+        [
+          13.965362574334316,
+          14.579188631234649
+        ],
+        [
+          14.580471889527931,
+          16.37924488555518
+        ]
+      ],
+      "rows_median": 568.5,
+      "max_cell_share_median": 0.10256410256410256,
+      "contrasts": {
+        "C1": {
+          "declared": true,
+          "true_difference": -0.039326662153725156,
+          "coverage": 0.902,
+          "coverage_by_tercile": [
+            0.8905547226386806,
+            0.8963963963963963,
+            0.9190404797601199
+          ]
+        },
+        "C2": {
+          "declared": true,
+          "true_difference": -0.0013902691401892486,
+          "coverage": 0.9685,
+          "coverage_by_tercile": [
+            0.9655172413793104,
+            0.963963963963964,
+            0.9760119940029985
+          ]
+        },
+        "C3": {
+          "declared": true,
+          "true_difference": 0.024245327908339,
+          "coverage": 0.941,
+          "coverage_by_tercile": [
+            0.9400299850074962,
+            0.9264264264264265,
+            0.9565217391304348
+          ]
+        },
+        "C0": {
+          "declared": false,
+          "true_difference": -0.028586878808305904,
+          "coverage": 0.8835,
+          "coverage_by_tercile": [
+            0.8545727136431784,
+            0.8948948948948949,
+            0.9010494752623688
+          ]
+        }
+      }
+    }
+  },
+  "pattern": {
+    "cells": 9,
+    "lowest_below_highest": 5,
+    "pooled_difference": 0.0011660836248543749,
+    "coverage_lowest": 0.9490254872563718,
+    "coverage_highest": 0.9501915708812262,
+    "appears": false
+  },
+  "replay_matches_archived_cr2": true,
+  "minutes": 2.2937119801839194
+}
