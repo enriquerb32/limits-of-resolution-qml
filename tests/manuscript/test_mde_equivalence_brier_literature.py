@@ -336,7 +336,7 @@ def test_cancellation_simulation_claims() -> None:
     assert e62["FROZEN_RANDOM-LSTM_QNN"]["resolved_floor"] and e62["RF-QTL_FIXED"]["resolved_floor"]
     in_text(
         MAIN_TEXT,
-        "with a cluster/iid ratio of 0.72 or less, a ratio observed in our archived analysis, it covers "
+        "with a cluster/iid ratio of 0.72 or less, a ratio observed in the earlier run of the precipitation benchmark, it covers "
         "at only 0.78--0.90",
         "The warning threshold, 0.71, is the 5th percentile of the ratio with independent cases on this design",
         "not a decision rule or a validated replacement. A low ratio can be legitimate",

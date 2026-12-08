@@ -61,7 +61,13 @@ def test_jackknife_and_wild_in_text() -> None:
         MAIN_TEXT,
         "the jackknife was more conservative than CR2: it picked the wrong sign in at most 1.2\\,\\% of test sets against 1.9\\,\\%, but resolved fewer differences",
         "Neither it nor the wild cluster bootstrap lifted the lowest coverage much above 0.90",
+        # Sec. 3.2: why CR2 rather than the jackknife (the package exports both)
+        "its Bell--McCaffrey degrees of freedom allow for unequal cluster sizes ($\\nu=15.9$ rather than $K-1=18$",
+        "\\texttt{benchres} provides both",
     )
+    import benchres
+
+    assert hasattr(benchres, "jackknife_delta")
 
 
 def test_numbers_in_text() -> None:
@@ -91,6 +97,16 @@ def test_numbers_in_text() -> None:
     assert (round(10282 / 6.6**2, -1), round(10282 / 4.4**2, -1)) == (240, 530)
     in_text(SUPP_TEXT, "182 test cells (10{,}282 rows)", "the CR2 standard error is 4.4 to 6.6 times larger")
     in_text(MAIN_TEXT, "the 10{,}282 test rows carry about as much information as 240--530 independent ones")
+    # real labels: the verdict changes between DeLong and CR2 (main text summarizes the supplement)
+    in_text(
+        SUPP_TEXT,
+        "Random Forest scores $+0.017$ AUC above logistic regression. Judging by the rows, DeLong declares this "
+        "difference resolved ($[+0.012,+0.021]$). With the cells, CR2 finds it not resolved ($[-0.016,+0.049]$)",
+    )
+    in_text(
+        MAIN_TEXT,
+        "On those labels, DeLong resolves Random Forest above logistic regression ($+0.017$), whereas CR2 does not",
+    )
     in_text(SUPP_TEXT, "CR1-$z$ covered at 0.872--0.955 and picked the wrong sign in up to 3.5\\,\\% of test sets")
 
 
