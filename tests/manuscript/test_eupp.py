@@ -101,7 +101,7 @@ def test_supplement_claims() -> None:
     )
     assert (
         "the independent-case test declared all five planned differences; the protocol resolved three, and only one of "
-        "the three kept its verdict under every ranking score"
+        "the three kept its verdict with every score used to rank the ensemble forecasts"
         in MAIN_TEXT
         and sum(c["resolved_after_holm"] for c in R["family"].values()) == 3
         and all(c["delong_both"] for c in R["family"].values())
@@ -137,4 +137,4 @@ def test_frost_base_rate_and_untested_low_rates() -> None:
     assert round(100 * R["positives"] / R["n"], 1) == 22.8
     assert "35{,}935 cases (22.8\\,\\% with frost)" in MAIN_TEXT
     # low base rates and clusters without positives were simulated after the results (exp91, test_extended_grid.py)
-    assert "With base rates of 5--10\\,\\%, a fifth of the clusters lacking positives" in MAIN_TEXT
+    assert "with base rates of 5--10\\,\\%, with a fifth of the clusters lacking positives" in MAIN_TEXT

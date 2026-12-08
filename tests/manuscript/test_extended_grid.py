@@ -61,6 +61,6 @@ def test_claims() -> None:
     assert round(100 * max(r["resolved_cr2"] for r in R if r["delta"] == 0), 1) == 5.9
     assert round(100 * max(r["wrong_sign_cr2"] for r in R if r["delta"] > 0), 1) == 0.5
     assert sorted({round(r["bm_df"], 1) for r in R if r["K"] in (5, 8)}) == [3.5, 6.2]
-    assert "CR2 covered at 0.941--0.957, and with 5 or 8 clusters at 0.951--0.956" in MAIN_TEXT
+    assert "CR2 covered at 0.941--0.957; with 5 or 8 clusters, it covered at 0.951--0.956" in MAIN_TEXT
     assert "CR2 covered at 0.941--0.957 in every setting, and at 0.951--0.956 with 5 or 8 clusters" in SUPP_ONLY_TEXT
     assert "DeLong undercovered whenever clusters had effects (0.901--0.943)" in SUPP_ONLY_TEXT

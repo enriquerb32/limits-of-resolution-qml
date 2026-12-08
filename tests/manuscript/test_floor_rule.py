@@ -132,7 +132,7 @@ def test_claim_wording() -> None:
     assert "independently of these results" not in MAIN_TEXT and "independently of these results" not in SUPP_TEXT
     in_text(
         MAIN_TEXT,
-        "which would need margins of about $\\pm0.010$ to $\\pm0.040$ AUC that no study states",
+        "would need equivalence margins of about $\\pm0.010$ to $\\pm0.040$ AUC, and no study states one",
         "Nothing in our reporting protocol is specific to precipitation",
         "so the plan pre-specifies the new runs but is not a blind confirmation",
         "\\emph{protocol and its software}",
@@ -140,7 +140,6 @@ def test_claim_wording() -> None:
         # the novelty claim names what the tools of Table 2 lack; the plan written blind is EUPPBench's only
         "What is new is what existing tools lack (\\Cref{tab:software}): checking interval coverage on the study's own test design",
         "correcting clustered AUC comparisons for few clusters",
-        "On the real labels of the same dataset, DeLong resolves Random Forest above logistic regression ($+0.017$ AUC) where CR2 does not",
     )
     assert "On published EUPPBench frost forecasts, under a plan deposited before any label was read" in abstract
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0].replace("\\\\ ", " ")

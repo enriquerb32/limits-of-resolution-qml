@@ -296,7 +296,7 @@ def test_literature_table() -> None:
         "we screened 18 QML studies",
         "Of the 14 binary-classification studies, 5 print a held-out test size and a quantum and a "
         "classical test AUC for the same setting. Four of the five are in particle physics",
-        "which would need margins of about $\\pm0.010$ to $\\pm0.040$ AUC that no study states",
+        "would need equivalence margins of about $\\pm0.010$ to $\\pm0.040$ AUC, and no study states one",
         "none of the eight comparisons reports an interval",
     )
     assert "6 of 8" not in MAIN_TEXT and "none reports it" not in MAIN_TEXT

@@ -8,8 +8,8 @@ The choices in items 1-3, 7 and 9 should be written down before the analysis
 
 1. **Say what is estimated, and fix one interval method in advance.** State whether the result refers to a single
    training run or to an average over seeds, and to which new test cases it should generalize (in the paper, new
-   years with the observed mix of stations, not real future years). Before the analysis, choose one method for the confidence interval that allows test
-   cases of the same cluster (a group of related cases, such as a site or a year) to err together (in the paper, CR2,
+   years with the observed mix of stations, not real future years). Before the analysis, choose one method for the confidence interval that allows for
+   correlated errors within a cluster (a group of related cases, such as a site or a year) (in the paper, CR2,
    a cluster-robust method, with calendar years as clusters). Report the usual interval that assumes independent cases (DeLong) alongside it, and explain any large
    discrepancy. If the cluster-robust standard error comes out much smaller than the independent one (in the paper, a
    ratio of 0.71 or less, the 5th percentile of the ratio in simulations of the same test set with independent
@@ -47,7 +47,7 @@ The choices in items 1-3, 7 and 9 should be written down before the analysis
    probabilities of models and reference on held-out data before comparing them. Where an operational forecast
    exists, test whether the model adds anything to it.
 
-6. **Give every model the same chance.** Train all models on the same rows and tune each with a declared search of
+6. **Give every model equal tuning conditions.** Train all models on the same rows and tune each with a declared search of
    the same size, or state any difference and quantify it where possible. An equal number of trials does not by
    itself equalize search effort. Run all models in one fixed software environment.
 
@@ -69,7 +69,7 @@ The choices in items 1-3, 7 and 9 should be written down before the analysis
    two one-sided tests place the difference inside this margin (at the 5 % level, the 90 % interval lies within it);
    if the interval extends beyond the margin, equivalence is not shown; this is not a sign of equal performance.
 
-10. **Do not reward telling sites apart (if sites differ in base rate).** When one threshold defines the positive
+10. **Do not reward recognizing sites (if sites differ in base rate).** When one threshold defines the positive
     class at sites with different base rates, a pooled metric partly rewards a model for recognizing which site a
     case comes from. Also report a metric computed within each site (in the paper, the within-station AUC), as
     co-primary.

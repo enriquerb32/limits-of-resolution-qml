@@ -63,8 +63,8 @@ def test_claims() -> None:
     assert abs(min(w1) - 0.915) <= 0.0005 and abs(max(w1) - 0.917) <= 0.0005
     assert (round(min(w4), 3), round(max(w4), 3)) == (0.933, 0.942)
     assert "mean lag-1 autocorrelation 0.11" in MAIN_TEXT
-    assert "weekly CR2 covers at 0.938--0.944" in MAIN_TEXT
-    assert "at 0.915--0.917, and four-week blocks at 0.933--0.942" in MAIN_TEXT
+    assert "CR2 with weekly clusters covers at 0.938--0.944" in MAIN_TEXT
+    assert "it covers at 0.915--0.917, and with four-week blocks at 0.933--0.942" in MAIN_TEXT
     assert "At 0.11 and 0.2, weekly clusters cover at 0.938--0.948" in SUPP_ONLY_TEXT
     assert "At 0.4 they cover at 0.915--0.917, and four-week blocks at 0.933--0.942" in SUPP_ONLY_TEXT
     assert "AR(1) weeks (autocorrelation 0.5)" in MAIN_TEXT

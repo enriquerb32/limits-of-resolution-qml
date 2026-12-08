@@ -44,7 +44,7 @@ def test_claims() -> None:
         for v in cells.values()
     ]
     assert min(width) < 0 < max(width)  # each interval is the narrower one for some contrasts
-    in_text(MAIN_TEXT, "CR2 with the seed variance changes no verdict")
+    in_text(MAIN_TEXT, "adding the seed variance to CR2 changes no verdict")
     in_text(MAIN_TEXT, "Neither of the two contrasts is resolved on both metrics")
 
 
