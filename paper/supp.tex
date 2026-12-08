@@ -496,6 +496,7 @@ viii & Holm on joint $p$-values (\Cref{app:joint_proof}), used as the multiplici
 \midrule
 \multicolumn{4}{@{}l}{\emph{EUPPBench frost forecasts (plan \href{https://doi.org/10.5281/zenodo.24729004}{doi:10.5281/zenodo.24729004}; \path{audit/deviations_eupp.txt})}} \\
 D1 & Section 8 admits two readings. The script of the plan compares verdicts before Holm, for resolved differences only. A stricter reading compares verdicts after Holm, for every contrast (\path{exp81}). The verdicts follow the plan; the four-week verdicts are reported as a sensitivity column & After results & By the stricter reading F1, F2 and F4 would be exploratory; no estimate or verdict changes \\
+-- & Dependence between weeks (\Cref{tab:eupp_weeks}; \path{exp90}) & After results & None on verdicts \\
 \bottomrule
 \end{tabularx}}
 \end{table}
@@ -639,7 +640,7 @@ Full Fourier-4 $-$ LSTM+QNN & pooled & $-0.0046$ & 0.221 & $[-0.012,+0.003]$ (0.
 \begin{figure}[htbp]
     \centering
     \safefig{figs/fig_forest.pdf}{\textwidth}
-    \caption{No interface control is resolved against the circuit on both metrics. Paired AUC differences between 15-seed means with 95\,\% intervals (533 test cases), for each comparison individually, before Holm. Blue squares: the unadjusted primary CR2 interval. Grey circles: DeLong. Orange triangles: years$\times$seeds, as run (CR2 with seed variance in \Cref{tab:cr2_seeds}). The $\pm0.01$ band is shown for context (equivalence uses the 90\,\% CR2 interval). [R] and [MD]: verdicts before Holm (\Cref{M-box:terms}) for the models as trained. None is resolved after Holm. Values in \Cref{M-tab:paired_ci} and \Cref{tab:refit_interface}.}
+    \caption{No interface control is resolved against the circuit on both metrics. Paired AUC differences between 15-seed means with 95\,\% intervals (533 test cases), for each comparison individually, before Holm. Blue squares: the unadjusted primary CR2 interval. Grey circles: DeLong. Orange triangles: years$\times$seeds, as run (CR2 with seed variance in \Cref{tab:cr2_seeds}). The $\pm0.01$ band is shown for context (equivalence uses the 90\,\% CR2 interval). [R] and [MD]: verdicts before Holm (Box~\ref{M-box:terms} of the main text) for the models as trained. None is resolved after Holm. Values in \Cref{M-tab:paired_ci} and \Cref{tab:refit_interface}.}
     \label{fig:paired_ci}
 \end{figure}
 
@@ -1480,7 +1481,7 @@ F5 ANET $-$ DRN & pooled & $<$0.001 & $[+0.0034,+0.0048]$ & 1.98 & 0.0020 $[0.00
 
 \begin{table}[htbp]
 \centering
-\caption{Verdict and Holm-adjusted joint $p$-value of each declared contrast when one choice changes: the score, the clusters or the season. R: resolved after Holm; (R): before Holm only. Clusters and Bell--McCaffrey degrees of freedom: planned weeks 45 ($\nu=43.3$), days 302 ($\nu=301.0$), 2-week blocks 23 ($\nu=21.5$) and 4-week blocks 13 ($\nu=10.7$). Full year: 86{,}742 cases, 105 weeks ($\nu=103.7$). Coverage was simulated only for weekly clusters.}
+\caption{Verdict and Holm-adjusted joint $p$-value of each declared contrast when one choice changes: the score, the clusters or the season. R: resolved after Holm; (R): before Holm only. Clusters and Bell--McCaffrey degrees of freedom: planned weeks 45 ($\nu=43.3$), days 302 ($\nu=301.0$), 2-week blocks 23 ($\nu=21.5$) and 4-week blocks 13 ($\nu=10.7$). Full year: 86{,}742 cases, 105 weeks ($\nu=103.7$). The planned calibration simulated only weekly clusters; coverage of the blocks: \Cref{tab:eupp_weeks}.}
 \label{tab:eupp_sens}
 {\small
 \adjustbox{max width=\textwidth}{%
@@ -1532,6 +1533,39 @@ F2 MBM $-$ EMOS & $+0.0011$ $[-0.0000,+0.0023]$ & 0.059 \\
 F3 DRN $-$ EMOS & $+0.0026$ $[+0.0007,+0.0044]$ & 0.008 \\
 F4 ANET $-$ EMOS & $-0.0030$ $[-0.0045,-0.0015]$ & $<$0.001 \\
 F5 ANET $-$ DRN & $-0.0056$ $[-0.0079,-0.0033]$ & $<$0.001 \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\textbf{Dependence between weeks.} This check is not in the plan; we added it after the results (\path{exp90_eupp_week_dependence.py}). It reads the saved cases of the single run of exp80 and does not rerun it. For each contrast and metric, we ordered the weekly sums of the per-case contributions to the CR2 variance in time within each cold season. Their lag-1 autocorrelation is low: 0.11 on average over the ten series, from $-0.11$ to 0.26, all inside the band $\pm0.30$ of a white-noise series of this length (\Cref{tab:eupp_weeks}a). With 42 pairs of consecutive weeks, however, an autocorrelation of 0.3--0.4 cannot be excluded. We therefore simulated the EUPPBench design as in the planned calibration, with AR(1) weeks at the estimated autocorrelation and at 0.2 and 0.4, and analysed each simulated test set with CR2 on clusters of 1, 2 and 4 weeks (\Cref{tab:eupp_weeks}b). At 0.11 and 0.2, weekly clusters cover at 0.938--0.948. At 0.4 they cover at 0.915--0.917, and four-week blocks at 0.933--0.942. The planned calibration used an autocorrelation of 0.5, where weekly clusters covered at 0.87--0.91. Unless the dependence between weeks is stronger than its estimate, the weekly verdicts of \Cref{M-tab:eupp} stand; the four-week column of \Cref{tab:eupp_sens} shows which of them would change if it were near 0.4.
+
+\begin{table}[htbp]
+\centering
+\caption{Dependence between weeks in the EUPPBench case study (added after the results; not in the plan). (a) Lag-1 and lag-2 autocorrelation of the weekly sums of the per-case contributions to the CR2 variance, within cold seasons (42 and 39 pairs of weeks; white-noise band $\pm0.30$ and $\pm0.31$). (b) Coverage of the 95\,\% CR2 interval for the pooled AUC difference with clusters of 1, 2 and 4 consecutive weeks (45, 23 and 13 clusters), on the 35{,}935 cases with AR(1) weeks and scorer-specific effects, AUC 0.95; 2{,}000 simulated test sets per row (Monte Carlo SE 0.005).}
+\label{tab:eupp_weeks}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\multicolumn{5}{@{}l}{(a) Autocorrelation of the weekly sums} \\
+Difference & Lag 1, pooled & Lag 1, within & Lag 2, pooled & Lag 2, within \\
+\midrule
+F1 EMOS $-$ RAW-LR & $-0.09$ & $-0.11$ & $+0.08$ & $+0.11$ \\
+F2 MBM $-$ EMOS & $+0.06$ & $+0.16$ & $-0.16$ & $+0.08$ \\
+F3 DRN $-$ EMOS & $+0.15$ & $+0.08$ & $-0.07$ & $+0.08$ \\
+F4 ANET $-$ EMOS & $+0.16$ & $+0.25$ & $-0.14$ & $-0.09$ \\
+F5 ANET $-$ DRN & $+0.26$ & $+0.21$ & $-0.05$ & $+0.03$ \\
+Mean of the ten series & \multicolumn{2}{c}{$+0.11$} & \multicolumn{2}{c}{$-0.01$} \\
+\midrule
+\multicolumn{5}{@{}l}{(b) Coverage of CR2 with blocks of weeks} \\
+AR(1) coefficient & True difference & 1 week & 2 weeks & 4 weeks \\
+\midrule
+0.11 & 0.00 & 0.944 & 0.943 & 0.946 \\
+0.11 & 0.01 & 0.938 & 0.938 & 0.944 \\
+0.20 & 0.00 & 0.948 & 0.948 & 0.954 \\
+0.20 & 0.01 & 0.946 & 0.947 & 0.949 \\
+0.40 & 0.00 & 0.917 & 0.934 & 0.942 \\
+0.40 & 0.01 & 0.915 & 0.930 & 0.933 \\
 \bottomrule
 \end{tabular}}}
 \end{table}

@@ -20,3 +20,10 @@ D1. Reading of the last clause of section 8 (decided on 2026-12-01, AFTER the re
     F5  resolved (0.001)                 2 weeks 0.009, 4 weeks 0.034, resolved              -> resolved, robust
   Script: code/local_experiments/exp81_eupp_classification.py, which reads results/local_exp80_eupp_analysis.json only.
   Not affected: the label 'score-dependent' of section 3, which exp80 gives to F1, F2, F3 and F4.
+
+Added analysis (not in the plan; 2026-12-08, AFTER the results of exp80 were seen).
+  Dependence between weeks: lag-1 and lag-2 autocorrelation of the weekly sums of the per-case contributions to the
+  CR2 variance, and coverage of CR2 with clusters of 1, 2 and 4 weeks in the simulated design with AR(1) weeks at the
+  estimated autocorrelation (0.11), 0.2 and 0.4. Reads results/eupp/cases.csv.gz; exp80 is not rerun.
+  Script: code/local_experiments/exp90_eupp_week_dependence.py; output results/local_exp90_eupp_week_dependence.json.
+  Effect: none on estimates, intervals or verdicts; reported in the supplement (tab:eupp_weeks) and section 5.

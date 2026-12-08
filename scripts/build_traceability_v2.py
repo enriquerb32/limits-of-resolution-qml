@@ -68,6 +68,11 @@ C = [  # id, location, description, file, json path, expected, tolerance
  ('V-54', 'sec:limitations', 'CR2 coverage, 5 clusters, cluster effects, delta 0', 'local_exp91_extended_grid.json', 'rows/2/coverage_cr2', 0.951, 0.0005),
  ('V-55', 'sec:limitations', 'CR2 coverage, prevalence 0.05, independent, delta 0 (lowest)', 'local_exp91_extended_grid.json', 'rows/8/coverage_cr2', 0.941, 0.0005),
  ('V-56', 'S tab:primary_cal', 'DeLong coverage, clusters without positives, cluster effects (lowest)', 'local_exp91_extended_grid.json', 'rows/18/coverage_delong', 0.901, 0.0005),
+ # EUPPBench dependence between weeks (exp90; not in the plan): M sec:eupp, sec:limitations, S tab:eupp_weeks
+ ('V-57', 'sec:eupp', 'EUPPBench mean lag-1 autocorrelation of the weekly sums', 'local_exp90_eupp_week_dependence.json', 'autocorrelation/mean_r1', 0.11, 0.005),
+ ('V-58', 'sec:eupp', 'EUPPBench weekly CR2 coverage at the estimated phi, delta 0.01 (lowest)', 'local_exp90_eupp_week_dependence.json', 'calibration/rows/1/coverage/1', 0.938, 0.0005),
+ ('V-59', 'sec:eupp', 'EUPPBench weekly CR2 coverage at phi 0.4, delta 0.01 (lowest)', 'local_exp90_eupp_week_dependence.json', 'calibration/rows/5/coverage/1', 0.915, 0.0005),
+ ('V-60', 'sec:eupp', 'EUPPBench 4-week CR2 coverage at phi 0.4, delta 0 (highest)', 'local_exp90_eupp_week_dependence.json', 'calibration/rows/4/coverage/4', 0.942, 0.0005),
 ]
 rows, bad = [], 0
 for cid, loc, desc, f, path, exp, tol in C:
