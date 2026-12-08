@@ -142,7 +142,7 @@ def test_claim_wording() -> None:
         "What is new is what existing tools lack (\\Cref{tab:software}): a small-sample correction for few clusters",
         "On the real labels of the same dataset, DeLong resolves one model above another where CR2 does not",
     )
-    assert "under deposited analysis plans (for EUPPBench, written before any label was read)" in abstract
+    assert "On published EUPPBench frost forecasts, under a plan deposited before any label was read" in abstract
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0].replace("\\\\ ", " ")
     assert (
         "Validated" not in title

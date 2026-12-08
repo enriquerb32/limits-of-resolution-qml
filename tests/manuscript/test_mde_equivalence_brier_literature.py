@@ -359,9 +359,10 @@ def test_cancellation_simulation_claims() -> None:
 def test_protocol_as_main_contribution() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     assert (
-        "The package works from stored predictions, labels, cluster identifiers and training seeds. It computes"
+        "From stored predictions, labels and clusters, it computes small-sample cluster-robust (CR2) intervals"
         in abstract
     )
+    assert "before any model is trained, it checks interval coverage by simulating the study's own test design" in abstract
     in_text(
         MAIN_TEXT,
         "applies to any metric that is, to first order, an average of per-case contributions",
