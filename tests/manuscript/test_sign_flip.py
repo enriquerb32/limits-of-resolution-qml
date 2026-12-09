@@ -56,7 +56,7 @@ def test_claims() -> None:
     assert round(nt["coverage"]["0.72"], 2) == 0.83 and round(nt["coverage"]["0.59"], 2) == 0.75
     # moved to the supplement in the 2026-12-04 cuts; the main text keeps the conclusion
     assert "but 0.83 when the standard error is at most 0.72 times its true value" in SUPP_TEXT
-    assert "covers at only 0.78--0.90. Any $t$ interval undercovers when its estimated standard error is small by chance" in MAIN_TEXT
+    assert "CR2 undercovers when its standard error is small by chance (0.78--0.90 in simulated test sets" in MAIN_TEXT
     ind = table_rows(SUPP, "tab:cancellation_sim")["Independent"]
     assert [numbers(c)[0].value for c in ind[3:5]] == [0.841, 0.740]
     assert "coverages of 0.841 and 0.740" in SUPP_TEXT
