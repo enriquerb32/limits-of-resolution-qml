@@ -51,7 +51,7 @@ def test_claims() -> None:
     fam = R["family"].values()
     assert (R["n"], R["weeks"], R["stations"]) == (35935, 45, 120)
     assert all(c["delong_both"] and c["equivalent"] for c in fam)
-    ratios = [c[m]["ratio_cr1_iid"] for c in fam for m in ("pooled", "within")]
+    ratios = [c[m]["ratio_cr2_iid"] for c in fam for m in ("pooled", "within")]  # the sentence compares DeLong with CR2
     assert (round(min(ratios), 1), round(max(ratios), 1)) == (1.8, 2.7) and "1.8--2.7 times smaller" in MAIN_TEXT
     assert [round(C[f]["blocks"]["4 weeks"]["p_holm_joint"], 3) for f in ("F1", "F4")] == [0.065, 0.065]
     assert C["F2"]["blocks"]["4 weeks"]["verdict"] == "not resolved"

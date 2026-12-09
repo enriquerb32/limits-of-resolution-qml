@@ -32,7 +32,11 @@ The choices in items 1-3, 7 and 9 should be written down before the analysis
    same size and clusters as the study under several plausible forms of dependence, with known true differences,
    and keep a method whose 95 % intervals contain the true difference in about 95 % of them. This checks coverage
    under the simulated forms of dependence; cluster sizes alone do not identify the dependence of the real data. If no
-   method does, report the best one with its simulated coverage and treat its verdicts as exploratory. Apply
+   method does, report the best one with its simulated coverage and treat its verdicts as exploratory. Fix the
+   cluster level in advance. If coverage falls below 0.93 under a plausible form of dependence, repeat the verdicts
+   with coarser clusters, such as blocks of consecutive or neighboring clusters, and treat those that change as
+   exploratory; state in advance whether these verdicts are compared before or after the multiple-testing
+   correction. Apply
    multiple-testing corrections to its p-values; when a claim needs several metrics, apply the correction to their
    joint p-value (the largest of them when the estimates share a sign).
 
@@ -40,7 +44,8 @@ The choices in items 1-3, 7 and 9 should be written down before the analysis
    separately from the uncertainty due to the choice of test cases. Claim that a training procedure is better only
    when an interval that includes both seed and test-sampling variance excludes zero (e.g. CR2 with the seed variance
    added). Such a claim concerns the seed mean of the selected setting, given the training and validation data and
-   the search; it does not cover another training set or a repeated search.
+   the search; it does not cover another training set or a repeated search. More seeds reduce the seed variation,
+   not the test-sampling error that the two models share.
 
 5. **Compare against a simple reference.** Include a reference that predicts only the base rate (in the paper, a
    month-by-station climatology), scored with a proper scoring rule such as the Brier score. Recalibrate the
