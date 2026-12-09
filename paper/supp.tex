@@ -58,7 +58,7 @@
 \affil[*]{\textit{Corresponding author: enriquerb32@gmail.com}}
 \renewcommand\Affilfont{\itshape\small}
 
-\date{December 2026}
+\date{}
 
 \begin{document}
 \maketitle
@@ -87,7 +87,7 @@ The full wording of the protocol and a pre-analysis plan template are in the rep
 \noindent\textbf{Which test set each result uses.} In the precipitation benchmark a test case is one station-month, and there are two test sets with the same 19 years. The refit under the deposited plan uses the causal pipeline, has 533 test cases and gives every primary result of the main text about fitted models, except the archived analyses cited in \Cref{M-sec:reference}. The archived pipeline has 529 of these cases (\Cref{sec:lookahead}) and is kept for sensitivity analyses and for the calibrations run before the refit, which depend on the test design, not on fitted models. The two designs have the same years and degrees of freedom.
 \begin{itemize}
 \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
-\item \emph{533 cases (refit):} \Crefrange{tab:refit_search}{tab:teacher_main}, \Cref{tab:verdicts,tab:within_cal,tab:hc_cal,tab:cr2_seeds,tab:sign_flip,tab:years_needed}; \Cref{app:two_stations} uses 441 of them.
+\item \emph{533 cases (refit):} \Cref{tab:budget}, \Crefrange{tab:refit_search}{tab:teacher_main}, \Cref{tab:verdicts,tab:within_cal,tab:hc_cal,tab:cr2_seeds,tab:sign_flip,tab:years_needed}; \Cref{app:two_stations} uses 441 of them.
 \item \emph{529 cases (archived pipeline or its design):} \Cref{tab:core_spec} (tree and training settings), \Cref{tab:refit_vs_archived} (the cases both runs share), \Cref{tab:cancellation_sim}, \Cref{tab:primary_cal,tab:two_way_cal}, every table numbered A and the trigger value 0.71 (\Cref{app:cancellation_sim}).
 \item \emph{Other test sets:} the second panel (884 cases, not refitted; \Cref{tab:panel2}), the external benchmark (\Cref{app:external}) and the EUPPBench frost forecasts (35{,}935 cases; \Cref{app:eupp}).
 \end{itemize}
@@ -797,7 +797,7 @@ Test-sampling error exceeds random-seed variability for every model's AUC & \Cre
 \addlinespace[3pt]
 Paired MDE of 15-seed means is 0.010--0.027 AUC (pooled) and 0.016--0.039 (within stations) & \Cref{M-tab:paired_ci} & 95\,\% interval 0.74--1.52$\times$ the estimate; per metric and unadjusted & Supported (with that uncertainty) \\
 \midrule
-Random Forest above XGBoost & \Cref{M-tab:paired_ci} & Holds with 2- and 3-year blocks. Not resolved in the archived run, with the earlier tree settings, after joint Holm, or with seed variance (within stations) & As trained: resolved before Holm only. Procedure: not resolved \\
+Random Forest above XGBoost & \Cref{M-tab:paired_ci} & Holds with 2- and 3-year blocks. Not resolved in the archived run, with the earlier tree settings, after joint Holm, or with the conservative seed-variance interval (within stations; \Cref{app:fewclusters}) & As trained: resolved before Holm only. Procedure: not resolved with the conservative interval \\
 \addlinespace[3pt]
 Random Forest above \texttt{LSTM+QNN} & \Cref{M-tab:paired_ci} & Resolved on pooled AUC ($p=0.021$) but not within stations ($p=0.063$) & Metric-dependent (not resolved) \\
 \addlinespace[3pt]
@@ -1082,7 +1082,7 @@ AR(1), year$\times$station, $\rho=0.99$ & 0.0050--0.0050 & 0.905--0.908 & 0.954-
 \end{tabular}}}
 \end{table}
 
-\textbf{Years$\times$seeds bootstrap} (\path{exp73_two_way_calibration.py}, not in the deposited plan; 4{,}000 replications per setting, $B=999$). The calibrations above condition on the fitted models. Here each of the two procedures has 15 seeds that differ in skill. The AUC of one seed then varies by 0.003, 0.010 or 0.020 (standard deviation). The truth is the difference averaged over all seeds for new years, which is analytic. The design is the 529-case test set, and the scenarios are five of those above. \Cref{tab:two_way_cal} gives the coverage. With independent years, the years$\times$seeds percentile interval covers at 0.922--0.943 on the two metrics and rejects a null difference in 6--8\,\% of replications. It is somewhat too narrow, like the year-block percentile bootstrap on which it builds. Adding the seed variance of the two means, $s_A^2/S+s_B^2/S$, to the CR2 variance, with the same $t$ reference, covers at 0.950--0.964. Each seed's own case-level errors enter both the CR2 variance and the seed variance, so this interval counts them twice and is conservative. On the refit, the overlap widens it by 0.2--36\,\% (\Cref{tab:budget}b; \path{exp89_noise_budget_paired.py}); removing it would make two intervals of \Cref{tab:cr2_seeds} exclude zero, Random Forest against XGBoost and Fourier-4 against \texttt{LSTM+QNN}, both within stations. We keep the form that \Cref{tab:two_way_cal} calibrated, whose simulated seeds make only small case-level errors of their own; a corrected estimator would need its own calibration. With AR(1) years and year$\times$station effects, no procedure is calibrated on the pooled AUC.
+\textbf{Years$\times$seeds bootstrap} (\path{exp73_two_way_calibration.py}, not in the deposited plan; 4{,}000 replications per setting, $B=999$). The calibrations above condition on the fitted models. Here each of the two procedures has 15 seeds that differ in skill. The AUC of one seed then varies by 0.003, 0.010 or 0.020 (standard deviation). The truth is the difference averaged over all seeds for new years, which is analytic. The design is the 529-case test set, and the scenarios are five of those above. \Cref{tab:two_way_cal} gives the coverage. With independent years, the years$\times$seeds percentile interval covers at 0.922--0.943 on the two metrics and rejects a null difference in 6--8\,\% of replications. It is somewhat too narrow, like the year-block percentile bootstrap on which it builds. Adding the seed variance of the two means, $s_A^2/S+s_B^2/S$, to the CR2 variance, with the same $t$ reference, covers at 0.950--0.964. Each seed's own case-level errors enter both the CR2 variance and the seed variance, so this interval counts them twice and is conservative. On the refit, the overlap widens it by 0.2--36\,\% (\Cref{tab:budget}b; \path{exp89_noise_budget_paired.py}); removing it would make two intervals of \Cref{tab:cr2_seeds} exclude zero, Random Forest against XGBoost and Fourier-4 against \texttt{LSTM+QNN}, both within stations. We keep the form that \Cref{tab:two_way_cal} calibrated, whose simulated seeds make only small case-level errors of their own; a corrected estimator would need its own calibration. It corresponds to the Obuchowski--Rockette decomposition of multi-reader studies, with seeds in the role of readers \citep{obuchowski1995,hillis2007}. With AR(1) years and year$\times$station effects, no procedure is calibrated on the pooled AUC.
 
 The plan does not mention the years$\times$seeds interval, and the paper uses it only as an additional requirement, after CR2. Its undercoverage limits its meaning: excluding zero is not sufficient evidence about a training procedure. We therefore computed CR2 with the seed variance for the contrasts of the refit (\Cref{tab:cr2_seeds}). The formula assumes independent seeds, so we left out the three pairs that share a frozen LSTM. The two intervals are not nested: each is the narrower one for some contrasts. They disagree on zero in two cases, Random Forest against the LSTM (pooled) and XGBoost against the climatology (within stations). In both cases the years$\times$seeds interval excludes zero and CR2 with the seed variance does not. The opposite never happens. Neither of the two contrasts is resolved on both metrics. Using CR2 with the seed variance instead of the years$\times$seeds interval would change no verdict about a training procedure. For new studies with independent seeds, the protocol therefore recommends CR2 with the seed variance, checked on their own test design. It keeps the years$\times$seeds bootstrap as a sensitivity check. Neither interval extends to seeds shared between models, and no interval here covers variation of the training set.
 
@@ -1234,7 +1234,7 @@ Does CR2 cover the true difference on a benchmark with spatially grouped cases w
 
 \textbf{Data and first design.} California Housing (scikit-learn) has 20{,}640 block groups and 8 features. The target is whether the median house value exceeds the training median (1.608, in units of \$100{,}000). Clusters are cells of $0.25^\circ$ latitude by $0.25^\circ$ longitude, split by cell into 259 training, 77 validation and 182 test cells (10{,}282 rows). A first design (\path{audit/prediction_external.txt}, recorded before any fit) took the 39 test cells with 10--60 rows as reference and drew small tests of 19 of them. Three of its five predictions failed, mainly because those 39 cells were too few to fix the sign of two of the three reference differences. On that design, CR2 covered at 0.941--0.998, partly a finite-population effect. Its full description, table and predictions are in \Cref{A-app:external_v1}.
 
-\textbf{Real labels.} Logistic regression, Random Forest, XGBoost and a multilayer perceptron achieve test AUCs of 0.905--0.921. Across the full test set, the CR2 standard error is 4.4 to 6.6 times larger than the DeLong standard error. For example, Random Forest scores $+0.017$ AUC above logistic regression. Treating rows as independent, DeLong resolves it ($[+0.012,+0.021]$); clustering by cells, CR2 does not ($[-0.016,+0.049]$). The effective degrees of freedom are $\nu=13.5$, because five of the 182 cells hold half of the rows.
+\textbf{Real labels.} Logistic regression, Random Forest, XGBoost and a multilayer perceptron achieve test AUCs of 0.905--0.921. Across the full test set, the CR2 standard error is 4.4 to 6.6 times larger than the DeLong standard error. Random Forest scores $+0.017$ AUC above logistic regression (DeLong $[+0.012,+0.021]$, CR2 $[-0.016,+0.049]$), $+0.007$ above the multilayer perceptron ($[+0.004,+0.010]$, $[-0.009,+0.023]$) and $+0.002$ above XGBoost ($[-0.001,+0.005]$, $[-0.011,+0.015]$): DeLong resolves two of the three, CR2 none. The effective degrees of freedom are $\nu=13.5$, because five of the 182 cells hold half of the rows.
 
 \textbf{Semi-synthetic design (v2).} The reference of the first design shared its cells with the small tests. We therefore recorded a semi-synthetic design before fitting any model (\path{audit/prediction_external_v2.txt}, commit \texttt{b100bea}). We deposited it on Zenodo as an independent timestamp (\href{https://doi.org/10.5281/zenodo.24459864}{doi:10.5281/zenodo.24459864}; SHA-256 of the deposited file in \path{audit/deposits.txt}). It keeps the observed covariates and unequal cell sizes; four models are fitted once on synthetic labels and then held fixed. Labels are simulated, and the reference and the small tests are drawn from the same population. The first design is reported unchanged in \Cref{A-app:external_v1}.
 
@@ -1335,7 +1335,7 @@ S2 & C1 & 0.902 & 0.873 & 0.892 & 0.923 & 0.880 & 0.007 & 0.011 & 0.007 & 0.006 
 \emph{v2 predictions.}
 \begin{itemize}
 \item P1 (true RF$-$LR difference above the margin in every scenario) held in S0 and S1. It failed in S2, where logistic regression is above Random Forest ($-0.039$).
-\item P2 (CR2 coverage 0.93--0.97 for every declared contrast and scenario) failed. Coverage is in the band in 6 of 9 cases, above it in one (0.976) and below it in two (0.902). The two below are XGBoost against Random Forest in S0 and Random Forest against logistic regression in S2. The Monte Carlo SE of each coverage is about 0.005, so 0.90 is a real shortfall of CR2 with 19 cells of unequal size.
+\item P2 (CR2 coverage 0.93--0.97 for every declared contrast and scenario) failed. Coverage is in the band in 6 of 9 cases, above it in one (0.976) and below it in two (0.902). The two below are XGBoost against Random Forest in S0 and Random Forest against logistic regression in S2. The Monte Carlo SE of each coverage is about 0.005, so 0.90 is a real shortfall of CR2 with 19 cells, and it does not come from test sets with unusually unequal cells (\Cref{tab:external_nu}).
 \item P3 (in S2 DeLong covers less often than CR2 for every contrast) held: 0.51--0.57 against 0.90--0.97.
 \item P4 is not evaluable (see (ii)); descriptively, C0 is resolved by CR2 in 6--8\,\% of draws and by DeLong in 15--59\,\%.
 \item P5 (CR2 resolves contrasts within the margin in at most 10\,\% of draws; wrong signs at most 2.5\,\%) held, with at most 4.9\,\% and 1.9\,\%. DeLong reaches 42\,\% and 21.5\,\%. Both wrong-sign maxima come from C2 in S2, whose true difference is $-0.00139$ with a Monte Carlo standard error of $0.00043$ (\path{audit/truth_external_v2.json}). Its sign is thus determined to about 3.3 standard errors. Of the other contrasts, the smallest $|\text{true }\Delta|/\text{SE}$ is 12 (C3 in S0).
@@ -1453,7 +1453,7 @@ These tables complete \Cref{M-sec:eupp}, as section 8 of the plan requires (\pat
 
 \textbf{Question.} The benchmark paper used $t$ tests per station and lead time with a Benjamini--Hochberg correction. Our question is a different one: the difference over all stations.
 
-\textbf{Checks.} In the simulated design, CR2 covered close to nominal with independent weeks and undercovered with AR(1) weeks (\Cref{M-sec:eupp}). The cluster/iid ratios (CR1 over DeLong, as in Box~\ref{M-box:terms} of the main text) are 1.81--2.69, and CR2 over DeLong agrees to two decimals. They are far above the thresholds of the DeLong floor (0.825 pooled, 0.820 within stations), so the floor never applies. Every station has both classes.
+\textbf{Checks.} In the simulated design, CR2 covered close to nominal with independent weeks and undercovered with AR(1) weeks (\Cref{M-sec:eupp}). The cluster/iid ratios (CR1 over DeLong, as in Box~\ref{M-box:terms} of the main text) are 1.81--2.69, and CR2 over DeLong agrees within 0.01. They are far above the thresholds of the DeLong floor (0.825 pooled, 0.820 within stations), so the floor never applies. Every station has both classes.
 
 \textbf{Predictions.} P1 (median CR2/DeLong ratio above 1.5: 2.31), P2 (median MDE between 0.001 and 0.01: 0.0020) and P3 (a metric-dependent contrast: F2 and F3) held. So did P4 (DeLong excludes zero on both metrics, CR2 does not resolve: F2 and F3) and P5 (CR2 calibrated). Of the two expectations, which do not count as tests, E1 (F1 resolved) held and E2 (F5 not resolved) failed.
 
@@ -1597,6 +1597,7 @@ AR(1) coefficient & True difference & 1 week & 2 weeks & 4 weeks \\
 \end{tabular}}}
 \end{table}
 
+\nolinenumbers
 \begin{thebibliography}{99}
 
 \bibitem[Allen et al.(1998)]{allen1998}
@@ -1629,6 +1630,9 @@ Hanley, J. A., \& McNeil, B. J. (1983). A method of comparing the areas under re
 \bibitem[Heredge et al.(2021)]{heredge2021}
 Heredge, J., Hill, C., Hollenberg, L., \& Sevior, M. (2021). Quantum support vector machines for continuum suppression in B meson decays. \textit{Computing and Software for Big Science}, 5, 27. \url{https://doi.org/10.1007/s41781-021-00075-x}
 
+\bibitem[Hillis(2007)]{hillis2007}
+Hillis, S. L. (2007). A comparison of denominator degrees of freedom methods for multiple observer ROC analysis. \textit{Statistics in Medicine}, 26(3), 596--619. \url{https://doi.org/10.1002/sim.2532}
+
 \bibitem[Hong et al.(2026)]{hong2026}
 Hong, T., Lim, D., \& Bae, W. (2026). Beyond point estimates: Reliable evaluation of prediction performance metrics under clustered data. \textit{arXiv preprint} arXiv:2606.03656. \url{https://arxiv.org/abs/2606.03656}
 
@@ -1643,6 +1647,9 @@ Nieto, R., Gimeno, L., de la Torre, L., Ribera, P., Gallego, D., Garc\'ia-Herrer
 
 \bibitem[Obuchowski(1997)]{obuchowski1997}
 Obuchowski, N. A. (1997). Nonparametric analysis of clustered ROC curve data. \textit{Biometrics}, 53(2), 567--578. \url{https://doi.org/10.2307/2533958}
+
+\bibitem[Obuchowski \& Rockette(1995)]{obuchowski1995}
+Obuchowski, N. A., \& Rockette, H. E. (1995). Hypothesis testing of diagnostic accuracy for multiple readers and multiple tests: An ANOVA approach with dependent observations. \textit{Communications in Statistics---Simulation and Computation}, 24(2), 285--308. \url{https://doi.org/10.1080/03610919508813243}
 
 \bibitem[P\'erez-Salinas et al.(2020)]{perez2020}
 P\'erez-Salinas, A., Cervera-Lierta, A., Gil-Fuster, E., \& Latorre, J. I. (2020). Data re-uploading for a universal quantum classifier. \textit{Quantum}, 4, 226. \url{https://doi.org/10.22331/q-2020-02-06-226}

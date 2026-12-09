@@ -382,8 +382,8 @@ def test_external_benchmark() -> None:
     in_text(
         MAIN_TEXT,
         "4.4 to 6.6 times larger than the DeLong standard error",
-        "CR2 does not ($[-0.016,+0.049]$). The effective degrees of freedom are $\\nu=13.5$",
-        "DeLong resolves it ($[+0.012,+0.021]$)",
+        "DeLong resolves two of the three, CR2 none. The effective degrees of freedom are $\\nu=13.5$",
+        "(DeLong $[+0.012,+0.021]$, CR2 $[-0.016,+0.049]$)",
     )
     assert "wrong sign in 16" not in MAIN_TEXT
     in_text(SUPP_TEXT, "1.37--1.40 times the empirical one")

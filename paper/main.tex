@@ -93,7 +93,7 @@ Benchmark comparisons routinely ignore two sources of uncertainty. The first is 
 
 Tools for both sources of uncertainty already exist, in machine learning \citep{demsar2006,benavoli2017,agarwal2021}, diagnostic medicine \citep{pepe2003}, forecast verification \citep{hamill1999,mason2002,jolliffe2012} and survey sampling \citep{kish1965,donner2000}. They are rarely applied to the test set of a single benchmark. Studies in NLP \citep{card2020,dror2018}, neuroimaging \citep{varoquaux2018} and language-model evaluation \citep{miller2024} report as much, and our illustrative reanalysis of published quantum machine learning (QML) comparisons is consistent with this (\Cref{S-app:literature}).
 
-Benchmarks with few test cases or clusters are common in emerging applications such as QML, which has been proposed for climate modeling \citep{schwabe2025op}: applied studies often report one value per model or rank models by medians without a test \citep{pastori2026,dasilva2026,marchisio2026,fellner2026}, so a reader cannot tell whether their gains exceed sampling and training variability. Crediting a gain to the circuit itself also needs a baseline of matched capacity and tuning and classical controls at the circuit's interface \citep{bowles2024,schuld2021fourier,schreiber2023,landman2023}.
+Benchmarks with few test cases or clusters are common in emerging applications such as QML, which has been proposed for climate modeling \citep{schwabe2025op}: applied studies often report one value per model or rank models by medians across training runs without a test \citep{pastori2026,dasilva2026,marchisio2026,fellner2026}, so a reader cannot tell whether their gains exceed sampling and training variability. Crediting a gain to the circuit itself also needs a baseline of matched capacity and tuning and classical controls at the circuit's interface \citep{bowles2024,schuld2021fourier,schreiber2023,landman2023}.
 
 Our contribution is a reusable \emph{protocol and its software} for scientific ML benchmarks with grouped test cases. For paired AUC and Brier comparisons, it combines clustered ROC inference \citep{obuchowski1997}, small-sample cluster-robust variance \citep{bell2002,pustejovsky2018,mackinnon2023}, the design effect \citep{kish1965} and equivalence testing. Each tool is standard; the protocol is not a new statistical estimator. What is new is what existing tools lack (\Cref{tab:software}): checking interval coverage on the study's own test design before any model is trained, sizing a test set by clusters rather than rows, separating seed variability from test-sampling error and correcting clustered AUC comparisons for few clusters with a bias-reduced variance and small-sample degrees of freedom. We provide:
 \begin{enumerate}
@@ -178,9 +178,9 @@ When two models are scored on the same test set of grouped cases, the protocol a
 \addlinespace[2pt]
 2 & Report the MDE & Give it per metric, stating whether it is adjusted for multiplicity, with its uncertainty when clusters are few. When planning, allow conservatively for clustering. \\
 \addlinespace[2pt]
-3 & Check the interval by simulation & Simulate test sets with the study's size and clusters under plausible forms of dependence. This checks coverage under those forms, not the dependence of the real data. Fix the cluster level in advance. If coverage falls below 0.93 under a plausible form, repeat the verdicts with coarser clusters, such as blocks of consecutive or neighboring clusters, and treat those that change as exploratory. \\
+3 & Check the interval by simulation & Simulate test sets with the study's size and clusters under plausible forms of dependence. This checks coverage under those forms, not the dependence of the real data. Fix the cluster level in advance. If coverage falls below 0.93 under a plausible form, repeat the verdicts with coarser clusters, such as blocks of consecutive or neighboring clusters, and treat those that change as exploratory, stating in advance whether verdicts are compared before or after the multiplicity correction. \\
 \addlinespace[2pt]
-4 & Separate seed and test-set variation & Report both. The primary interval decides for the models as trained. A claim about a training procedure also needs an interval that includes both sources, such as CR2 with the seed variance added. Here a training procedure is judged by the seed mean of the selected setting, given the training data and search. More seeds reduce the training variation, not the test-sampling error. \\
+4 & Separate seed and test-set variation & Report both. The primary interval decides for the models as trained. A claim about a training procedure also needs an interval that includes both sources, such as CR2 with the seed variance added. Here a training procedure is judged by the seed mean of the selected setting, given the training data and search. More seeds reduce the seed variation, not the sampling error that the two models share. \\
 \midrule
 \multicolumn{3}{@{}l}{\textit{Comparison design (5--7)}} \\
 \addlinespace[2pt]
@@ -443,7 +443,7 @@ All five recorded predictions about the design held. Of two expectations about t
 Difference & Pooled $\hat\Delta$ [CI] & Within-station $\hat\Delta$ [CI] & Ratio & Holm $p$ & DeLong & Before Holm & After Holm \\
 \midrule
 F1 EMOS $-$ RAW-LR & $+0.0075$ $[+0.0047,+0.0103]$ & $+0.0033$ $[+0.0009,+0.0056]$ & 2.62 / 2.69 & 0.021 & R & R$^{\ast}$ & R \\
-F2 MBM $-$ EMOS & $-0.0015$ $[-0.0026,-0.0004]$ & $-0.0007$ $[-0.0017,+0.0004]$ & 2.62 / 2.31 & 0.203 & R & MD$^{\ast}$ & -- \\
+F2 MBM $-$ EMOS & $-0.0015$ $[-0.0026,-0.0004]$ & $-0.0007$ $[-0.0017,+0.0004]$ & 2.61 / 2.31 & 0.203 & R & MD$^{\ast}$ & -- \\
 F3 DRN $-$ EMOS & $-0.0016$ $[-0.0023,-0.0008]$ & $-0.0009$ $[-0.0017,+0.0000]$ & 1.81 / 2.16 & 0.103 & R & MD$^{\ast}$ & -- \\
 F4 ANET $-$ EMOS & $+0.0025$ $[+0.0010,+0.0041]$ & $+0.0039$ $[+0.0018,+0.0060]$ & 2.31 / 1.99 & 0.008 & R & R$^{\ast}$ & R \\
 F5 ANET $-$ DRN & $+0.0041$ $[+0.0027,+0.0055]$ & $+0.0048$ $[+0.0024,+0.0071]$ & 1.98 / 2.19 & 0.001 & R & R & R \\
@@ -477,7 +477,7 @@ To isolate the circuit, \emph{interface controls} keep everything in \texttt{LST
 
 An earlier run (529 test cases) imputed missing values partly with future data and tuned only the trees (\Cref{S-sec:code_versions}). We therefore refitted every model under a deposited plan (\href{https://doi.org/10.5281/zenodo.24466944}{doi:10.5281/zenodo.24466944}; \Cref{S-app:refit_plan}): a causal pipeline, 30 Optuna trials for every neural model (50 for the trees; a 30-trial search selects the same settings, \Cref{S-tab:deviations}) and 15 seeds, each the best of three starts.
 
-\textbf{Decisions.} We declared three families of comparisons in advance: the classical models; the main hybrid against Random Forest, \texttt{Linear-4D} and the LSTM; and the hybrid against its eight interface controls. The plan applied Holm to each metric separately. We replaced it with the joint test of \Cref{sec:multiplicity} after the analysis, so this choice is not confirmatory; under either rule, no comparison is resolved. A quantum contribution would require the circuit to be resolved above every interface control after Holm. Verdicts concern the models as trained; for training procedures, adding the seed variance to CR2 changes no verdict (\Cref{S-tab:cr2_seeds}).
+\textbf{Decisions.} We declared three families of comparisons in advance: the classical models; the main hybrid against Random Forest, \texttt{Linear-4D} and the LSTM; and the hybrid against its eight interface controls. The plan applied Holm to each metric separately. We replaced it with the joint test of \Cref{sec:multiplicity} after the analysis, so this choice is not confirmatory; under either rule, no comparison is resolved. A quantum contribution would require the circuit to be resolved above every interface control after Holm. Verdicts concern the models as trained; for training procedures, adding the seed variance to CR2 changes no verdict after Holm (\Cref{S-tab:cr2_seeds}).
 
 \subsection{The Noise Budget}
 \label{sec:budget}
@@ -491,7 +491,7 @@ Pairing keeps the MDEs low, because much of the single-model standard error of a
 
 \begin{table}[htbp]
 \centering
-\caption{Paired comparisons for the two primary families on both co-primary metrics (15-seed means, 533 test cases, 19 calendar years as clusters). CR2: the primary 95\,\% interval (Bell--McCaffrey $\nu=15.9$) and its $p$-value. Years$\times$seeds: two-way bootstrap interval ($B=2{,}000$), as run; the recommended CR2 with seed variance is in \Cref{S-tab:cr2_seeds}. Cluster/iid: CR1 over DeLong standard error. MDE: MDE of CR2 (80\,\% power, per metric; \Cref{box:terms}). Verdicts on the models as trained, as in \Cref{box:terms}, with the Holm-adjusted $p_J$ in parentheses. DeLong quantities: \Cref{S-tab:paired_delong}. Notes: no difference here is resolved for a training procedure (item 4 of \Cref{tab:protocol}). Under the deposited per-metric rule, RF $-$ XGBoost passes Holm on the pooled AUC only.}
+\caption{Paired comparisons for the two primary families on both co-primary metrics (15-seed means, 533 test cases, 19 calendar years as clusters). CR2: the primary 95\,\% interval (Bell--McCaffrey $\nu=15.9$) and its $p$-value. Years$\times$seeds: two-way bootstrap interval ($B=2{,}000$), as run; the recommended CR2 with seed variance is in \Cref{S-tab:cr2_seeds}. Cluster/iid: CR1 over DeLong standard error. MDE: MDE of CR2 (80\,\% power, per metric; \Cref{box:terms}). Verdicts on the models as trained, as in \Cref{box:terms}, with the Holm-adjusted $p_J$ in parentheses. DeLong quantities: \Cref{S-tab:paired_delong}. Notes: with the conservative CR2 + seeds interval, no difference here is resolved for a training procedure (item 4 of \Cref{tab:protocol}); without its double count, RF $-$ XGBoost would be resolved before Holm only (\Cref{S-app:fewclusters}). Under the deposited per-metric rule, RF $-$ XGBoost passes Holm on the pooled AUC only.}
 \label{tab:paired_ci}
 {\small
 \adjustbox{max width=\textwidth}{%
@@ -540,7 +540,7 @@ Secondary analyses agree (\Cref{S-app:refit}). The trained circuit is exactly a 
 \label{sec:discussion}
 % ============================================================
 
-\subsection{What a Benchmark of This Size Can Conclude}
+\subsection{What a Benchmark Can Conclude}
 \label{sec:conclude}
 
 \begin{table}[htbp]
@@ -635,7 +635,7 @@ The author is a trainee meteorologist of the Spanish State Meteorological Agency
 This research received no external funding.
 
 \section*{Acknowledgements}
-The author thanks Dr.\ Pawe\l{} Gora (Quantum AI Foundation) for advice on the choice of journal. He also suggested presenting the contribution as a protocol and software for ML-for-science benchmarks. The author also acknowledges the State Meteorological Agency of Spain (AEMET) for providing the underlying meteorological station records under open-data terms.
+The author thanks Dr.\ Pawe\l{} Gora (Quantum AI Foundation) for comments on an earlier version of the manuscript. The author also acknowledges the State Meteorological Agency of Spain (AEMET) for providing the underlying meteorological station records under open-data terms.
 
 \nolinenumbers
 \begingroup

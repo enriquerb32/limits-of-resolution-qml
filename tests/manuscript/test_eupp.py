@@ -31,7 +31,7 @@ def test_table() -> None:
         expected = [
             [p["delta"], *p["ci"]],
             [w["delta"], *w["ci"]],
-            [p["ratio_cr2_iid"], w["ratio_cr2_iid"]],
+            [p["ratio_cr1_iid"], w["ratio_cr1_iid"]],  # CR1 over DeLong, as Box 1 and Table S33
             [c["p_holm_joint"]],
         ]  # MDE (Table S32) and four-week verdicts (Table S33) moved out of Table 3 on 2026-12-08
         for cell, e in zip(cells[:4], expected, strict=True):
@@ -51,7 +51,7 @@ def test_claims() -> None:
     fam = R["family"].values()
     assert (R["n"], R["weeks"], R["stations"]) == (35935, 45, 120)
     assert all(c["delong_both"] and c["equivalent"] for c in fam)
-    ratios = [c[m]["ratio_cr2_iid"] for c in fam for m in ("pooled", "within")]
+    ratios = [c[m]["ratio_cr1_iid"] for c in fam for m in ("pooled", "within")]
     assert (round(min(ratios), 1), round(max(ratios), 1)) == (1.8, 2.7) and "1.8--2.7 times smaller" in MAIN_TEXT
     assert [round(C[f]["blocks"]["4 weeks"]["p_holm_joint"], 3) for f in ("F1", "F4")] == [0.065, 0.065]
     assert C["F2"]["blocks"]["4 weeks"]["verdict"] == "not resolved"

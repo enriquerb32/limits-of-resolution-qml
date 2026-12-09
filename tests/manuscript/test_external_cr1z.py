@@ -100,9 +100,21 @@ def test_numbers_in_text() -> None:
     # real labels: the verdict changes between DeLong and CR2 (main text summarizes the supplement)
     in_text(
         SUPP_TEXT,
-        "Random Forest scores $+0.017$ AUC above logistic regression. Treating rows as independent, DeLong "
-        "resolves it ($[+0.012,+0.021]$); clustering by cells, CR2 does not ($[-0.016,+0.049]$)",
+        "Random Forest scores $+0.017$ AUC above logistic regression (DeLong $[+0.012,+0.021]$, CR2 "
+        "$[-0.016,+0.049]$), $+0.007$ above the multilayer perceptron ($[+0.004,+0.010]$, $[-0.009,+0.023]$) and "
+        "$+0.002$ above XGBoost ($[-0.001,+0.005]$, $[-0.011,+0.015]$): DeLong resolves two of the three, CR2 none.",
     )
+    # the three printed contrasts are Random Forest minus each model; exp53 stores MLP-RF and XGB-RF, so flip them
+    cs = json.loads((RES / "local_exp53_external_benchmark.json").read_text())["contrasts_all_test"]
+    printed = {
+        "RF-LR": (0.017, (0.012, 0.021), (-0.016, 0.049)),
+        "MLP-RF": (0.007, (0.004, 0.010), (-0.009, 0.023)),
+        "XGB-RF": (0.002, (-0.001, 0.005), (-0.011, 0.015)),
+    }
+    for k, (d, dl, cr) in printed.items():
+        s = 1 if k == "RF-LR" else -1
+        lo_hi = lambda ci: tuple(sorted(round(s * x, 3) for x in ci))  # noqa: E731
+        assert round(s * cs[k]["delta"], 3) == d and lo_hi(cs[k]["ci_delong"]) == dl and lo_hi(cs[k]["ci_cr2"]) == cr, k
     in_text(
         MAIN_TEXT,
         "On those labels, DeLong resolves two of the three contrasts, Random Forest above logistic regression "
