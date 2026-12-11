@@ -116,19 +116,19 @@ The daily files of each station are read separately (\path{code/etl_v2.py}). The
 
 \begin{table}[htbp]
 \centering
-\caption{AEMET stations (climatological identifier, altitude), test cases and test-set class prevalence for the exceedance threshold ($P_{60}=29.9$\,mm). Coordinates: Alicante \ang{38;22;21}\,N \ang{0;29;39}\,W; Barcelona \ang{41;17;30}\,N \ang{2;3;38}\,E; San Javier \ang{37;47;20}\,N \ang{0;48;12}\,W; Valencia \ang{39;28;50}\,N \ang{0;21;59}\,W. Last test year: the last year with a complete set of predictors. \Cref{tab:etl} gives the missing days of each file.}
+\caption{AEMET stations (climatological identifier, altitude), test cases and test-set class prevalence for the exceedance threshold ($P_{60}=29.9$\,mm). Coordinates: Alicante \ang{38;22;21}\,N \ang{0;29;39}\,W; Barcelona \ang{41;17;30}\,N \ang{2;3;38}\,E; San Javier \ang{37;47;20}\,N \ang{0;48;12}\,W; Valencia \ang{39;28;50}\,N \ang{0;21;59}\,W. Last test year: the last year with a complete set of predictors. Köppen: Köppen--Geiger type at the station location on the 1991--2020 map (1\,km grid) of \citet{chazarra2022}, read from the map, which has no station table; Valencia lies on the boundary between the cold (BSk) and warm (BSh) steppe types. Csa: temperate with dry, hot summer. \Cref{tab:etl} gives the missing days of each file.}
 \label{tab:station_coverage}
 {\small
-\begin{tabular}{llccc}
+\begin{tabular}{llcccc}
 \toprule
-\textbf{Station} & \textbf{AEMET id (alt.)} & \textbf{Test cases} & \textbf{Last test year} & \textbf{Test positive rate} \\
+\textbf{Station} & \textbf{AEMET id (alt.)} & \textbf{Test cases} & \textbf{Last test year} & \textbf{Test positive rate} & \textbf{Köppen} \\
 \midrule
-Alicante    & 8025 (81\,m) & 220 & 2026 & 27.3\% (60 / 220) \\
-Barcelona   & 0076 (1\,m)  & 221 & 2026 & 51.1\% (113 / 221) \\
-San Javier  & 7031 (4\,m)  & 39 (37)  & 2011 & 38.5\% (15 / 39) \\
-Valencia    & 8416 (13\,m) & 53 (51)  & 2012 & 54.7\% (29 / 53) \\
+Alicante    & 8025 (81\,m) & 220 & 2026 & 27.3\% (60 / 220) & BSh \\
+Barcelona   & 0076 (1\,m)  & 221 & 2026 & 51.1\% (113 / 221) & Csa \\
+San Javier  & 7031 (4\,m)  & 39 (37)  & 2011 & 38.5\% (15 / 39) & BSh \\
+Valencia    & 8416 (13\,m) & 53 (51)  & 2012 & 54.7\% (29 / 53) & BSk/BSh \\
 \midrule
-\textbf{Total} & & \textbf{533 (529)} & & \textbf{40.7\% (217 / 533)} \\
+\textbf{Total} & & \textbf{533 (529)} & & \textbf{40.7\% (217 / 533)} & \\
 \bottomrule
 \end{tabular}%
 }
@@ -1613,6 +1613,9 @@ Berger, R. L. (1982). Multiparameter hypothesis testing and acceptance sampling.
 
 \bibitem[Berger \& Hsu(1996)]{berger1996}
 Berger, R. L., \& Hsu, J. C. (1996). Bioequivalence trials, intersection-union tests and equivalence confidence sets. \textit{Statistical Science}, 11(4), 283--319. \url{https://doi.org/10.1214/ss/1032280304}
+
+\bibitem[Chazarra Bernabé et al.(2022)]{chazarra2022}
+Chazarra Bernabé, A., Lorenzo Mariño, B., Romero Fresneda, R., \& Moreno García, J. V. (2022). \textit{Evolución de los climas de Köppen en España en el periodo 1951--2020} (Nota técnica 37 de AEMET). Madrid: Agencia Estatal de Meteorología. \url{https://doi.org/10.31978/666-22-011-4}
 
 \bibitem[DeLong et al.(1988)]{delong1988}
 DeLong, E. R., DeLong, D. M., \& Clarke-Pearson, D. L. (1988). Comparing the areas under two or more correlated receiver operating characteristic curves: A nonparametric approach. \textit{Biometrics}, 44(3), 837--845. \url{https://doi.org/10.2307/2531595}
