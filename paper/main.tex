@@ -175,19 +175,29 @@ When two models are scored on the same grouped test cases, the protocol asks thr
 \textbf{\#} & \textbf{Practice} & \textbf{What to do} \\
 \midrule
 \multicolumn{3}{@{}l}{\textit{How certain is a difference? (1--4)}} \\
+\addlinespace[2pt]
 1 & Fix the question and the interval & Say whether results are for one run or a seed average. Use an interval that allows for related errors within a group, beside the independent-case one; if its standard error is far smaller, recheck with the larger, as a check only. \\
+\addlinespace[2pt]
 2 & Report the smallest detectable difference & Per metric, say how small a true difference the test set could detect (the MDE); when planning, allow for grouping. \\
+\addlinespace[2pt]
 3 & Check the interval by simulation & Fix the grouping in advance and simulate test sets like yours. If fewer than 93\,\% of the 95\,\% intervals contain the true difference, use larger groups; verdicts that change are exploratory. \\
+\addlinespace[2pt]
 4 & Separate seeds from test cases & Report both. A claim about a training procedure, not only a trained model, needs an interval that includes seed variation. \\
 \midrule
 \multicolumn{3}{@{}l}{\textit{Is the comparison fair? (5--7)}} \\
+\addlinespace[2pt]
 5 & Compare with a simple reference & A base-rate forecast and, if one exists, an operational one, all recalibrated on held-out data. \\
+\addlinespace[2pt]
 6 & Tune all models equally & Same rows, same number of trials, one environment; equal trials need not mean equal effort, so report search spaces and compute \citep{dodge2019}. \\
+\addlinespace[2pt]
 7 & Test a component by swapping it & Swap only that part for simpler alternatives and plant known signals; credit it only if it is resolved above every alternative after correction. \\
 \midrule
 \multicolumn{3}{@{}l}{\textit{Labels and claims (8--10)}} \\
+\addlinespace[2pt]
 8 & Build labels from the target alone & Missing predictors must not change which cases are positive. \\
+\addlinespace[2pt]
 9 & Define ``equivalent'' in advance & Choose a practically negligible difference before the analysis, not from the MDE. \\
+\addlinespace[2pt]
 10 & Do not reward recognizing sites & If sites differ in base rate, the difference must also hold within sites. \\
 \bottomrule
 \end{tabularx}
