@@ -21,10 +21,11 @@ def test_example_runs(tmp_path, monkeypatch) -> None:
     with contextlib.redirect_stdout(out):
         exec(compile(code, "example", "exec"), {})
     lines = out.getvalue().strip().splitlines()
-    assert lines[0].endswith(("True", "False"))
-    assert len(lines) == 8  # the report, a header, then three scenarios at two true differences
-    assert lines[1].split()[0] == "dependence"
-    assert all(0.8 < float(line.split()[-2]) <= 1.0 for line in lines[2:])
+    assert lines[0].startswith("RF - LSTM: AUC difference") and lines[1].startswith("resolved: ")
+    # the report (two lines), a blank line, a title, a header, then three scenarios at two true differences
+    assert len(lines) == 11 and lines[2] == "" and lines[3].startswith("Coverage of 95% intervals")
+    assert lines[4].split()[0] == "dependence"
+    assert all(0.8 < float(line.split()[-2]) <= 1.0 for line in lines[5:])
 
 
 def test_printed_output_is_that_of_the_refit(tmp_path, monkeypatch) -> None:

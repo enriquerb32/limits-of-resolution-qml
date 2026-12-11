@@ -235,39 +235,45 @@ models = {"RF": z["RF"], "LSTM": z["LSTM"]}
 out = report(z["y"], models, z["years"], pairs=[("RF", "LSTM")])
 r = out["pairs"]["RF-LSTM"]
 lo, hi = r["ci_primary"]
-print(f"RF - LSTM {r['delta']:+.3f}  CR2 95% CI [{lo:+.3f}, {hi:+.3f}]  "
-      f"MDE {r['mde_primary']:.3f}  resolved: {r['resolved']}")
+print(f"RF - LSTM: AUC difference {r['delta']:+.3f}, "
+      f"CR2 95% interval [{lo:+.3f}, {hi:+.3f}]")
+print(f"resolved: {'yes' if r['resolved'] else 'no'}; "
+      f"smallest detectable difference (MDE): {r['mde_primary']:.3f}")
 
-# item 3: coverage on this test design under simulated dependence
+# item 3: does the interval cover on this test design?
 from benchres import calibrate_design
-print(f"{'dependence':24} {'true diff':>10} {'CR2 cov':>9} {'DeLong cov':>11}")
+print("\nCoverage of 95% intervals on simulated test sets (target 0.95):")
+print(f"{'dependence':24} {'true diff':>10} {'CR2':>7} {'DeLong':>7}")
 for c in calibrate_design(z["years"], z["y"].mean()):
     print(f"{c.scenario:24} {c.delta:10.2f} "
-          f"{c.coverage_cr2:9.3f} {c.coverage_delong:11.3f}")
+          f"{c.coverage_cr2:7.3f} {c.coverage_delong:7.3f}")
 \end{verbatim}
 \end{minipage}\end{lrbox}
 \noindent\fcolorbox{inkgray!50}{white}{\usebox{\codebox}}
 
 \medskip
-\noindent\textbf{Output} with the Random Forest and standalone LSTM of the precipitation refit (\Cref{sec:casestudy}; 533 test cases, 19 years), whose saved predictions \path{scripts/make_box_scores.py} writes to \path{scores.npz}. The first line is the comparison. The other six come from simulated scorers, not from these models: three forms of dependence, each at true differences of 0 and 0.02.
+\noindent\textbf{Output} with the Random Forest and standalone LSTM of the precipitation refit (\Cref{sec:casestudy}; 533 test cases, 19 years), whose saved predictions \path{scripts/make_box_scores.py} writes to \path{scores.npz}. The first two lines are the comparison. The table below them comes from simulated scorers, not from these models: three forms of dependence, each at true differences of 0 and 0.02.
 
 \smallskip
 \begin{lrbox}{\codebox}\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}\setstretch{1.0}\small
 \begin{verbatim}
-RF - LSTM +0.018  CR2 95% CI [-0.001, +0.037]  MDE 0.027  resolved: False
-dependence                true diff   CR2 cov  DeLong cov
-independent                    0.00     0.962       0.960
-independent                    0.02     0.936       0.945
-shared cluster effects         0.00     0.956       0.958
-shared cluster effects         0.02     0.944       0.931
-scorer-specific effects        0.00     0.947       0.937
-scorer-specific effects        0.02     0.956       0.939
+RF - LSTM: AUC difference +0.018, CR2 95% interval [-0.001, +0.037]
+resolved: no; smallest detectable difference (MDE): 0.027
+
+Coverage of 95% intervals on simulated test sets (target 0.95):
+dependence                true diff     CR2  DeLong
+independent                    0.00   0.962   0.960
+independent                    0.02   0.936   0.945
+shared cluster effects         0.00   0.956   0.958
+shared cluster effects         0.02   0.944   0.931
+scorer-specific effects        0.00   0.947   0.937
+scorer-specific effects        0.02   0.956   0.939
 \end{verbatim}
 \end{minipage}\end{lrbox}
 \noindent\fcolorbox{inkgray!50}{palegray}{\usebox{\codebox}}
 \end{figure}
 
-\Cref{box:example} runs the package on two models of the precipitation benchmark. The CR2 interval, $[-0.001,+0.037]$, includes zero, so the difference of 0.018 is not resolved. This does not show that the models are equal: with an approximate, unadjusted per-metric MDE of 0.027, the test set would often fail to resolve a true difference of this size. The remaining rows check item 3 on this test design: under the default forms of dependence, both intervals cover near nominal (0.93--0.96). DeLong undercovers when effects differ between stations, which the function also simulates (\Cref{sec:simulation}). \texttt{calibrate\_design} simulates AUC intervals only, needs no model and runs in under a minute, so it can check a design before training (\Cref{S-app:fewclusters}). The package assumes that clusters are independent of one another along a single grouping and that the training set is fixed, so its variation is left out (\Cref{sec:estimand,sec:conclude}).
+\Cref{box:example} runs the package on two models of the precipitation benchmark. The CR2 interval, $[-0.001,+0.037]$, includes zero, so the difference of 0.018 is not resolved. This does not show that the models are equal: with an approximate, unadjusted per-metric MDE of 0.027, the test set would often fail to resolve a true difference of this size. The table checks item 3 on this test design: under the default forms of dependence, both intervals cover near nominal (0.93--0.96). DeLong undercovers when effects differ between stations, which the function also simulates (\Cref{sec:simulation}). \texttt{calibrate\_design} simulates AUC intervals only, needs no model and runs in under a minute, so it can check a design before training (\Cref{S-app:fewclusters}). The package assumes that clusters are independent of one another along a single grouping and that the training set is fixed, so its variation is left out (\Cref{sec:estimand,sec:conclude}).
 
 
 \textbf{Implementation checks.} Unit tests cover 100\,\% of the library code, a threshold enforced by continuous integration. The DeLong components, computed from midranks \citep{sun2014}, are checked against a direct pairwise computation. The CR2 standard error and the Bell--McCaffrey degrees of freedom are checked against an independent matrix implementation (agreement to $10^{-10}$). They also agree with the R package clubSandwich (\citealp{clubsandwich}; relative tolerance $10^{-8}$; \path{.github/workflows/ci.yml}). The within-station influence values are checked against a numerical derivative of the statistic (\Cref{S-app:noise_budget}).
