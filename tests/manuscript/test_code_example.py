@@ -22,10 +22,12 @@ def test_example_runs(tmp_path, monkeypatch) -> None:
         exec(compile(code, "example", "exec"), {})
     lines = out.getvalue().strip().splitlines()
     assert lines[0].startswith("RF - LSTM: AUC difference") and lines[1].startswith("resolved: ")
-    # the report (two lines), a blank line, a title, a header, then three scenarios at two true differences
-    assert len(lines) == 11 and lines[2] == "" and lines[3].startswith("Coverage of 95% intervals")
-    assert lines[4].split()[0] == "dependence"
-    assert all(0.8 < float(line.split()[-2]) <= 1.0 for line in lines[5:])
+    # the report (two lines), a blank line, a two-line title, two header lines, then one row per scenario
+    # with the CR2 and DeLong coverage at the two true differences
+    assert len(lines) == 10 and lines[2] == "" and lines[3].startswith("Two simulated scorers")
+    assert lines[6].startswith("year effects")
+    assert [line[:24].strip() for line in lines[7:]] == ["none", "shift both scorers", "also favor one scorer"]
+    assert all(0.8 < float(x) <= 1.0 for line in lines[7:] for x in line.split()[-4:])
 
 
 def test_printed_output_is_that_of_the_refit(tmp_path, monkeypatch) -> None:

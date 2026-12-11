@@ -242,17 +242,25 @@ print(f"resolved: {'yes' if r['resolved'] else 'no'}; "
 
 # item 3: does the interval cover on this test design?
 from benchres import calibrate_design
-print("\nCoverage of 95% intervals on simulated test sets (target 0.95):")
-print(f"{'dependence':24} {'true diff':>10} {'CR2':>7} {'DeLong':>7}")
+label = {"independent": "none",
+         "shared cluster effects": "shift both scorers",
+         "scorer-specific effects": "also favor one scorer"}
+cov = {}
 for c in calibrate_design(z["years"], z["y"].mean()):
-    print(f"{c.scenario:24} {c.delta:10.2f} "
-          f"{c.coverage_cr2:7.3f} {c.coverage_delong:7.3f}")
+    cov.setdefault(label[c.scenario], []).append(c)
+print("\nTwo simulated scorers on test sets like this one: share of 95%")
+print("intervals that contain their true difference (target 0.95)")
+print(f"{'':24}{'true diff 0':>15}{'true diff 0.02':>16}")
+print(f"{'year effects':24}{'CR2':>8}{'DeLong':>7}{'CR2':>9}{'DeLong':>7}")
+for name, (c0, c2) in cov.items():
+    print(f"{name:24}{c0.coverage_cr2:8.3f}{c0.coverage_delong:7.3f}"
+          f"{c2.coverage_cr2:9.3f}{c2.coverage_delong:7.3f}")
 \end{verbatim}
 \end{minipage}\end{lrbox}
 \noindent\fcolorbox{inkgray!50}{white}{\usebox{\codebox}}
 
 \medskip
-\noindent\textbf{Output} with the Random Forest and standalone LSTM of the precipitation refit (\Cref{sec:casestudy}; 533 test cases, 19 years), whose saved predictions \path{scripts/make_box_scores.py} writes to \path{scores.npz}. The first two lines are the comparison. The table below them comes from simulated scorers, not from these models: three forms of dependence, each at true differences of 0 and 0.02.
+\noindent\textbf{Output} with the Random Forest and standalone LSTM of the precipitation refit (\Cref{sec:casestudy}; 533 test cases, 19 years), whose saved predictions \path{scripts/make_box_scores.py} writes to \path{scores.npz}. The first two lines are the comparison. The table below them comes from two simulated scorers, not from these models: its rows are three kinds of year effects, and its columns two true differences.
 
 \smallskip
 \begin{lrbox}{\codebox}\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}\setstretch{1.0}\small
@@ -260,14 +268,13 @@ for c in calibrate_design(z["years"], z["y"].mean()):
 RF - LSTM: AUC difference +0.018, CR2 95% interval [-0.001, +0.037]
 resolved: no; smallest detectable difference (MDE): 0.027
 
-Coverage of 95% intervals on simulated test sets (target 0.95):
-dependence                true diff     CR2  DeLong
-independent                    0.00   0.962   0.960
-independent                    0.02   0.936   0.945
-shared cluster effects         0.00   0.956   0.958
-shared cluster effects         0.02   0.944   0.931
-scorer-specific effects        0.00   0.947   0.937
-scorer-specific effects        0.02   0.956   0.939
+Two simulated scorers on test sets like this one: share of 95%
+intervals that contain their true difference (target 0.95)
+                            true diff 0  true diff 0.02
+year effects                 CR2 DeLong      CR2 DeLong
+none                       0.962  0.960    0.936  0.945
+shift both scorers         0.956  0.958    0.944  0.931
+also favor one scorer      0.947  0.937    0.956  0.939
 \end{verbatim}
 \end{minipage}\end{lrbox}
 \noindent\fcolorbox{inkgray!50}{palegray}{\usebox{\codebox}}
