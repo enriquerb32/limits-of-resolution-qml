@@ -30,8 +30,7 @@ def test_floor_trigger() -> None:
         "replaces the CR2 standard error with the DeLong one (the \\emph{DeLong floor}). The floor is a "
         "diagnostic, not a decision rule or a validated replacement. A low ratio can be legitimate, and "
         "DeLong can also underestimate under dependence",
-        "If the clustered standard error is far below the independent one, flag it and repeat the test with the "
-        "larger of the two",
+        "beside the independent-case one; if its standard error is far smaller, recheck with the larger, as a check only",
     )
     eupp = load("local_exp80_eupp_analysis.json")["floor_threshold"]
     assert (round(eupp["pooled"], 3), round(eupp["within"], 3)) == (0.825, 0.820)  # the EUPPBench design's own values
