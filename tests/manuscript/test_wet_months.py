@@ -31,5 +31,5 @@ def test_wet_months_sentence() -> None:
         assert max(by_season, key=by_season.get) == "autumn", (k, by_season)
     assert (
         "It is exceeded in about four months a year at Alicante, San Javier and Valencia "
-        "(3.5--4.7 in 1938--1996; 6.6 at Barcelona), most often in autumn." in MAIN_TEXT
+        "(3.5--4.7 in 1938--1996, against 6.6 at Barcelona), most often in autumn." in MAIN_TEXT
     )

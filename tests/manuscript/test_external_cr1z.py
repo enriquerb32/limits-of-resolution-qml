@@ -59,8 +59,8 @@ def test_jackknife_and_wild_in_text() -> None:
     assert (_r(jk["wrong_sign_max"]), _r(cr2["wrong_sign_max"])) == ("0.012", "0.019")
     in_text(
         MAIN_TEXT,
-        "the jackknife was more conservative than CR2: it picked the wrong sign in at most 1.2\\,\\% of test sets against 1.9\\,\\%, but resolved fewer differences",
-        "Neither it nor the wild cluster bootstrap lifted the lowest coverage much above 0.90",
+        "was thus more conservative than CR2: it picked the wrong sign in at most 1.2\\,\\% of test sets against 1.9\\,\\%, but resolved fewer differences",
+        "Neither the jackknife nor the wild cluster bootstrap lifted the lowest coverage much above 0.90",
         # Sec. 3.2: why CR2 rather than the jackknife (the package exports both)
         "its Bell--McCaffrey degrees of freedom allow for unequal cluster sizes ($\\nu=15.9$ rather than $K-1=18$",
         "\\texttt{benchres} provides both",
@@ -89,9 +89,10 @@ def test_numbers_in_text() -> None:
     in_text(
         MAIN_TEXT,
         "CR1 with a normal reference covered at 0.872--0.955, below CR2",
-        "CR1-$z$ covered the true difference at 0.872--0.955 in the main contrasts and picked the worse model "
-        "in up to 3.5\\,\\% of test sets",
-        "This replay, like the two below, was added after the analysis and is not in the deposited record",
+        "CR1-$z$ covered at 0.872--0.955 and picked the wrong sign in up to 3.5\\,\\% of test sets",
+        "This comparison is not in the deposited record; we added it after the analysis",
+        "added after the analysis, not in the deposited record",
+        "the small-sample correction adds 2--3 points of coverage and nearly halves the worst rate of wrong signs",
     )
     # D1: N / ratio^2 on the full real test set (10,282 rows, ratio 4.4-6.6)
     assert (round(10282 / 6.6**2, -1), round(10282 / 4.4**2, -1)) == (240, 530)
