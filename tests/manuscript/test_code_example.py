@@ -15,7 +15,8 @@ def test_example_runs(tmp_path, monkeypatch) -> None:
     n = 200
     y = rng.integers(0, 2, n)
     scores = {k: 0.5 * y + rng.normal(size=(3, n)) for k in ("RF", "LSTM")}
-    np.savez(tmp_path / "scores.npz", y=y, years=np.repeat(np.arange(20), 10), **scores)
+    stations = np.tile(np.array(["A", "B"]), n // 2)
+    np.savez(tmp_path / "scores.npz", y=y, years=np.repeat(np.arange(20), 10), stations=stations, **scores)
     monkeypatch.chdir(tmp_path)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
@@ -24,9 +25,14 @@ def test_example_runs(tmp_path, monkeypatch) -> None:
     assert lines[0].startswith("RF - LSTM: AUC difference") and lines[1].startswith("resolved: ")
     # the report (two lines), a blank line, a two-line title, two header lines, then one row per scenario
     # with the CR2 and DeLong coverage at the two true differences
-    assert len(lines) == 10 and lines[2] == "" and lines[3].startswith("Two simulated scorers")
+    assert len(lines) == 11 and lines[2] == "" and lines[3].startswith("Two simulated scorers")
     assert lines[6].startswith("year effects")
-    assert [line[:24].strip() for line in lines[7:]] == ["none", "shift both scorers", "also favor one scorer"]
+    assert [line[:24].strip() for line in lines[7:]] == [
+        "none",
+        "shift both scorers",
+        "also favor one scorer",
+        "differ between stations",
+    ]
     assert all(0.8 < float(x) <= 1.0 for line in lines[7:] for x in line.split()[-4:])
 
 

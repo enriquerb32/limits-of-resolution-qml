@@ -91,7 +91,7 @@ Many model comparisons in scientific machine learning are decided by a differenc
 
 Benchmark comparisons routinely ignore two sources of uncertainty. The first is training: a single run confounds the effect of a random initialization with the merit of an architecture \citep{henderson2018,bouthillier2021,madaan2024}. The second is testing: a score on one fixed test set ignores that set's sampling error \citep{dietterich1998,nadeau2003}. In the precipitation benchmark of \Cref{sec:casestudy}, with 533 test cases, this error limits the smallest detectable difference between two models to 0.010--0.027 in pooled AUC, and the observed differences are of the same size or smaller (\Cref{sec:paired}). More training seeds can lower this limit only to the sampling error that the two models share. Grouping makes the error harder to reduce: added rows help less and less, and only added clusters keep shrinking it (\Cref{sec:design}).
 
-Tools for both sources of uncertainty already exist, in machine learning \citep{demsar2006,benavoli2017,agarwal2021}, diagnostic medicine \citep{pepe2003}, forecast verification \citep{hamill1999,mason2002,jolliffe2012} and survey sampling \citep{kish1965,donner2000}. Operational verification standards include the ROC area among their scores and advise confidence intervals for scores, by block resampling when cases are correlated in space or time \citep[Appendices 2.2.33 and 2.2.35]{wmo2024}. Such tools are rarely applied to the test set of a single benchmark. Studies in NLP \citep{card2020,dror2018}, neuroimaging \citep{varoquaux2018} and language-model evaluation \citep{miller2024} report as much, and our illustrative reanalysis of published quantum machine learning (QML) comparisons is consistent with this (\Cref{S-app:literature}).
+Tools for both sources of uncertainty already exist, in machine learning \citep{demsar2006,benavoli2017,agarwal2021}, diagnostic medicine \citep{pepe2003}, forecast verification \citep{hamill1999,mason2002,jolliffe2012} and survey sampling \citep{kish1965,donner2000}. Operational verification standards include the ROC area among their scores and advise confidence intervals for scores, by block resampling when cases are correlated in space or time \citep[Part II, Appendices 2.2.33 and 2.2.35]{wmo2024}. Such tools are rarely applied to the test set of a single benchmark. Studies in NLP \citep{card2020,dror2018}, neuroimaging \citep{varoquaux2018} and language-model evaluation \citep{miller2024} report as much, and our illustrative reanalysis of published quantum machine learning (QML) comparisons is consistent with this (\Cref{S-app:literature}).
 
 The problem is general, but acute in emerging applications such as QML, which has been proposed for climate modeling \citep{schwabe2025op}, because their benchmarks often have few test cases or clusters. Applied studies often report one value per model or rank models by medians across training runs without a test \citep{pastori2026,dasilva2026,marchisio2026,fellner2026}, so a reader cannot tell whether their gains exceed sampling and training variability. Crediting a gain to the circuit itself also needs a baseline of matched capacity and tuning and classical controls at the circuit's interface \citep{bowles2024,schuld2021fourier,schreiber2023,landman2023}.
 
@@ -111,11 +111,11 @@ The datasets serve as test beds: we do not try to build better models or forecas
 \fbox{\begin{minipage}{0.95\textwidth}\small
 \textbf{Box \theinfobox. Terms.}
 \begin{itemize}[leftmargin=1.2em, itemsep=3pt]
-        \item \textbf{Resolved.} The 95\,\% interval of the method fixed in advance (here CR2, \Cref{sec:sampling}) excludes zero, so the test set supports a difference. In the case studies this must hold, with the same sign, for both metrics: the pooled and the within-station AUC (\Cref{sec:estimand}). If it holds for only one, the verdict, not necessarily the effect, is \emph{metric-dependent}.
-        \item \textbf{Resolved after correction.} The comparison also passes the Holm correction, which allows for the several comparisons of a family fixed in advance. Only this verdict supports a claim within the family. \emph{Not resolved} means ``not shown'', not ``equal''.
+        \item \textbf{Resolved (individually).} The 95\,\% interval of the method fixed in advance (here CR2, \Cref{sec:sampling}) excludes zero, so the test set supports a difference. In the case studies this must hold, with the same sign, for both metrics: the pooled and the within-station AUC (\Cref{sec:estimand}). If it holds for only one, the verdict, not necessarily the effect, is \emph{metric-dependent}.
+        \item \textbf{Resolved after correction.} The comparison also passes the Holm correction, which allows for the several comparisons of a family fixed in advance. Only this verdict supports a claim within the family. \emph{Not resolved} means ``not established'', not ``equal''.
         \item \textbf{Labels in the tables.} R: resolved; MD: metric-dependent; --: not resolved. \emph{Before Holm} and \emph{After Holm}: the verdict without and with the correction.
         \item \textbf{Minimum detectable difference} (MDE). The smallest true difference that the test set would detect, at the 5\,\% level, in 80\,\% of similar test sets. Ours are approximate, per metric and uncorrected, so the final decision is less sensitive than they suggest (\Cref{sec:simulation}).
-        \item \textbf{Cluster/iid ratio.} The cluster-robust (CR1) standard error divided by the one that treats cases as independent and identically distributed (iid). Above 1, errors within a cluster move together; far below 1, item~1 asks for a check (\Cref{sec:simulation}).
+        \item \textbf{Cluster/iid ratio.} The cluster-robust standard error without the small-sample correction (CR1; \Cref{sec:sampling}) divided by the one that treats cases as independent and identically distributed (iid). Above 1, errors within a cluster move together; far below 1, item~1 asks for a check (\Cref{sec:simulation}).
 \end{itemize}
 \end{minipage}}
 \end{figure}
@@ -125,9 +125,9 @@ The datasets serve as test beds: we do not try to build better models or forecas
 \label{sec:protocol}
 % ============================================================
 
-The protocol keeps three things apart: the \emph{metric}, which is what is measured (here the AUC, or a mean loss such as the Brier score); the \emph{interval}, which says how uncertain a difference in that metric is; and the \emph{decision}, which says what may be claimed (\Cref{box:terms}). The DeLong interval treats test cases as independent. CR1 and CR2 are two versions of the cluster-robust variance estimator, which allows for correlated errors within a cluster; CR2 is the version corrected for few clusters (\Cref{sec:sampling}).
+The protocol keeps three things apart: the \emph{metric}, which is what is measured (here the AUC, or a mean loss such as the Brier score); the \emph{interval}, which says how uncertain a difference in that metric is; and the \emph{decision}, which says what may be claimed (\Cref{box:terms}). The DeLong interval treats test cases as independent and serves only as a reference. The primary interval, CR2, is cluster-robust: it allows for correlated errors within a cluster and is corrected for few clusters (\Cref{sec:sampling}).
 
-When two models are scored on the same grouped test cases, the protocol asks three questions (\Cref{fig:inference_map}). How much would the difference change with another draw of test clusters? The CR2 interval measures this sampling error, and only its answer decides whether a difference is established. How much would it change with other training seeds? An interval that adds the seed variance to CR2 measures both sources together. If CR2 excludes zero but this interval does not, the claim holds for the models as trained, not for their training procedure. Could the test set detect a difference of the size that matters? The minimum detectable difference (MDE) answers this question. It describes the test set and never decides: a difference that is not resolved, with an MDE above the differences that matter, means that the test set is too small to tell. \Cref{tab:protocol} lists the ten practices.
+When two models are scored on the same grouped test cases, the protocol asks three questions (\Cref{fig:inference_map}). How much would the difference change with another draw of test clusters? The CR2 interval measures this sampling error, and only its answer decides whether a difference is established. How much would it change with other training seeds? An interval that adds the seed variance to CR2 measures both sources together. If CR2 excludes zero but this interval does not, the claim holds for the models as trained, not for their training procedure. Could the test set detect a difference of the size that matters? The minimum detectable difference (MDE) answers this question. It describes the test set and never decides: a difference that is not resolved, with an MDE above the differences that matter, means that the test set is too small to tell. \Cref{tab:protocol} lists the ten practices. Items 3 and 5--9 are settled before any model is trained; the others are computed from the saved predictions, as in \Cref{box:example}.
 
 \begin{figure}[tbp]
 \centering
@@ -176,7 +176,7 @@ When two models are scored on the same grouped test cases, the protocol asks thr
 \midrule
 \multicolumn{3}{@{}l}{\textit{How certain is a difference? (1--4)}} \\
 \addlinespace[2pt]
-1 & Fix the question and the interval & Say whether results are for one run or a seed average. Use an interval that allows for related errors within a group, beside the independent-case one; if its standard error is far smaller, recheck with the larger, as a check only. \\
+1 & Fix the question and the interval & Say whether results are for one run or a seed average. Use an interval that allows for related errors within a group (cluster), beside the independent-case one; if its standard error is far smaller, recheck with the larger, as a check only. \\
 \addlinespace[2pt]
 2 & Report the smallest detectable difference & Per metric, say how small a true difference the test set could detect (the MDE); when planning, allow for grouping. \\
 \addlinespace[2pt]
@@ -222,7 +222,7 @@ Other functions handle any mean of per-case losses, such as the Brier score, log
 \begin{figure}[htbp]
 \refstepcounter{infobox}\label{box:example}
 \small\setstretch{1.0}
-\noindent\textbf{Box \theinfobox. Example.} The input arrays, all in the same row order, saved to \path{scores.npz} with \texttt{np.savez}:
+\noindent\textbf{Box \theinfobox. Example.} A user needs the package (\texttt{pip install benchres}) and, for every test case in the same row order, its label (0 or 1), its cluster (here the year), its station and each model's predicted probability for every seed, saved to \path{scores.npz} with \texttt{np.savez}:
 
 \smallskip
 \begin{lrbox}{\codebox}\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}\setstretch{1.0}\small
@@ -230,7 +230,9 @@ Other functions handle any mean of per-case losses, such as the Brier score, log
 import numpy as np
 from benchres.report import report
 
-z = np.load("scores.npz")    # y, years: (n,); RF, LSTM: (seeds, n)
+z = np.load("scores.npz")  # y, years, stations: (n,); RF, LSTM: (seeds, n)
+
+# 1. After evaluation: compare the saved predictions (items 1, 2 and 4)
 models = {"RF": z["RF"], "LSTM": z["LSTM"]}
 out = report(z["y"], models, z["years"], pairs=[("RF", "LSTM")])
 r = out["pairs"]["RF-LSTM"]
@@ -240,13 +242,17 @@ print(f"RF - LSTM: AUC difference {r['delta']:+.3f}, "
 print(f"resolved: {'yes' if r['resolved'] else 'no'}; "
       f"smallest detectable difference (MDE): {r['mde_primary']:.3f}")
 
-# item 3: does the interval cover on this test design?
-from benchres import calibrate_design
+# 2. Possible before training (item 3): no models are needed; the function
+#    simulates two synthetic scorers on test sets with these years, stations
+#    and base rates, and checks how often 95% intervals contain the truth
+from benchres import calibrate_design, stratum_base_rates
+rates = stratum_base_rates(z["y"], z["stations"])
 label = {"independent": "none",
          "shared cluster effects": "shift both scorers",
-         "scorer-specific effects": "also favor one scorer"}
+         "scorer-specific effects": "also favor one scorer",
+         "cluster x stratum effects": "differ between stations"}
 cov = {}
-for c in calibrate_design(z["years"], z["y"].mean()):
+for c in calibrate_design(z["years"], rates, z["stations"]):
     cov.setdefault(label[c.scenario], []).append(c)
 print("\nTwo simulated scorers on test sets like this one: share of 95%")
 print("intervals that contain their true difference (target 0.95)")
@@ -260,7 +266,7 @@ for name, (c0, c2) in cov.items():
 \noindent\fcolorbox{inkgray!50}{white}{\usebox{\codebox}}
 
 \medskip
-\noindent\textbf{Output} with the Random Forest and standalone LSTM of the precipitation refit (\Cref{sec:casestudy}; 533 test cases, 19 years), whose saved predictions \path{scripts/make_box_scores.py} writes to \path{scores.npz}. The first two lines are the comparison. The table below them comes from two simulated scorers, not from these models: its rows are three kinds of year effects, and its columns two true differences.
+\noindent\textbf{Output} with the Random Forest and standalone LSTM of the precipitation refit (\Cref{sec:casestudy}; 533 test cases, 19 years), whose saved predictions \path{scripts/make_box_scores.py} writes to \path{scores.npz}. The first two lines are the comparison. The table below them comes from two simulated scorers, not from these models: its rows are four kinds of year effects, and its columns two true differences. Good intervals sit near 0.95. Lower values mean too many false alarms (at a true difference of 0, one minus the coverage is the false-positive rate); values near 1 mean intervals that are too wide.
 
 \smallskip
 \begin{lrbox}{\codebox}\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}\setstretch{1.0}\small
@@ -272,15 +278,16 @@ Two simulated scorers on test sets like this one: share of 95%
 intervals that contain their true difference (target 0.95)
                             true diff 0  true diff 0.02
 year effects                 CR2 DeLong      CR2 DeLong
-none                       0.962  0.960    0.936  0.945
-shift both scorers         0.956  0.958    0.944  0.931
-also favor one scorer      0.947  0.937    0.956  0.939
+none                       0.961  0.958    0.946  0.938
+shift both scorers         0.954  0.940    0.953  0.956
+also favor one scorer      0.955  0.942    0.944  0.930
+differ between stations    0.959  0.936    0.950  0.929
 \end{verbatim}
 \end{minipage}\end{lrbox}
 \noindent\fcolorbox{inkgray!50}{palegray}{\usebox{\codebox}}
 \end{figure}
 
-\Cref{box:example} runs the package on two models of the precipitation benchmark. The CR2 interval, $[-0.001,+0.037]$, includes zero, so the difference of 0.018 is not resolved. This does not show that the models are equal: with an approximate, unadjusted per-metric MDE of 0.027, the test set would often fail to resolve a true difference of this size. The table checks item 3 on this test design: under the default forms of dependence, both intervals cover near nominal (0.93--0.96). DeLong undercovers when effects differ between stations, which the function also simulates (\Cref{sec:simulation}). \texttt{calibrate\_design} simulates AUC intervals only, needs no model and runs in under a minute, so it can check a design before training (\Cref{S-app:fewclusters}). The package assumes that clusters are independent of one another along a single grouping and that the training set is fixed, so its variation is left out (\Cref{sec:estimand,sec:conclude}).
+\Cref{box:example} runs the package on two models of the precipitation benchmark. The CR2 interval, $[-0.001,+0.037]$, includes zero, so the difference of 0.018 is not resolved. This does not show that the models are equal: with an approximate, unadjusted per-metric MDE of 0.027, the test set would often fail to resolve a true difference of this size. The table checks item 3 on this test design. CR2 covers near nominal in every row (0.94--0.96). DeLong is lowest, at 0.93, when year effects differ between stations or favor one scorer; \Cref{sec:simulation} shows larger shortfalls in other settings. \texttt{calibrate\_design} simulates AUC intervals only, needs no model and runs in about a minute, so it can check a design before training (\Cref{S-app:fewclusters}). The package assumes that clusters are independent of one another along a single grouping and that the training set is fixed, so its variation is left out (\Cref{sec:estimand,sec:conclude}).
 
 
 \textbf{Implementation checks.} Unit tests cover 100\,\% of the library code, a threshold enforced by continuous integration. The DeLong components, computed from midranks \citep{sun2014}, are checked against a direct pairwise computation. The CR2 standard error and the Bell--McCaffrey degrees of freedom are checked against an independent matrix implementation (agreement to $10^{-10}$). They also agree with the R package clubSandwich (\citealp{clubsandwich}; relative tolerance $10^{-8}$; \path{.github/workflows/ci.yml}). The within-station influence values are checked against a numerical derivative of the statistic (\Cref{S-app:noise_budget}).
@@ -288,7 +295,11 @@ also favor one scorer      0.947  0.937    0.956  0.939
 \subsection{Relation to Existing Tools}
 \label{sec:related}
 
-Four methods and tools come closest: they give clustered, paired standard errors, but none combines a bias-reduced variance with small-sample degrees of freedom, simulates the study's own test design or separates the variation of training runs (\Cref{tab:software}). \citet{obuchowski1997} extends DeLong to clustered, paired AUCs with a design-effect sample-size formula. \citet{miller2024} and \citet{hong2026} give clustered, paired standard errors and a power analysis, for language-model evaluations and for confusion-matrix metrics such as accuracy and F1. These three use a normal reference. The Stata package \texttt{somersd} \citep{newson2010} gives cluster-robust jackknife intervals for differences between ROC areas or Harrell's $c$, optionally with a $t$ reference, and within-cluster versions of these rank parameters. \citet{hong2026} report coverage down to about 85\,\% for a nominal 95\,\% with 25 clusters, the smallest design they simulate. On our semi-synthetic benchmark with 19 clusters, CR1 with a normal reference covered at 0.872--0.955, below CR2 (\Cref{sec:external}). In forecast verification, the spatial prediction comparison test allows for spatially correlated loss differences \citep{hering2011,gilleland2013}. It compares mean losses over a field, not the AUC. Tests of score differences between forecast systems also correct for temporal autocorrelation \citep{geer2016} and for the correlation between competing systems \citep{siegert2017}. \citet{agarwal2021} bootstrap over training runs but not over the test cases within a task. Related designs have their own methods: clustered ROC comparisons \citep{li2008} and multi-reader studies \citep{gallas2009,mrmcaov2025}. For clustered and spatial data, \citet{hornung2026} review how to estimate generalization error by resampling; we address the comparison of two models on a fixed test set. Checklists such as REFORMS \citep{kapoor2024} cover whole studies, whereas ours covers the test-set comparison. Given per-case contributions on the scale of \Cref{sec:sampling}, clubSandwich reproduces our CR2 interval, which is how we check it (\Cref{sec:software}). What \texttt{benchres} adds is computing those values for the pooled and within-station AUC, averaging them over seeds, simulating the test design and applying the two-metric rule, in Python.
+Four methods and tools come closest: they give clustered, paired standard errors, but none combines a bias-reduced variance with small-sample degrees of freedom, simulates the study's own test design or separates the variation of training runs (\Cref{tab:software}). \citet{obuchowski1997} extends DeLong to clustered, paired AUCs with a design-effect sample-size formula. \citet{miller2024} and \citet{hong2026} give clustered, paired standard errors and a power analysis, for language-model evaluations and for confusion-matrix metrics such as accuracy and F1. These three use a normal reference. The Stata package \texttt{somersd} \citep{newson2010} gives cluster-robust jackknife intervals for differences between ROC areas or Harrell's $c$, optionally with a $t$ reference, and within-cluster versions of these rank parameters. \citet{hong2026} report coverage down to about 85\,\% for a nominal 95\,\% with 25 clusters, the smallest design they simulate. On our semi-synthetic benchmark with 19 clusters, CR1 with a normal reference covered at 0.872--0.955, below CR2 (\Cref{sec:external}).
+
+In forecast verification, the spatial prediction comparison test allows for spatially correlated loss differences \citep{hering2011,gilleland2013}. It compares mean losses over a field, not the AUC. Tests of score differences between forecast systems also correct for temporal autocorrelation \citep{geer2016} and for the correlation between competing systems \citep{siegert2017}. \citet{agarwal2021} bootstrap over training runs but not over the test cases within a task. Related designs have their own methods: clustered ROC comparisons \citep{li2008} and multi-reader studies \citep{gallas2009,mrmcaov2025}. For clustered and spatial data, \citet{hornung2026} review how to estimate generalization error by resampling; we address the comparison of two models on a fixed test set. Checklists such as REFORMS \citep{kapoor2024} cover whole studies, whereas ours covers the test-set comparison.
+
+Given per-case contributions on the scale of \Cref{sec:sampling}, clubSandwich reproduces our CR2 interval, which is how we check it (\Cref{sec:software}). What \texttt{benchres} adds is computing those values for the pooled and within-station AUC, averaging them over seeds, simulating the test design and applying the two-metric rule, in Python.
 
 \begin{table}[htbp]
 \centering
@@ -944,7 +955,7 @@ Webb, M. D. (2023). Reworking wild bootstrap-based inference for clustered error
 Wilks, D. S. (1997). Resampling hypothesis tests for autocorrelated fields. \textit{Journal of Climate}, 10(1), 65--82. \url{https://doi.org/10.1175/1520-0442(1997)010<0065:RHTFAF>2.0.CO;2}
 
 \bibitem[WMO(2024)]{wmo2024}
-World Meteorological Organization (2024). \textit{Manual on the WMO Integrated Processing and Prediction System} (WMO-No. 485), Annex IV to the WMO Technical Regulations, 2023 edition, updated in 2024. Geneva: World Meteorological Organization.
+World Meteorological Organization (2024). \textit{Manual on the WMO Integrated Processing and Prediction System} (WMO-No. 485), Annex IV to the WMO Technical Regulations, 2023 edition, updated in 2024. Geneva: World Meteorological Organization. \url{https://library.wmo.int/?id=3928&lvl=notice_display}
 
 \end{thebibliography}
 \endgroup
