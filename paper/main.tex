@@ -110,12 +110,12 @@ The datasets serve as test beds: we do not try to build better models or forecas
 \centering
 \fbox{\begin{minipage}{0.95\textwidth}\small
 \textbf{Box \theinfobox. Terms.}
-\begin{itemize}[leftmargin=1.2em]
-        \item \textbf{Resolved (individually).} The unadjusted 95\,\% interval of the procedure fixed before the analysis (here CR2, \Cref{sec:sampling}) excludes zero. In the case studies, this must hold for both \emph{co-primary} metrics (\Cref{sec:estimand}), with the same sign. If it holds for only one, the difference is \emph{metric-dependent}: the verdict, not necessarily the effect, depends on the metric.
-        \item \textbf{Resolved after correction.} The comparison belongs to a \emph{declared family}, a group of comparisons fixed before the analysis, and its joint $p$-value also passes the Holm correction. Only this verdict supports a claim within the family. \emph{Not resolved} means that a difference is not established, not that the models are equal.
-        \item \textbf{Verdict labels.} R: resolved individually; MD: metric-dependent; --: not resolved. \emph{Before Holm} gives the individual verdict; \emph{After Holm}, the verdict after correction within the family.
-        \item \textbf{Minimum detectable difference} (MDE). The true difference that the comparison would detect in 80\,\% of similar test sets at the 5\,\% level. All MDEs reported here are approximate and per metric, without multiplicity correction. The final decision is therefore less sensitive than they suggest (\Cref{sec:simulation}).
-        \item \textbf{Cluster/iid ratio.} The cluster-robust (CR1) standard error divided by the one that assumes independent and identically distributed (iid) cases. Values above 1 indicate that the contributions of cases within a cluster covary positively; values far below 1 trigger the warning of item~1 (\Cref{sec:simulation}).
+\begin{itemize}[leftmargin=1.2em, itemsep=3pt]
+        \item \textbf{Resolved.} The 95\,\% interval of the method fixed in advance (here CR2, \Cref{sec:sampling}) excludes zero, so the test set supports a difference. In the case studies this must hold, with the same sign, for both metrics: the pooled and the within-station AUC (\Cref{sec:estimand}). If it holds for only one, the verdict, not necessarily the effect, is \emph{metric-dependent}.
+        \item \textbf{Resolved after correction.} The comparison also passes the Holm correction, which allows for the several comparisons of a family fixed in advance. Only this verdict supports a claim within the family. \emph{Not resolved} means ``not shown'', not ``equal''.
+        \item \textbf{Labels in the tables.} R: resolved; MD: metric-dependent; --: not resolved. \emph{Before Holm} and \emph{After Holm}: the verdict without and with the correction.
+        \item \textbf{Minimum detectable difference} (MDE). The smallest true difference that the test set would detect, at the 5\,\% level, in 80\,\% of similar test sets. Ours are approximate, per metric and uncorrected, so the final decision is less sensitive than they suggest (\Cref{sec:simulation}).
+        \item \textbf{Cluster/iid ratio.} The cluster-robust (CR1) standard error divided by the one that treats cases as independent and identically distributed (iid). Above 1, errors within a cluster move together; far below 1, item~1 asks for a check (\Cref{sec:simulation}).
 \end{itemize}
 \end{minipage}}
 \end{figure}
