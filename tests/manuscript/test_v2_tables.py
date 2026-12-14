@@ -161,7 +161,7 @@ def test_paired_tables_have_no_unchecked_rows() -> None:
 # ------------------------------------------------------------------ Table 5: 15-seed AUC of every model
 CASE = {
     "Month x station climatology": "CLIM",
-    "Random Forest (tuned)": "RF_2273",
+    "Random forest (tuned)": "RF_2273",
     "XGBoost (tuned, early stopping)": "XGB",
     "Standalone LSTM": "PureLSTM",
     "LSTM+QNN (24 quantum parameters)": "LSTM_QNN",
@@ -228,7 +228,7 @@ def test_teacher_table() -> None:
 
 # ------------------------------------------------------------------ Table 9: Brier and calibration
 BRIER = {
-    "Random Forest": ("RF", "RF_2273"),
+    "Random forest": ("RF", "RF_2273"),
     "XGBoost": ("XGB", "XGB"),
     "Standalone LSTM": ("PureLSTM", "PureLSTM"),
     "Linear-4D control": ("CTRL_LINEAR4D", "CTRL_LINEAR4D"),
@@ -264,7 +264,7 @@ def test_brier_table() -> None:
 
 # ------------------------------------------------------------------ Table 10: within-station AUC
 WITHIN = {
-    "Random Forest": "RF",
+    "Random forest": "RF",
     "XGBoost": "XGB",
     "Standalone LSTM": "PureLSTM",
     "Linear-4D control": "CTRL_LINEAR4D",
@@ -399,8 +399,9 @@ def test_abstract_claims() -> None:
     assert not any(v["verdict"] == "resolved" for v in fam["interface"].values())
     assert not any(v["verdict"] == "resolved" and v["pooled"]["delta"] > 0 for v in A3["vs_climatology"].values())
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    for claim in ("19 yearly clusters", "quantum--classical precipitation benchmark"):
-        assert claim in abstract, claim
+    # 2026-12-12: "19 yearly clusters" and "ten-item" left the abstract (fewer figures); the body gives both
+    assert "quantum--classical precipitation benchmark" in abstract
+    assert "19 yearly clusters" not in abstract and "ten-item" not in abstract
     # numbers moved from the abstract to the body in the readability pass
     in_text(
         MAIN_TEXT,
@@ -408,8 +409,8 @@ def test_abstract_claims() -> None:
         "this error limits the smallest detectable difference between two models to 0.010--0.027 in pooled AUC",
         "much of the single-model standard error of about $0.024$ cancels",
         "4-qubit variational circuit",
-        "covers at 0.935--0.975",
-        "With a prevalence dipole between stations, it covers as little as 0.845",
+        "every simulated regime (0.935--0.975)",
+        "down to 0.845, with a prevalence dipole",
     )
     words = re.sub(r"\$[^$]*\$", "X", abstract.split("\\bigskip")[0]).split()
     assert len(words) <= 300, len(words)  # MLST: "should not normally be more than 300 words"
@@ -468,7 +469,7 @@ def test_auc_correlations_in_text() -> None:
     text = MAIN_TEXT
     supp = SUPP_TEXT
     for claim in (  # per-pair values in S; M keeps the range and the comparison
-        "0.78 for Random Forest and \\texttt{LSTM+QNN}, 0.86 for Random Forest and the LSTM",
+        "0.78 for random forest and \\texttt{LSTM+QNN}, 0.86 for random forest and the LSTM",
         "0.91 for the two tree ensembles",
         "gives 0.045 and 0.036",
         "empirical MDEs of 0.046 and 0.035",

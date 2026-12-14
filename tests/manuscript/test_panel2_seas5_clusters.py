@@ -92,7 +92,7 @@ def test_panel2_cr2_mde_claims() -> None:
     in_text(
         MAIN_TEXT,
         "For six of the seven comparisons, the observed MDEs were 0.019--0.035, "
-        "and that of the Fourier-2 contrast was 0.006.",
+        "and that of the Fourier-2 comparison was 0.006.",
         "the actual CR2 MDEs were 1.36--1.67 times larger",
     )
     in_text(SUPP_TEXT, "only that of \\texttt{Fourier-2} against the hybrid (0.006)")  # in S
@@ -152,7 +152,7 @@ def test_reference_table() -> None:
     ref, inc = E53["seas5"]["reference"], E53["seas5"]["increment"]
     rows = {k: v for k, v in table_rows(SUPP, "tab:seas5").items() if k != "Comparison"}
     clim = {
-        "Random Forest - climatology": "RF-CLIM",
+        "Random forest - climatology": "RF-CLIM",
         "XGBoost - climatology": "XGB-CLIM",
         "Standalone LSTM - climatology": "PureLSTM-CLIM",
         "Linear-4D control - climatology": "CTRL_LINEAR4D-CLIM",
@@ -176,7 +176,7 @@ def test_reference_table() -> None:
     for L in (2, 1):
         sea = {
             f"SEAS5 - climatology (L{L})": f"SEAS5_QM_L{L}-CLIM",
-            f"Random Forest - SEAS5 (L{L})": f"RF_2273-SEAS5_QM_L{L}",
+            f"Random forest - SEAS5 (L{L})": f"RF_2273-SEAS5_QM_L{L}",
             f"LSTM+QNN - SEAS5 (L{L})": f"LSTM_QNN-SEAS5_QM_L{L}",
         }
         _check_rows(
@@ -193,10 +193,10 @@ def test_reference_table() -> None:
                 (ref[k]["mde_cr2"], 3),
             ],
         )
-    names = {
-        "Random Forest": "RF_2273",
+    names = {  # mid-label in "Increment ... (L2)": generic methods in lowercase
+        "random forest": "RF_2273",
         "XGBoost": "XGB",
-        "Standalone LSTM": "PureLSTM",
+        "standalone LSTM": "PureLSTM",
         "Linear-4D control": "CTRL_LINEAR4D",
         "LSTM+QNN": "LSTM_QNN",
     }
@@ -286,9 +286,9 @@ def test_causal_primary_families() -> None:
     assert max(deltas) < 0.0025  # "changes their test AUC by at most 0.002"
     in_text(
         SUPP_TEXT,
-        "Random Forest against the LSTM is no longer resolved, and Random Forest against \\texttt{LSTM+QNN} becomes "
+        "random forest against the LSTM is no longer resolved, and random forest against \\texttt{LSTM+QNN} becomes "
         "resolved after the Holm correction",
-        "the causal $p$-values of Random Forest against \\texttt{LSTM+QNN} are 0.020 and 0.076 on the common rows",
+        "the causal $p$-values of random forest against \\texttt{LSTM+QNN} are 0.020 and 0.076 on the common rows",
     )
     in_text(SUPP_TEXT, "\\label{tab:causal}")
     rx = f["causal_own_533"]["classical"]["RF-XGB"]

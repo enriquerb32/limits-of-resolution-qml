@@ -16,7 +16,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R3 = os.path.join(ROOT, 'results', 'refit_v3')
-NAME = {'RF': 'Random Forest', 'XGB': 'XGBoost', 'PureLSTM': 'Standalone LSTM', 'LSTM_QNN': 'LSTM+QNN',
+NAME = {'RF': 'Random forest', 'XGB': 'XGBoost', 'PureLSTM': 'Standalone LSTM', 'LSTM_QNN': 'LSTM+QNN',
         'QTL_FIXED': 'LSTM+QTL', 'CTRL_LINEAR4D': 'Linear-4D', 'FOURIER1': 'Fourier-1', 'FOURIER2': 'Fourier-2',
         'FOURIER3': 'Fourier-3', 'FOURIER4': 'Fourier-4', 'FOURIER_FULL1': 'Full Fourier-1',
         'FOURIER_FULL2': 'Full Fourier-2', 'FOURIER_FULL4': 'Full Fourier-4', 'FROZEN_RANDOM': 'Frozen random circuit',

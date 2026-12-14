@@ -22,18 +22,21 @@ def test_example_runs(tmp_path, monkeypatch) -> None:
     with contextlib.redirect_stdout(out):
         exec(compile(code, "example", "exec"), {})
     lines = out.getvalue().strip().splitlines()
-    assert lines[0].startswith("RF - LSTM: AUC difference") and lines[1].startswith("resolved: ")
-    # the report (two lines), a blank line, a two-line title, two header lines, then one row per scenario
+    # 2026-12-14 review: Box 2 prints with benchres.report.summary and benchres.coverage_table (about ten lines)
+    assert lines[0].startswith("RF-LSTM: AUC difference") and lines[1].startswith("  resolved: ")
+    assert lines[2].startswith("  with seed variance: ")
+    # the summary (three lines), a blank line, a two-line title, two header lines, then one row per scenario
     # with the CR2 and DeLong coverage at the two true differences
-    assert len(lines) == 11 and lines[2] == "" and lines[3].startswith("Two simulated scorers")
-    assert lines[6].startswith("year effects")
-    assert [line[:24].strip() for line in lines[7:]] == [
+    assert len(lines) == 12 and lines[3] == "" and lines[4].startswith("Two simulated scorers")
+    assert lines[7].startswith("year effects")
+    assert [line[:25].strip() for line in lines[8:]] == [
         "none",
         "shift both scorers",
         "also favor one scorer",
         "differ between stations",
     ]
-    assert all(0.8 < float(x) <= 1.0 for line in lines[7:] for x in line.split()[-4:])
+    assert all(0.8 < float(x) <= 1.0 for line in lines[8:] for x in line.split()[-4:])
+    assert len([s for s in code.strip().splitlines() if s.strip() and not s.lstrip().startswith("#")]) <= 10
 
 
 def test_printed_output_is_that_of_the_refit(tmp_path, monkeypatch) -> None:
@@ -43,7 +46,9 @@ def test_printed_output_is_that_of_the_refit(tmp_path, monkeypatch) -> None:
 
     from _archive import ROOT
 
-    assert "\\path{scripts/make_box_scores.py}" in MAIN_TEXT
+    # 2026-12-14 review: file paths left the main text; the README maps Box 2 to its script
+    assert "make_box_scores.py" not in MAIN_TEXT
+    assert "`scripts/make_box_scores.py`" in (ROOT / "README.md").read_text(encoding="utf-8")
     spec = importlib.util.spec_from_file_location("make_box_scores", ROOT / "scripts" / "make_box_scores.py")
     make = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(make)

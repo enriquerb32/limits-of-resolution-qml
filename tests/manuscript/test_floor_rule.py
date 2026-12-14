@@ -30,13 +30,22 @@ def test_floor_trigger() -> None:
         "replaces the CR2 standard error with the DeLong one (the \\emph{DeLong floor}). The floor is a "
         "diagnostic, not a decision rule or a validated replacement. A low ratio can be legitimate, and "
         "DeLong can also underestimate under dependence",
-        "beside the independent-case one; if its standard error is far smaller, recheck with the larger, as a check only",
     )
+    # 2026-12-12 (statistics review): the floor left protocol item 1 and is a sensitivity check that never resolves
+    item1 = MAIN_TEXT.split("1 & Fix the question and the interval &")[1].split("\\\\")[0]
+    assert "recheck" not in item1 and "floor" not in item1 and "ratio" not in item1
+    # 2026-12-14 review: the floor left the main text (it confused readers: why return to DeLong?); the main text
+    # names the sign-flip test, which needs no variance estimate, and the floor stays in S as a diagnostic
+    assert "DeLong floor" not in MAIN_TEXT.split("\\section*{Author Contributions}")[0]
+    assert "In the precipitation benchmark it reaches the same decisions as CR2 (\\Cref{S-app:sign_flip})" in MAIN_TEXT
     eupp = load("local_exp80_eupp_analysis.json")["floor_threshold"]
     assert (round(eupp["pooled"], 3), round(eupp["within"], 3)) == (0.825, 0.820)  # the EUPPBench design's own values
-    protocol = (ROOT / "docs" / "protocol.md").read_text(encoding="utf-8")
-    assert "a\n   ratio of 0.71 or less, the 5th percentile of the ratio in simulations" in protocol
-    assert "This is a diagnostic, not a validated\n   replacement:" in protocol
+    protocol = " ".join((ROOT / "docs" / "protocol.md").read_text(encoding="utf-8").split())
+    checks = protocol.split("## Checks that never resolve a difference")[1]
+    assert "a cluster/iid ratio of 0.71 or less, the 5th percentile of the ratio in simulations" in checks
+    assert "This is a diagnostic, not a validated replacement:" in checks
+    item1_md = protocol.split("1. **Say what is estimated")[1].split("2. **Report how small")[0]
+    assert "0.71" not in item1_md
     in_text(
         SUPP_TEXT,
         "0.708 in 20{,}000 replications. The median is 0.975, and the 1st and 10th percentiles are 0.61 and 0.76",
@@ -85,7 +94,7 @@ def test_floor_on_the_archived_contrasts() -> None:
         SUPP_TEXT,
         "A Brier-specific trigger would be computed in the same way",
         "another test set needs its own calibration",
-        "a trigger of 0.75 would also floor that contrast ($p=0.107$)",
+        "a trigger of 0.75 would also floor that comparison ($p=0.107$)",
         "($p$ from 0.110 to 0.224; not resolved either way)",
     )
 
@@ -97,7 +106,7 @@ def test_floor_on_the_refit() -> None:
     assert trig == [("QTL_FIXED-CLIM", "within")]
     w = rows["QTL_FIXED-CLIM"]["within"]
     assert round(w["ratio_cr1_iid"], 2) == 0.70 and round(w["p_floored"], 3) == 0.040 and w["p_floored"] < 0.05
-    in_text(SUPP_TEXT, "(ratio 0.70). That contrast remains resolved with the floor ($p=0.040$)")
+    in_text(SUPP_TEXT, "(ratio 0.70). That comparison remains resolved with the floor ($p=0.040$)")
     # the ratio of RF - LSTM is no longer low in the refit
     assert round(A3["families"]["classical"]["RF-PureLSTM"]["pooled"]["ratio_cr1_iid"], 2) == 0.96
     in_text(MAIN_TEXT, "its cluster/iid ratio moved from 0.59, below the 1st percentile simulated with independent cases")
@@ -137,10 +146,18 @@ def test_claim_wording() -> None:
         "\\emph{protocol and its software}",
         "simulate the study's own test set and other numbers of clusters and rows",
         # the novelty claim names what the tools of Table 2 lack; the plan written blind is EUPPBench's only
-        "What is new is what existing tools lack (\\Cref{tab:software}): checking interval coverage on the study's own test design",
-        "correcting clustered AUC comparisons for few clusters",
+        # 2026-12-13: points to Sec. 2.2, so that Table 3 is first cited after Tables 1 and 2
+        # 2026-12-14 review: stated as an integration of standard tools plus what existing tools lack
+        "The protocol puts these tools into one reproducible workflow and adds what existing tools lack "
+        "(\\Cref{sec:related}): checking interval coverage on the study's own test design",
+        # 2026-12-12 (statistics review): the few-cluster correction is not claimed as new, since a cluster jackknife
+        # with a t reference (somersd) covers almost as well; see test_review_statistics.py
+        "validated influence values that let the within-station AUC be clustered by another grouping",
     )
-    assert "On published EUPPBench frost forecasts, under a plan deposited before any label was read" in abstract
+    assert (
+        "On published frost forecasts from the EUPPBench postprocessing benchmark, analyzed under a plan deposited "
+        "before any label was read" in abstract
+    )
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0].replace("\\\\ ", " ")
     assert (
         "Validated" not in title
@@ -156,12 +173,14 @@ def test_primary_floor_separation_and_scope() -> None:
     # the abstract cites the corrected design (deposited truth); the recorded v1 design stays in Sec. 4.3 and S
     assert "covered the true difference in as few as 51\\,\\% of test sets" in abstract
     # the abstract cites the differences inside the margin (Sec. 4.3), not the wrong signs of a near-null contrast
-    # 2026-12-08: the abstract keeps coverage and the effective sample size; the 42 % / 5 % stay in Sec. 4.3 (below)
-    assert "against 90--98\\,\\% for CR2 (nominal 95\\,\\%) in the main contrasts" in abstract
-    assert "the 10{,}282 test rows carried about as much information as 240--530 independent ones" in abstract
+    # 2026-12-12: the abstract keeps coverage only; the effective sample size (240--530) and the 42 % / 5 % stay in
+    # the body. "main comparisons": the fourth, diagnostic contrast covers at 0.884 (Sec. 4.3)
+    assert "against 90--98\\,\\% for CR2 in the main comparisons, at a nominal 95\\,\\%" in abstract
+    assert "240--530" not in abstract
+    in_text(MAIN_TEXT, "the 10{,}282 test rows carry about as much information as 240--530 independent ones")
     assert "21.5" not in abstract
     in_text(MAIN_TEXT, "CR2 resolved them in at most 5\\,\\% of test sets, DeLong in up to 42\\,\\%")
-    assert "semi-synthetic benchmark (real covariates, simulated labels)" in abstract
+    assert "semi-synthetic benchmark with known differences" in abstract
     assert "pre-deposited truth" not in MAIN_TEXT
     assert "94--99.8" not in abstract
     assert "41--63" not in MAIN_TEXT

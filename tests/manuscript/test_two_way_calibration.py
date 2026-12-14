@@ -47,5 +47,7 @@ def test_claims_in_text() -> None:
     assert (round(min(null)), round(max(null))) == (6, 8)
     in_text(SUPP_TEXT, "percentile interval covers at 0.922--0.943 on the two metrics", "covers at 0.950--0.964")
     in_text(SUPP_TEXT, "It is somewhat too narrow, like the year-block percentile bootstrap on which it builds")
-    assert "it is conservative when seeds make their own errors on individual cases" in MAIN_TEXT
+    assert "is conservative when seeds make their own errors on individual cases" in MAIN_TEXT
+    # 2026-12-14 review: the simulated coverage of CR2 + seeds is now in the main text too
+    assert "covered at 0.950--0.964 in simulations with 15 seeds and independent years" in MAIN_TEXT
     in_text(SUPP_TEXT, "rejects a null difference in 6--8\\,\\% of replications")

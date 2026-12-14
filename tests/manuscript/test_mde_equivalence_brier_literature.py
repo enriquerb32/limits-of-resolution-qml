@@ -64,11 +64,8 @@ def test_mde_ci_and_tost_in_text() -> None:
     assert (round(min(boot), 2), round(max(boot), 2)) == (0.45, 1.44)
     pw = m["RF-LSTM_QNN"]["power_at_mde_if_se_at_chi2_bounds"]
     assert (round(pw[0], 2), round(pw[1], 2)) == (0.44, 0.96)
-    in_text(
-        MAIN_TEXT,
-        "the power at the reported MDE would be 0.44 and 0.96",
-        "spans from $0.74\\times$ to $1.52\\times$ the point estimate",
-    )
+    # 2026-12-12: the main text keeps the factor of about two; the power at the bounds is in S only
+    in_text(MAIN_TEXT, "by a factor of about two (0.74--1.52 times the point estimate")
     in_text(SUPP_TEXT, "0.74--1.52 times the point MDE", "0.45--1.44 times the point MDE", "at the reported MDE would be 0.44 or 0.96")
     qnn = [v for k, v in E57["tost"].items() if k.endswith("LSTM_QNN")]
     assert (round(min(v["p_tost"] for v in qnn), 2), round(max(v["p_tost"] for v in qnn), 2)) == (0.11, 0.39)
@@ -100,10 +97,12 @@ def test_moved_tables_and_summary() -> None:
     assert not any("Exploratory" in s for s in status.values())
     assert status["Training the quantum circuit weights improves skill"] == "Not resolved"
     assert status["The quantum circuit contributes skill beyond classical interface controls"] == "Not claimed"
-    assert status["Random Forest above LSTM+QNN"] == "Metric-dependent (not resolved)"
+    assert status["Random forest above LSTM+QNN"] == "Metric-dependent (not resolved)"
+    # 2026-12-13 (Cassuto pass): the trained-models caveat is stated where it is defined (Sec. 3.3) and in the
+    # captions, no longer repeated in Sec. 6.2
     in_text(
         MAIN_TEXT,
-        "Verdicts concern the models as trained",
+        "Verdicts on the models as trained",
         "just below the 0.78--0.91 measured on the precipitation benchmark",
     )
     # the full protocol and the plan template live in the repository, cited from Table 1 and the supplement
@@ -338,7 +337,10 @@ def test_cancellation_simulation_claims() -> None:
         MAIN_TEXT,
         "CR2 undercovers when its standard error is small by chance (0.78--0.90 in simulated test sets with a "
         "cluster/iid ratio of 0.72 or less)",
-        "treats a ratio of 0.71 or less, the 5th percentile under independence on this design, as a warning",
+        # 2026-12-14 review: the DeLong floor left the main text, which names the sign-flip test as the check instead
+        "The warning threshold is the 5th percentile of the ratio simulated on the design with independent cases: "
+        "here 0.71",
+        "A sign-flip test on the yearly totals, which estimates no variance, therefore serves as a check$^\\dagger$",
         "not a decision rule or a validated replacement. A low ratio can be legitimate",
     )
     in_text(
@@ -359,12 +361,13 @@ def test_cancellation_simulation_claims() -> None:
 def test_protocol_as_main_contribution() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     assert (
-        "From stored predictions, labels and clusters, it computes small-sample cluster-robust (CR2) intervals"
-        in abstract
+        "From stored predictions, labels and clusters, \\texttt{benchres} computes small-sample cluster-robust (CR2) "
+        "intervals" in abstract
     )
+    # calibrate_design simulates AUC only, so the abstract says "its AUC intervals"
     assert (
-        "difference. Before any model is trained, it checks the coverage of AUC intervals under simulated forms of dependence "
-        "on the study's own test design" in abstract
+        "difference. Before any model is trained, it checks the coverage of its AUC intervals by simulating "
+        "the study's test design under assumed forms of dependence" in abstract
     )
     in_text(
         MAIN_TEXT,

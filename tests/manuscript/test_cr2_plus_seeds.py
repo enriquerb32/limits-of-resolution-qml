@@ -44,8 +44,8 @@ def test_claims() -> None:
         for v in cells.values()
     ]
     assert min(width) < 0 < max(width)  # each interval is the narrower one for some contrasts
-    in_text(MAIN_TEXT, "adding the seed variance to CR2 changes no verdict")
-    in_text(MAIN_TEXT, "Neither of the two contrasts is resolved on both metrics")
+    in_text(MAIN_TEXT, "adding the seed variance to CR2$^\\dagger$ changes no verdict")
+    in_text(MAIN_TEXT, "Neither of the two comparisons is resolved on both metrics")
 
 
 def test_procedure_verdicts() -> None:
@@ -69,4 +69,5 @@ def test_delong_table() -> None:
             first, c = lines[2 * i + j]
             assert first == (label if j == 0 else "")
             v = ROWS[key][m]
-            _check(_nums(c[1:]), [_p(v["p_delong"]), v["mde_delong"], v["mde_cr2"]], f"{label} {m}")
+            expected = [*v["ci_years_seeds"], v["ratio_cr1_iid"], _p(v["p_delong"]), v["mde_delong"], v["mde_cr2"]]
+            _check(_nums(c[1:]), expected, f"{label} {m}")

@@ -62,11 +62,18 @@ def test_claims() -> None:
     w4 = [r["coverage"]["4"] for r in hi]
     assert abs(min(w1) - 0.915) <= 0.0005 and abs(max(w1) - 0.917) <= 0.0005
     assert (round(min(w4), 3), round(max(w4), 3)) == (0.933, 0.942)
-    assert "mean lag-1 autocorrelation 0.11" in MAIN_TEXT
-    assert "CR2 with weekly clusters covers at 0.938--0.944" in MAIN_TEXT
-    assert "it covers at 0.915--0.917, and with four-week blocks at 0.933--0.942" in MAIN_TEXT
+    assert "the correlation between consecutive weeks averages 0.11" in MAIN_TEXT
+    # 2026-12-12 (one figure per claim): the weekly coverage at 0.11 is printed in S only (0.938--0.948 below)
+    # the white-noise band of 42 pairs of weeks, +-1.96/sqrt(42), is the uncertainty the main text gives
+    assert abs(1.96 / A["F1"]["pooled"]["n_pairs1"] ** 0.5 - A["ci1_white_noise"][1]) < 1e-3
+    assert "but measured on 45 weeks it is uncertain by about $\\pm0.3$" in MAIN_TEXT
+    # 2026-12-14 review: the four-week coverage now carries the item-3 reading of the verdicts
+    assert "Even at 0.4, CR2 covers at 0.915--0.917." in MAIN_TEXT
+    assert "with four-week blocks, which cover at 0.933--0.942, F1, F4 and F5 remain resolved before Holm" in MAIN_TEXT
     assert "At 0.11 and 0.2, weekly clusters cover at 0.938--0.948" in SUPP_ONLY_TEXT
     assert "At 0.4 they cover at 0.915--0.917, and four-week blocks at 0.933--0.942" in SUPP_ONLY_TEXT
     assert "AR(1) weeks (autocorrelation 0.5)" in MAIN_TEXT
     dev = SUPP_TEXT.split("\\label{tab:deviations}")[1].split("\\end{table}")[0]
-    assert "Dependence between weeks (\\Cref{tab:eupp_weeks}; \\path{exp90})" in dev
+    assert "Dependence between weeks (\\Cref{tab:eupp_weeks})" in dev
+    scripts = SUPP_TEXT.split("\\label{tab:scripts}")[1].split("\\end{table}")[0]
+    assert "exp90_eupp_week_dependence.py" in scripts

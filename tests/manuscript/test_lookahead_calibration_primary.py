@@ -81,7 +81,7 @@ def test_label_completeness_and_p60_set() -> None:
 def test_lookahead_table() -> None:
     rows = {k: v for k, v in table_rows(SUPP, "tab:lookahead").items() if k != "Model"}
     src = {
-        "Random Forest": A47["refit_trees"]["RF"],
+        "Random forest": A47["refit_trees"]["RF"],
         "XGBoost": A47["refit_trees"]["XGB"],
         "LSTM": A47["refit_neural"]["PureLSTM"],
         "LSTM+QNN": A47["refit_neural"]["LSTM_QNN"],
@@ -144,16 +144,25 @@ def test_primary_calibration_claims() -> None:
     dl = {n: [r["coverage"]["delong"] for r in C48["rows"] if r["scenario"] == n] for n in ("station_year", "dipole")}
     assert (round(100 * min(dl["station_year"])), round(100 * max(dl["station_year"]))) == (87, 92)
     assert min(dl["dipole"]) == pytest.approx(0.845, abs=5e-4)
-    in_text(MAIN_TEXT, "DeLong covers at 0.87--0.92 when weather affects stations differently")
+    # 2026-12-12 (one figure per claim): the main text keeps CR2's range, DeLong's minimum and the failing regime;
+    # DeLong's 0.87--0.92 is read from Figure 2; for the bootstrap only its worst false-positive rate stays in the text
+    assert (
+        "DeLong undercovers when weather affects stations differently from year to year (year$\\times$station effects) "
+        "and, down to 0.845, with a prevalence dipole" in MAIN_TEXT
+    )
     null_rej = [r["rejection"]["block_pct"] for r in C48["rows"] if r["delta"] == 0 and r["delta_true_mcse"] == 0]
-    assert (round(100 * min(null_rej)), round(100 * max(null_rej))) == (6, 13)  # "6--13 %"
-    in_text(MAIN_TEXT, "declares a difference in 6--13\\,\\% of simulated test sets in which there is none")
+    assert (round(100 * min(null_rej)), round(100 * max(null_rej))) == (6, 13)
+    assert (
+        "The percentile year-block bootstrap \\citep{field2007} declares a difference in up to 13\\,\\% of test sets "
+        "in which there is none" in MAIN_TEXT
+    )
     k19 = [r for r in C48["rows"] if r["mask"] in ("real", "m2", "m4")]
     assert round(max(r["p_ratio_le_0_59"] for r in k19), 3) == 0.012
     assert round(max(r["p_ratio_le_0_72"] for r in k19), 3) == 0.058
     df = {round(r["mean_df_bm"], 1) for r in C48["rows"] if r["mask"] == "real"}
     assert df == {15.9}
-    in_text(MAIN_TEXT, "covers at 0.935--0.975", "$\\nu=15.9$")
+    assert "CR2 stays close to nominal in every simulated regime (0.935--0.975)" in MAIN_TEXT
+    in_text(MAIN_TEXT, "$\\nu=15.9$")
     in_text(SUPP_TEXT, "In every setting with 19 years, at most 0.012 of replications have a ratio $\\le0.59$")  # in S
 
 

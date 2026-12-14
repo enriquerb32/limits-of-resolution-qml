@@ -95,20 +95,14 @@ def test_main_paired_table() -> None:
             assert first == (label if j == 0 else ""), (first, label)
             assert cells[0].strip() == metric
             m = v[metric]
-            expected = [
-                m["delta"],
-                *m["ci_cr2"],
-                _p(m["p_cr2"]),
-                *m["ci_years_seeds"],
-                m["ratio_cr1_iid"],
-                m["mde_cr2"],
-            ]
-            _check(_nums(cells[1:6]), expected, f"{label} {metric}")
+            # 2026-12-12: years x seeds interval and cluster/iid ratio moved to S (tab:paired_delong)
+            expected = [m["delta"], *m["ci_cr2"], _p(m["p_cr2"]), m["mde_cr2"]]
+            _check(_nums(cells[1:4]), expected, f"{label} {metric}")
             if j == 0:
-                assert cells[6].strip() == _verdict(v), (label, cells[6])  # before Holm
-                assert cells[7].strip() == _main_table_tag(key), (label, cells[7])  # after Holm
+                assert cells[4].strip() == _verdict(v), (label, cells[4])  # before Holm
+                assert cells[5].strip() == _main_table_tag(key), (label, cells[5])  # after Holm
             else:
-                assert cells[6].strip() == cells[7].strip() == "", (label, cells[6:])
+                assert cells[4].strip() == cells[5].strip() == "", (label, cells[4:])
     rf_xgb = ROWS["RF-XGB"]
     assert rf_xgb["pooled"]["resolved_holm"] and not rf_xgb["within"]["resolved_holm"]
     assert not any(ROWS[k].get("resolved_after_holm") for k in MAIN_PAIRS.values())
@@ -153,7 +147,7 @@ def test_supplement_models_table() -> None:
     qnn = A3["auc"]["LSTM_QNN"]["pooled"]
     names = {
         "Climatology": "CLIM",
-        "Random Forest": "RF",
+        "Random forest": "RF",
         "XGBoost": "XGB",
         "Standalone LSTM": "PureLSTM",
         "LSTM+QNN": "LSTM_QNN",
@@ -211,7 +205,8 @@ def test_supplement_search_table() -> None:
     qnn = load("refit_v3/final_LSTM_QNN.json")
     ep = [f["starts"][f["start_chosen"]]["epochs_run"] for f in qnn["fits"]]
     assert (min(ep), max(ep), qnn["setting"]["epochs"]) == (36, 62, 200)
-    in_text(MAIN_TEXT, "early stopping halted circuit training after 36--62 of the allowed 200 epochs")
+    # 2026-12-13: the main-text Limitations no longer repeat it (Sec. 7.1 keeps the epoch-range caveat); S3.2 states it
+    in_text(SUPP_TEXT, "and stopped after 36--62 epochs")
 
 
 def test_supplement_brier_table() -> None:
@@ -219,7 +214,7 @@ def test_supplement_brier_table() -> None:
     b = A3["brier"]
     _check(_nums(rows["Climatology"]), [A3["auc"]["CLIM"]["pooled"], b["clim_raw"], b["clim_platt"], 0], "clim")
     names = {
-        "Random Forest": "RF",
+        "Random forest": "RF",
         "XGBoost": "XGB",
         "Standalone LSTM": "PureLSTM",
         "Linear-4D": "CTRL_LINEAR4D",
@@ -257,7 +252,7 @@ def test_supplement_brier_table() -> None:
 def test_supplement_archived_comparison() -> None:
     rows = {k: v for k, v in table_rows(SUPP, "tab:refit_vs_archived").items() if k not in ("Model", "Difference")}
     names = {
-        "Random Forest": "RF",
+        "Random forest": "RF",
         "XGBoost": "XGB",
         "Standalone LSTM": "PureLSTM",
         "LSTM+QNN": "LSTM_QNN",
@@ -332,7 +327,7 @@ def test_teacher_table() -> None:
         "\\texttt{Fourier-2} is resolved above the circuit in 5 configurations, \\texttt{Full Fourier-4} in 5, and "
         "\\texttt{Full Fourier-1} in all 10",
         "No head recovered 90\\,\\% of the oracle's margin for any teacher",
-        "never above a Fourier control. The planted signals therefore cannot serve as a positive control",
+        "it was never resolved above a Fourier control, so these signals cannot serve as a positive control",
     )
     in_text(SUPP_TEXT, "None of the 50 head--configuration pairs met the criterion")
 
@@ -352,7 +347,7 @@ def test_running_text_numbers() -> None:
     assert (round(100 * min(blk), 1), round(100 * max(blk), 1)) == (1.7, 22.2)
     in_text(
         MAIN_TEXT,
-        "the seed share is 2\\,\\% for Random Forest and 12--27\\,\\% for the other models, depending on how the "
+        "the seed share is 2\\,\\% for random forest and 12--27\\,\\% for the other models, depending on how the "
         "sampling error is estimated",
         "\\textbf{15.8\\,\\%} / 12.1\\,\\%",
         "\\textbf{27.2\\,\\%} / 22.2\\,\\%",
@@ -405,6 +400,13 @@ def test_running_text_numbers() -> None:
         round(-min(v["within"]["delta"] for v in others), 3),
     ) == (0.026, 0.041)
     in_text(MAIN_TEXT, "All other learned models trail by 0.018--0.029 pooled and 0.026--0.041 within")
+    # 2026-12-12: the main text gives the evidence for 'no learned model above the climatology' itself
+    assert len(clim) == 6 and all(v[m]["delta"] < 0 for v in clim.values() for m in ("pooled", "within"))
+    assert round(-clim["RF-CLIM"]["pooled"]["delta"], 3) == 0.002
+    assert (
+        "The six models compared with it all score lower on both metrics, random forest by 0.002 pooled and the "
+        "others by 0.018--0.029" in MAIN_TEXT
+    )
     loss = [A3["auc"][m]["pooled"] - A3["auc"][m]["within"] for m in A3["auc"] if m != "CLIM"]
     assert (round(min(loss), 3), round(max(loss), 3)) == (0.020, 0.030)
     in_text(MAIN_TEXT, "of every learned model is 0.020--0.030 lower than its pooled AUC")
@@ -436,8 +438,8 @@ def test_joint_holm_sensitivity() -> None:
     )
     in_text(
         SUPP_TEXT,
-        "The smallest joint $p$-values are 0.020 for Random Forest against XGBoost (first Holm "
-        "threshold 0.017) and 0.063 for Random Forest against \\texttt{LSTM+QNN}. In the interface family, the "
+        "The smallest joint $p$-values are 0.020 for random forest against XGBoost (first Holm "
+        "threshold 0.017) and 0.063 for random forest against \\texttt{LSTM+QNN}. In the interface family, the "
         "smallest is 0.116 (Full Fourier-1 against the circuit; threshold 0.006)",
     )
 
@@ -462,7 +464,8 @@ def test_corrected_interpretations() -> None:
         assert gone not in MAIN_TEXT, gone
     in_text(
         MAIN_TEXT,
-        "resolved below \\texttt{Full Fourier-1} in all ten configurations and never above a Fourier control",
+        # 2026-12-12: 'below Full Fourier-1 in all ten configurations' is printed in S only ('in all 10', above)
+        "it was never resolved above a Fourier control",
         "As trained: resolved before Holm only. Procedure: not resolved",
     )
     w = [v["within"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
@@ -474,7 +477,7 @@ def test_corrected_interpretations() -> None:
     vc = {k: [v[k]["mde_cr2"] for v in A3["vs_climatology"].values()] for k in ("pooled", "within")}
     ranges = [round(f(vc[k]), 3) for k in ("pooled", "within") for f in (min, max)]
     assert ranges == [0.032, 0.043, 0.038, 0.059]
-    assert "no learned model was resolved above a climatological reference" in abstract
+    assert "no learned model was resolved above climatology" in abstract
     in_text(MAIN_TEXT, "0.032--0.043 AUC pooled and 0.038--0.059 within stations")
     adv = {k: -min(v[k]["ci_cr2"][0] for v in A3["families"]["interface"].values()) for k in ("pooled", "within")}
     assert (round(adv["pooled"], 3), round(adv["within"], 3)) == (0.015, 0.021)
@@ -509,7 +512,9 @@ def test_refit_manifest_matches_files() -> None:
 def test_multiplicity_contrast_with_eupp_plan() -> None:
     """The precipitation plan used per-metric Holm (refit section); the opening contrasts it with the EUPPBench plan."""
     refit = MAIN_TEXT.split("\\label{sec:architectures}")[1].split("\\label{sec:budget}")[0]
-    assert "The plan applied Holm to each metric separately" in refit and "not confirmatory" in refit
+    # 2026-12-14 review: the deposited per-metric rule is presented as the confirmatory one, the joint test as later
+    assert "The deposited plan applied Holm to each metric separately" in refit and "not confirmatory" in refit
+    assert "under that rule, the confirmatory one here, no comparison is resolved" in refit
     opening = MAIN_TEXT.split("\\label{sec:casestudy}")[1].split("\\label{sec:data}")[0]
     assert "non-confirmatory demonstration" in opening
     assert "whose decision rule was deposited before any label was read, is the prespecified one" in opening

@@ -3,9 +3,10 @@
 make_forest_v3.py - forest plot of the paired comparisons of refit v3, both co-primary metrics side by side
 =========================================================================================================
 Reads results/refit_v3/analysis.json (exp68_refit_v3_analysis.py; no recomputation, so the figure matches the tables).
-For each pair: the primary 95 % interval (CR2, Bell-McCaffrey df, calendar-year clusters), the DeLong interval
-(delta +/- 1.96 SE_iid) and the years x seeds bootstrap interval, for the pooled AUC (left) and the within-station AUC
-(right). A pair is marked as resolved only when both CR2 intervals exclude zero with the same sign (plan v3, section 3).
+For each pair: the primary 95 % interval (CR2, Bell-McCaffrey df, calendar-year clusters) and the DeLong interval
+(delta +/- 1.96 SE_iid), for the pooled AUC (left) and the within-station AUC (right). The years x seeds bootstrap
+interval of the plan, which the simulations found somewhat too narrow, is no longer drawn (2026-12-14 review); it is in
+the supplement (tab:paired_delong, tab:refit_interface). A pair is marked as resolved only when both CR2 intervals exclude zero with the same sign (plan v3, section 3).
 Shaded: the equivalence margin of the plan, +/-0.01 AUC. The MDE is not drawn: it is not a threshold for a difference.
 
   python scripts/make_forest_v3.py          # -> paper/figs/fig_forest.pdf and .png
@@ -38,15 +39,14 @@ ROWS = [  # (group, label A - B, section of analysis.json, key)
     ('Trained against frozen circuit', 'LSTM+QNN - frozen random', 'secondary', 'LSTM_QNN-FROZEN_RANDOM'),
     ('Trained against frozen circuit', 'LSTM+QNN - frozen zero', 'secondary', 'LSTM_QNN-FROZEN_IDENTITY'),
 ]
-PROC = [('CR2, Bell–McCaffrey df (primary)', '#2a78d6', 's'), ('DeLong (independence)', '#8a8985', 'o'),
-        ('Years × seeds bootstrap', '#c26a1b', '^')]
+PROC = [('CR2, Bell–McCaffrey df (primary)', '#2a78d6', 's'), ('DeLong (independence)', '#8a8985', 'o')]
 INK, MUTED, GRID = '#0b0b0b', '#52514e', '#e4e3df'
 MARGIN, BAND = 0.01, '#f6ead2'
 
 
 def intervals(m):
     d, se = m['delta'], m['se_iid']
-    return d, [m['ci_cr2'], [d - 1.959964 * se, d + 1.959964 * se], m['ci_years_seeds']]
+    return d, [m['ci_cr2'], [d - 1.959964 * se, d + 1.959964 * se]]
 
 
 def main():
@@ -77,7 +77,7 @@ def main():
         for yy, v in pos:
             d, cis = intervals(v[metric])
             for j, ((_, col, mk), ci) in enumerate(zip(PROC, cis)):
-                off, prim = (1 - j) * 0.27, j == 0
+                off, prim = (0.5 - j) * 0.3, j == 0
                 ax.plot(ci, [yy + off] * 2, color=col, lw=2.8 if prim else 1.4, solid_capstyle='round', zorder=5 - j)
                 ax.plot(d, yy + off, marker=mk, ms=5.2 if prim else 4.6, color=col, mec='#fcfcfb', mew=0.7, zorder=6 - j)
         ax.set_title(title, fontsize=10.5, color=INK)
@@ -97,7 +97,7 @@ def main():
     axes[0].set_ylim(y + 0.4, 0.6)
     handles = [plt.Line2D([], [], color=c, lw=2, marker=m, ms=4.5, mec='#fcfcfb') for _, c, m in PROC]
     handles.append(plt.Rectangle((0, 0), 1, 1, fc=BAND, ec=MUTED, lw=0.6, ls=(0, (3, 2))))
-    fig.legend(handles, [p[0] for p in PROC] + ['Margin ±0.01'], loc='lower center', bbox_to_anchor=(0.52, 1.0), ncol=2, frameon=False,
+    fig.legend(handles, [p[0] for p in PROC] + ['Margin ±0.01'], loc='lower center', bbox_to_anchor=(0.52, 1.0), ncol=3, frameon=False,
                fontsize=9.5, handlelength=2.2)
     fig.tight_layout()
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)

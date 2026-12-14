@@ -60,7 +60,7 @@ def test_jackknife_and_wild_in_text() -> None:
     in_text(
         MAIN_TEXT,
         "was thus more conservative than CR2: it picked the wrong sign in at most 1.2\\,\\% of test sets against 1.9\\,\\%, but resolved fewer differences",
-        "Neither the jackknife nor the wild cluster bootstrap lifted the lowest coverage much above 0.90",
+        "Neither the jackknife nor the wild cluster bootstrap \\citep{webb2023} lifted the lowest coverage much above 0.90",
         # Sec. 3.2: why CR2 rather than the jackknife (the package exports both)
         "its Bell--McCaffrey degrees of freedom allow for unequal cluster sizes ($\\nu=15.9$ rather than $K-1=18$",
         "\\texttt{benchres} provides both",
@@ -90,8 +90,8 @@ def test_numbers_in_text() -> None:
         MAIN_TEXT,
         "CR1 with a normal reference covered at 0.872--0.955, below CR2",
         "CR1-$z$ covered at 0.872--0.955 and picked the wrong sign in up to 3.5\\,\\% of test sets",
-        "This comparison is not in the deposited record; we added it after the analysis",
-        "added after the analysis, not in the deposited record",
+        "We added CR1 with $z=1.96$ and CR1 with $t_{K-1}$$^\\dagger$.",  # dagger: not in the record (Table S6)
+        "Replay of the external test sets with CR1 and a normal reference",
         "the small-sample correction adds 2--3 points of coverage and nearly halves the worst rate of wrong signs",
     )
     # D1: N / ratio^2 on the full real test set (10,282 rows, ratio 4.4-6.6)
@@ -101,11 +101,11 @@ def test_numbers_in_text() -> None:
     # real labels: the verdict changes between DeLong and CR2 (main text summarizes the supplement)
     in_text(
         SUPP_TEXT,
-        "Random Forest scores $+0.017$ AUC above logistic regression (DeLong $[+0.012,+0.021]$, CR2 "
+        "Random forest scores $+0.017$ AUC above logistic regression (DeLong $[+0.012,+0.021]$, CR2 "
         "$[-0.016,+0.049]$), $+0.007$ above the multilayer perceptron ($[+0.004,+0.010]$, $[-0.009,+0.023]$) and "
         "$+0.002$ above XGBoost ($[-0.001,+0.005]$, $[-0.011,+0.015]$): DeLong resolves two of the three, CR2 none.",
     )
-    # the three printed contrasts are Random Forest minus each model; exp53 stores MLP-RF and XGB-RF, so flip them
+    # the three printed contrasts are random forest minus each model; exp53 stores MLP-RF and XGB-RF, so flip them
     cs = json.loads((RES / "local_exp53_external_benchmark.json").read_text())["contrasts_all_test"]
     printed = {
         "RF-LR": (0.017, (0.012, 0.021), (-0.016, 0.049)),
@@ -118,7 +118,7 @@ def test_numbers_in_text() -> None:
         assert round(s * cs[k]["delta"], 3) == d and lo_hi(cs[k]["ci_delong"]) == dl and lo_hi(cs[k]["ci_cr2"]) == cr, k
     in_text(
         MAIN_TEXT,
-        "On those labels, DeLong resolves two of the three contrasts, Random Forest above logistic regression "
+        "On those labels, DeLong resolves two of the three comparisons, random forest above logistic regression "
         "($+0.017$) and above the multilayer perceptron ($+0.007$), whereas CR2 resolves none",
     )
     real = json.loads((RES / "local_exp53_external_benchmark.json").read_text())["contrasts_all_test"]

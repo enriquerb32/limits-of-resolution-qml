@@ -49,7 +49,10 @@ def test_claims() -> None:
     assert "largest difference between their $p$-values is 0.013" in SUPP_TEXT  # moved to S4.2 in the restructuring
     floored = R["contrasts"]["RF-XGB"]["within"]["p_always_floored"]
     assert round(floored, 3) == 0.051
-    assert "its within-station $p$-value would be 0.051" in MAIN_TEXT
+    # 2026-12-14 review: 0.051 is CR2 with its SE floored at the DeLong one (the DeLong test gives 0.035); it left the
+    # main text with the floor, and S says what it is
+    assert "With its standard error floored at the DeLong one, its within-station $p$-value would be 0.051" in SUPP_TEXT
+    assert "0.051" not in MAIN_TEXT.split("\\section*{Author Contributions}")[0]
     assert "($p$ from 0.020 to 0.051)" in SUPP_TEXT
     nt = R["normal_theory"]
     assert round(nt["nu"], 1) == 15.9 and round(nt["q05_se_ratio"], 2) == 0.70
@@ -71,7 +74,7 @@ def test_jackknife_claims() -> None:
     diff = max(abs(v[m]["p_jackknife"] - v[m]["p_cr2"]) for v in JK["contrasts"].values() for m in ("pooled", "within"))
     assert round(diff, 3) == 0.006
     assert "It changes no decision at the 5\\,\\% level, and its $p$-values differ from those of CR2 by at most 0.006" in SUPP_TEXT
-    assert "Delete-one-year jackknife for the declared contrasts" in SUPP_TEXT.split("\\label{tab:deviations}")[1]
+    assert "Delete-one-year jackknife for the declared comparisons" in SUPP_TEXT.split("\\label{tab:deviations}")[1]
 
 
 def test_every_unplanned_analysis_is_listed() -> None:

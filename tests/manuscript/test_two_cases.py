@@ -69,10 +69,19 @@ def test_verdicts() -> None:
     assert len(contrasts) == sum(len(f) for f in REFIT["families"].values())
 
     def robust(row: str) -> bool:
-        """Resolved after Holm under the plan and under every score, cluster and season of tab:eupp_sens."""
+        """Resolved after Holm under the plan and under every score, cluster and season of tab:eupp_sens: each cell
+        prints the verdict before Holm and the Holm-adjusted p-value, and R with p < 0.05 is resolved after Holm."""
         cells = row.split("\\\\")[0].split(" & ")[1:]
-        return all(c.split()[0].replace("$^{n}$", "") == "R" for c in cells)
 
-    e, p = _cells("Robust to every sensitivity check")
+        def after_holm(cell: str) -> bool:
+            label, p = cell.split()
+            return label == "R" and (p == "$<$0.001" or float(p) < 0.05)
+
+        return all(after_holm(c) for c in cells)
+
+    # 2026-12-13: the row names tab:eupp_sens, whose variants score both methods alike (S9 has one that does not)
+    key = next(k for k in ROWS if k.startswith("Robust to every sensitivity check"))
+    assert "tab:eupp_sens" in key
+    e, p = _cells(key)
     assert e[0].value == sum(robust(r) for r in eupp_tables.sensitivity(EUPP))
-    assert ROWS["Robust to every sensitivity check"][1].strip() == "--"
+    assert ROWS[key][1].strip() == "--"

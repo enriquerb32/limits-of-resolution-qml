@@ -97,9 +97,11 @@ def test_claims_in_main_text() -> None:
     assert (round(100 * min(r["share_1"] for r in rest)), round(100 * max(r["share_1"] for r in rest))) == (57, 96)
     assert (round(100 * min(r["share_S"] for r in rest)), round(100 * max(r["share_S"] for r in rest))) == (8, 60)
     assert R["paired"]["FOURIER_FULL4-LSTM_QNN"]["pooled"]["v_shared_floored"]
-    assert "the seed share is 2\\,\\% for Random Forest and 12--27\\,\\% for the other models" in MAIN_TEXT
+    assert "the seed share is 2\\,\\% for random forest and 12--27\\,\\% for the other models" in MAIN_TEXT
     assert "the seeds account for 57--96\\,\\% of the variance of the difference in pooled AUC" in MAIN_TEXT
-    assert "Averaging 15 seeds lowers this to 8--60\\,\\%" in MAIN_TEXT
+    # 2026-12-14 review: Full Fourier-4 (all of the variance, shared error floored at 0) is named in the same sentence
+    assert "and for all of it against \\texttt{Full Fourier-4}" in MAIN_TEXT
+    assert "Averaging 15 seeds lowers the share to 8--60\\,\\% in the other comparisons" in MAIN_TEXT
     assert "Against \\texttt{Full Fourier-4}, no shared sampling error is detectable" in MAIN_TEXT
 
 
@@ -113,4 +115,4 @@ def test_cr2_plus_seeds_is_conservative() -> None:
         for m in ("pooled", "within"):
             assert c[m]["ci_used"] == E75[key][m]["ci_cr2_seeds"]
     assert "the overlap widens it by 0.2--36\\,\\%" in SUPP_ONLY_TEXT
-    assert "Random Forest against XGBoost and Fourier-4 against \\texttt{LSTM+QNN}, both within stations" in SUPP_ONLY_TEXT
+    assert "random forest against XGBoost and Fourier-4 against \\texttt{LSTM+QNN}, both within stations" in SUPP_ONLY_TEXT

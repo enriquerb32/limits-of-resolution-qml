@@ -39,10 +39,14 @@ def test_table() -> None:
             assert len(printed) == len(e), (f, cell)
             assert all(n.matches(v) for n, v in zip(printed, e, strict=True)), (f, cell, e)
         k = C[f]
-        assert len(cells) == 7, f
+        assert len(cells) == 8, f
+        # Brier difference with its unadjusted CR2 interval (the planned secondary metric; Table S36 until 2026-12-13)
+        assert cells[7] == tables.brier_cells(R)[f], f
+        b = R["brier"][f]
+        assert all(n.matches(v) for n, v in zip(numbers(cells[7]), [b["delta"], *b["ci"]], strict=True)), f
         assert cells[4] == ("R" if c["delong_both"] else "--"), f  # DeLong column: resolves all five
-        assert cells[5].replace("$^{\\ast}$", "") == VERDICT[k["verdict"]], f  # before Holm
-        assert ("ast" in cells[5]) == k["score_dependent"], f
+        # before Holm; three labels only (2026-12-12): score dependence is in tab:eupp_sens, not marked here
+        assert cells[5] == VERDICT[k["verdict"]], f
         assert cells[6] == ("R" if c["resolved_after_holm"] else "--"), f  # after Holm
         assert k["blocks"]["2 weeks"]["verdict"] == k["verdict"], f  # unchanged with two-week clusters (Table S33)
 
@@ -78,15 +82,35 @@ def test_claims() -> None:
 
 
 def test_supplement_tables() -> None:
-    text = SUPP_TEXT.replace("\r\n", "\n")
+    # tab:eupp_sens moved to the main text on 2026-12-12 (evidence of the abstract's 'kept its verdict in every
+    # sensitivity variant'); the other EUPPBench tables stay in the supplement
+    in_main = {"tab:eupp_sens"}
     for label, rows in tables.blocks().items():
+        text = (MAIN_TEXT if label in in_main else SUPP_TEXT).replace("\r\n", "\n")
+        assert f"\\label{{{label}}}" not in (SUPP_TEXT if label in in_main else MAIN_TEXT), label
         body = text.split(f"\\label{{{label}}}")[1].split("\\midrule")[1].split("\\bottomrule")[0]
         assert body.strip("\n").splitlines() == rows, label
 
 
 def test_supplement_claims() -> None:
-    v = {f: tables.sensitivity(R)[i] for i, f in enumerate(C)}
-    assert v["F5"].count("R ") == 7 and "MD" not in v["F5"] and "(R)" not in v["F5"]
+    # tab:eupp_sens prints the verdict before Holm and the Holm-adjusted p-value; the caption's reading rule
+    # (resolved after Holm = R with p < 0.05) must hold in every cell, and F5 is resolved after Holm in all seven
+    variants = tables._variants(R)
+    for v in variants:
+        for c in v.values():
+            assert c["resolved_after_holm"] == (c["verdict"] == "resolved" and c["p_holm_joint"] < 0.05)
+    assert all(v["F5"]["resolved_after_holm"] for v in variants) and len(variants) == 7
+    cap = MAIN_TEXT.split("\\label{tab:eupp_sens}")[0].rsplit("\\caption{", 1)[1]
+    assert "A comparison is resolved after Holm when its verdict is R and its adjusted $p$-value is below 0.05." in cap
+    # equivalence, formerly a superscript n on the label, is stated once per caption
+    sens, sec = tables.not_equivalent(R)
+    assert sens == [(2, "F1")] and sec == ["EMOS $-$ RAW"]  # column 2: the share score
+    # 2026-12-13 (Cassuto pass): the caption says what the table shows; the reading notes sit below the table
+    note = MAIN_TEXT.split("\\label{tab:eupp_sens}")[1].split("\\end{table}")[0]
+    assert "Every comparison is equivalent within $\\pm0.01$ AUC in every variant except F1 with the share score." in note
+    cap2 = SUPP_TEXT.split("\\label{tab:eupp_secondary}")[0].rsplit("\\caption{", 1)[1]
+    assert "All are equivalent within $\\pm0.01$ AUC except EMOS $-$ RAW." in cap2
+    assert "(R)" not in SUPP_TEXT and "$^{n}$" not in SUPP_TEXT
     cr1 = [c[m]["ratio_cr1_iid"] for c in R["family"].values() for m in ("pooled", "within")]
     assert (round(min(cr1), 2), round(max(cr1), 2)) == (1.81, 2.69)
     thr = R["floor_threshold"]
@@ -100,8 +124,8 @@ def test_supplement_claims() -> None:
         round(p["P1"]["value"], 2) == 2.31 and round(p["P2"]["value"], 4) == 0.0020 and p["P4"]["value"] == ["F2", "F3"]
     )
     assert (
-        "the independent-case test declared all five planned differences on both metrics; the protocol resolved three, and only one of "
-        "the three kept its verdict with every score used to rank the ensemble forecasts"
+        "the independence-based test declared all five planned differences; the protocol resolved three, and only one "
+        "remained resolved in every sensitivity analysis"
         in MAIN_TEXT
         and sum(c["resolved_after_holm"] for c in R["family"].values()) == 3
         and all(c["delong_both"] for c in R["family"].values())
@@ -129,7 +153,8 @@ def test_resolved_directions_pass_bonferroni() -> None:
     assert all(c["p_joint"] < 0.05 / len(R["family"]) for c in resolved.values())
     assert round(max(c["p_joint"] for c in resolved.values()), 4) == 0.0071
     assert "The deposited rule applies Holm to the joint $p$-value" in MAIN_TEXT
-    assert "(joint $p\\le0.0071<0.05/5$)" in MAIN_TEXT
+    # 2026-12-14 review: the Bonferroni check moved to S, to make room for the item-3 and margin sentences
+    assert "(joint $p\\le0.0071<0.05/5$)" in SUPP_TEXT and "Bonferroni" not in MAIN_TEXT
 
 
 def test_frost_base_rate_and_untested_low_rates() -> None:
@@ -137,7 +162,9 @@ def test_frost_base_rate_and_untested_low_rates() -> None:
     assert round(100 * R["positives"] / R["n"], 1) == 22.8
     assert "35{,}935 cases (22.8\\,\\% with frost)" in MAIN_TEXT
     # low base rates and clusters without positives were simulated after the results (exp91, test_extended_grid.py)
-    assert "with base rates of 5--10\\,\\%, with a fifth of the clusters lacking positives" in MAIN_TEXT
+    # 2026-12-12: the numbers moved to S (Table S19b); the main text names the checks and keeps the caution
+    assert "Checks with rare positives, AUCs near 0.97 or only 5--8 clusters" in MAIN_TEXT
+    assert "prevalences of 0.05 and 0.10, a fifth of the clusters without positives" in SUPP_TEXT
 
 
 def test_pooled_cr2_resolves_all_five() -> None:
@@ -147,4 +174,4 @@ def test_pooled_cr2_resolves_all_five() -> None:
     within_zero = sorted(f for f, c in fam.items() if c["within"]["ci"][0] <= 0 <= c["within"]["ci"][1])
     assert within_zero == ["F2", "F3"]
     assert "CR2 excludes zero on the pooled AUC in all five; F2 and F3 fail on the within-station AUC." in MAIN_TEXT
-    assert "CR2 excludes zero on the pooled AUC in all five contrasts; F2 and F3 fail on the within-station AUC." in MAIN_TEXT
+    assert "CR2 excludes zero on the pooled AUC in all five comparisons; F2 and F3 fail on the within-station AUC." in MAIN_TEXT

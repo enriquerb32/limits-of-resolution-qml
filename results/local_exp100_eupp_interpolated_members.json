@@ -1,0 +1,183 @@
+{
+ "n_cases": 35935,
+ "members_interpolated": [
+  "MBM",
+  "ANET",
+  "RAW-LR"
+ ],
+ "ties": {
+  "MBM": {
+   "frost_cases_share_zero": 0.005367162722615272,
+   "other_cases_share_zero": 0.6400475898619173,
+   "pairs_tied_at_zero": 0.0034352395650066314,
+   "tied_scores_after_interpolation": 0.0
+  },
+  "ANET": {
+   "frost_cases_share_zero": 0.006586972432300561,
+   "other_cases_share_zero": 0.7090528896419944,
+   "pairs_tied_at_zero": 0.004670511837114869,
+   "tied_scores_after_interpolation": 0.0
+  },
+  "RAW-LR": {
+   "frost_cases_share_zero": 0.020492803122712858,
+   "other_cases_share_zero": 0.7423297400584057,
+   "pairs_tied_at_zero": 0.01521241721515152,
+   "tied_scores_after_interpolation": 8.348406845692935e-05
+  },
+  "EMOS": {
+   "frost_cases_share_zero": 0.002805562332276165,
+   "other_cases_share_zero": 0.6283303890110683,
+   "pairs_tied_at_zero": 0.0017628200716338829,
+   "tied_scores_after_interpolation": 0.00030610825100874095
+  },
+  "DRN": {
+   "frost_cases_share_zero": 0.006586972432300561,
+   "other_cases_share_zero": 0.6866279698597542,
+   "pairs_tied_at_zero": 0.004522799508712701,
+   "tied_scores_after_interpolation": 0.0
+  }
+ },
+ "family": {
+  "F1": {
+   "pair": "EMOS-RAW-LR",
+   "verdict": "resolved",
+   "sign": 1,
+   "p_joint": 0.022558020544364187,
+   "p_holm_joint": 0.06767406163309256,
+   "resolved_after_holm": false,
+   "pooled": {
+    "delta": 0.007484179261127544,
+    "ci": [
+     0.004504171079407183,
+     0.010464187442847904
+    ],
+    "p": 8.081577046751127e-06,
+    "floored": false
+   },
+   "within": {
+    "delta": 0.002844913608980204,
+    "ci": [
+     0.0004198742184579889,
+     0.00526995299950242
+    ],
+    "p": 0.022558020544364187,
+    "floored": false
+   },
+   "planned_verdict": "resolved",
+   "planned_resolved_after_holm": true
+  },
+  "F2": {
+   "pair": "MBM-EMOS",
+   "verdict": "resolved",
+   "sign": -1,
+   "p_joint": 0.04392407366025434,
+   "p_holm_joint": 0.08784814732050868,
+   "resolved_after_holm": false,
+   "pooled": {
+    "delta": -0.0020268270532534105,
+    "ci": [
+     -0.003413304833713533,
+     -0.0006403492727932883
+    ],
+    "p": 0.005143327320285536,
+    "floored": false
+   },
+   "within": {
+    "delta": -0.0013626993226532047,
+    "ci": [
+     -0.0026865922388674317,
+     -3.880640643897791e-05
+    ],
+    "p": 0.04392407366025434,
+    "floored": false
+   },
+   "planned_verdict": "metric-dependent",
+   "planned_resolved_after_holm": false
+  },
+  "F3": {
+   "pair": "DRN-EMOS",
+   "verdict": "metric-dependent",
+   "sign": 0,
+   "p_joint": 0.05173386943649737,
+   "p_holm_joint": 0.08784814732050868,
+   "resolved_after_holm": false,
+   "pooled": {
+    "delta": -0.00157766512193791,
+    "ci": [
+     -0.0023280260313701742,
+     -0.0008273042125056457
+    ],
+    "p": 0.00011546067553406437,
+    "floored": false
+   },
+   "within": {
+    "delta": -0.0008680560519461755,
+    "ci": [
+     -0.0017429322797369116,
+     6.820175844560422e-06
+    ],
+    "p": 0.05173386943649737,
+    "floored": false
+   },
+   "planned_verdict": "metric-dependent",
+   "planned_resolved_after_holm": false
+  },
+  "F4": {
+   "pair": "ANET-EMOS",
+   "verdict": "resolved",
+   "sign": 1,
+   "p_joint": 0.007145803036660869,
+   "p_holm_joint": 0.028583212146643475,
+   "resolved_after_holm": true,
+   "pooled": {
+    "delta": 0.002126621270119644,
+    "ci": [
+     0.0006081161794195028,
+     0.0036451263608197853
+    ],
+    "p": 0.007145803036660869,
+    "floored": false
+   },
+   "within": {
+    "delta": 0.0034424884273488443,
+    "ci": [
+     0.0014403335372312645,
+     0.005444643317466424
+    ],
+    "p": 0.0012017725179540725,
+    "floored": false
+   },
+   "planned_verdict": "resolved",
+   "planned_resolved_after_holm": true
+  },
+  "F5": {
+   "pair": "ANET-DRN",
+   "verdict": "resolved",
+   "sign": 1,
+   "p_joint": 0.00030703751453371416,
+   "p_holm_joint": 0.001535187572668571,
+   "resolved_after_holm": true,
+   "pooled": {
+    "delta": 0.003704286392057554,
+    "ci": [
+     0.0023169653988786556,
+     0.005091607385236453
+    ],
+    "p": 2.8033928677582137e-06,
+    "floored": false
+   },
+   "within": {
+    "delta": 0.00431054447929502,
+    "ci": [
+     0.002095631451394703,
+     0.006525457507195336
+    ],
+    "p": 0.00030703751453371416,
+    "floored": false
+   },
+   "planned_verdict": "resolved",
+   "planned_resolved_after_holm": true
+  }
+ },
+ "reading": "ties"
+}
