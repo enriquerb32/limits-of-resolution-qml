@@ -21,19 +21,22 @@ def test_floor_trigger() -> None:
     thr = E63["threshold"]
     assert thr["reps"] == 20000 and round(thr["q05"], 3) == 0.708 and round(thr["q05"], 2) == 0.71
     assert round(thr["median"], 3) == 0.975 and round(thr["q01"], 2) == 0.61 and round(thr["q10"], 2) == 0.76
-    assert MAIN_TEXT.count("0.71") >= 2
+    assert MAIN_TEXT.count("0.71") >= 1 and SUPP_TEXT.count("0.71") >= 2  # details moved to S4.2
     in_text(
         MAIN_TEXT,
-        "the ratio is at or below 0.71. This is a diagnostic, not a validated "
-        "replacement rule: a low ratio can be legitimate, and DeLong can also underestimate under dependence. "
-        "The 0.71 is the 5th percentile of the "
-        "ratio simulated on this test design with independent cases",
+        "a ratio at or below the 5th percentile simulated on the design with independent cases (here 0.71, "
+        "derived after CR2 was fixed; for the EUPPBench frost forecasts, the rule, not this value, was deposited in "
+        "advance, and it gave 0.825 pooled and 0.820 within stations)",
+        "replaces the CR2 standard error with the DeLong one (the DeLong floor); this is a diagnostic, not a "
+        "validated replacement: a low ratio can be legitimate, and DeLong can also underestimate under dependence",
         "Report a clustered standard error far below the independent one as a warning, with the larger as a "
         "sensitivity check",
     )
+    eupp = load("local_exp80_eupp_analysis.json")["floor_threshold"]
+    assert (round(eupp["pooled"], 3), round(eupp["within"], 3)) == (0.825, 0.820)  # the EUPPBench design's own values
     protocol = (ROOT / "docs" / "protocol.md").read_text(encoding="utf-8")
     assert "a\n   ratio of 0.71 or less, the 5th percentile of the ratio in simulations" in protocol
-    assert "This is a diagnostic, not a validated replacement\n   rule" in protocol
+    assert "This is a diagnostic, not a validated\n   replacement:" in protocol
     in_text(SUPP_TEXT, "0.708 in 20{,}000 replications (median 0.975; 1st and 10th percentiles 0.61 and 0.76)")
 
 
@@ -51,9 +54,9 @@ def test_floor_operating_characteristics() -> None:
     in_text(
         SUPP_TEXT,
         "the 5th percentile of the ratio is 0.61--0.84 and the rule triggers in 0.9--19.6\\,\\%",
-        "covers at 0.95--0.98 overall, against 0.95--0.96 for CR2 and 0.96--0.99",
-        "(45 to 981 per cell)",
-        "where CR2 covers at 0.73--0.89",
+        "Overall, the rule covers at 0.95--0.98, against 0.95--0.96 for CR2 and 0.96--0.99",
+        "(45 to 981 per setting)",
+        "and CR2 at 0.73--0.89",
     )
 
 
@@ -79,7 +82,7 @@ def test_floor_on_the_archived_contrasts() -> None:
         SUPP_TEXT,
         "a Brier-specific trigger would be computed in the same way",
         "another test set needs its own calibration",
-        "A trigger of 0.75 would also floor",
+        "A trigger of 0.75 would also apply the DeLong floor",
         "($p$ from 0.110 to 0.224; not resolved either way)",
     )
 
@@ -91,10 +94,10 @@ def test_floor_on_the_refit() -> None:
     assert trig == [("QTL_FIXED-CLIM", "within")]
     w = rows["QTL_FIXED-CLIM"]["within"]
     assert round(w["ratio_cr1_iid"], 2) == 0.70 and round(w["p_floored"], 3) == 0.040 and w["p_floored"] < 0.05
-    in_text(SUPP_TEXT, "(ratio 0.70), which remains resolved with it ($p=0.040$)")
+    in_text(SUPP_TEXT, "(ratio 0.70). That contrast remains resolved with the floor ($p=0.040$)")
     # the ratio of RF - LSTM is no longer low in the refit
     assert round(A3["families"]["classical"]["RF-PureLSTM"]["pooled"]["ratio_cr1_iid"], 2) == 0.96
-    in_text(MAIN_TEXT, "its cluster/iid ratio moving from an implausibly low 0.59 to 0.96")
+    in_text(MAIN_TEXT, "its cluster/iid ratio moved from an implausibly low 0.59 to 0.96")
 
 
 def test_floor_on_brier() -> None:
@@ -125,12 +128,12 @@ def test_claim_wording() -> None:
     assert "independently of these results" not in MAIN_TEXT and "independently of these results" not in SUPP_TEXT
     in_text(
         MAIN_TEXT,
-        "Under an assumed correlation of 0.75 between the two AUCs and independent cases, the smallest margins "
-        "compatible with equivalence would be about $\\pm0.010$ to $\\pm0.040$ AUC",
+        "the smallest margins compatible with equivalence would be about $\\pm0.010$ to $\\pm0.040$ AUC, "
+        "under an assumed AUC correlation of 0.75 and independent cases",
         "Nothing in our reporting protocol is specific to precipitation",
-        "so it pre-specifies the new runs but is not a blind confirmation",
+        "It therefore pre-specifies the new runs but is not a blind confirmation",
         "\\emph{protocol and its software}",
-        "simulations of the study's own test set and of other numbers of groups and rows",
+        "simulations of the study's own test set and of other numbers of clusters and rows",
     )
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0].replace("\\\\ ", " ")
     assert (
@@ -147,8 +150,8 @@ def test_primary_floor_separation_and_scope() -> None:
     # the abstract cites the corrected design (deposited truth); the recorded v1 design stays in Sec. 4.3 and S
     assert "contained the true difference in as few as 51\\,\\% of test sets" in abstract
     assert (
-        "CR2 intervals covered it in 90--98\\,\\% (nominal 95\\,\\%) in the main contrasts, "
-        "with at most 1.9\\,\\% wrong signs" in abstract
+        "CR2 intervals covered it in 90--98\\,\\% (nominal 95\\,\\%) in the main contrasts "
+        "and picked the worse model in at most 1.9\\,\\%" in abstract
     )
     assert "semi-synthetic benchmark with grouped test cases" in abstract
     assert "pre-deposited truth" not in MAIN_TEXT
@@ -156,6 +159,6 @@ def test_primary_floor_separation_and_scope() -> None:
     assert "41--63" not in MAIN_TEXT
     fig1 = MAIN_TEXT.split("\\node[prim=13.6cm, below=of holm] (dec)")[1].split("\\draw")[0]
     assert "floored" not in fig1  # the floor does not decide
-    in_text(MAIN_TEXT, "as a sensitivity check, the DeLong standard error replaces the CR2 one")
+    in_text(MAIN_TEXT, "as a sensitivity check, replaces the CR2 standard error with the DeLong one")
     assert "could have been detected" not in MAIN_TEXT
     in_text(SUPP_TEXT, "In this paper the unfloored CR2 interval, fixed before the rule existed, decides")

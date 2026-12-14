@@ -105,3 +105,8 @@ results/local_exp64_*.json
 
 # run_v2.ps1 resume markers: a rerun must start fresh, not skip finished steps
 logs_v2/*.done
+
+# Third-party articles and old drafts kept locally (not redistributed)
+paper/Hong.pdf
+paper/janes_pepe.pdf
+paper/old/

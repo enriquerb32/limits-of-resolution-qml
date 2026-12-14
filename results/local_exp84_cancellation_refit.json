@@ -1,0 +1,78 @@
+{
+ "script": "exp84_cancellation_refit.py",
+ "n_test": 533,
+ "permutations": 2000,
+ "perm_seed": 0,
+ "RF-XGB/pooled": {
+  "ratio_uncorrected": 0.7220485867236779,
+  "within_station_term": 1.356460512795491e-05,
+  "cross_station_term": -3.3319291808428967e-06,
+  "cross_over_within": -0.24563407112944396,
+  "perm_p_lower": 0.2175,
+  "perm_median": 0.8064721695006715,
+  "perm_q05_q95": [
+   0.6187962330092285,
+   0.97460454203246
+  ]
+ },
+ "RF-XGB/within": {
+  "ratio_uncorrected": 0.7886133336451341,
+  "within_station_term": 3.0339741870106703e-05,
+  "cross_station_term": -3.250200311070673e-07,
+  "cross_over_within": -0.010712682807209533,
+  "perm_p_lower": 0.5765,
+  "perm_median": 0.7701680661308232,
+  "perm_q05_q95": [
+   0.6074480871883016,
+   0.9135888555528136
+  ]
+ },
+ "RF-PureLSTM/pooled": {
+  "ratio_uncorrected": 0.9317522675351765,
+  "within_station_term": 8.326282034677731e-05,
+  "cross_station_term": -3.619267074541187e-06,
+  "cross_over_within": -0.04346798558429171,
+  "perm_p_lower": 0.48,
+  "perm_median": 0.9364954057823831,
+  "perm_q05_q95": [
+   0.7340412639685265,
+   1.1325356681277166
+  ]
+ },
+ "RF-PureLSTM/within": {
+  "ratio_uncorrected": 0.8142449173639353,
+  "within_station_term": 0.00014502675072853793,
+  "cross_station_term": -2.3217840086146946e-05,
+  "cross_over_within": -0.16009349978202475,
+  "perm_p_lower": 0.234,
+  "perm_median": 0.8886191606564521,
+  "perm_q05_q95": [
+   0.7161552099621208,
+   1.0365893875405714
+  ]
+ },
+ "RF-LSTM_QNN/pooled": {
+  "ratio_uncorrected": 0.8713586965725024,
+  "within_station_term": 0.0001071981879390931,
+  "cross_station_term": -2.8508679535115385e-05,
+  "cross_over_within": -0.26594367016085374,
+  "perm_p_lower": 0.1385,
+  "perm_median": 0.9988569712889906,
+  "perm_q05_q95": [
+   0.8110270591101265,
+   1.1816617799144447
+  ]
+ },
+ "RF-LSTM_QNN/within": {
+  "ratio_uncorrected": 0.9025825103459353,
+  "within_station_term": 0.0001805145946834238,
+  "cross_station_term": -2.191509653786956e-05,
+  "cross_over_within": -0.12140346090189,
+  "perm_p_lower": 0.315,
+  "perm_median": 0.9506685325057085,
+  "perm_q05_q95": [
+   0.7849660276252112,
+   1.086728027298987
+  ]
+ }
+}

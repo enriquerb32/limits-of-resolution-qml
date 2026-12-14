@@ -39,7 +39,7 @@ ROWS = [  # (group, label A - B, section of analysis.json, key)
     ('Trained against frozen circuit', 'LSTM+QNN - frozen zero', 'secondary', 'LSTM_QNN-FROZEN_IDENTITY'),
 ]
 PROC = [('CR2, Bell–McCaffrey df (primary)', '#2a78d6', 's'), ('DeLong (independence)', '#8a8985', 'o'),
-        ('Years × seeds bootstrap', '#bdbcb8', '^')]
+        ('Years × seeds bootstrap', '#c26a1b', '^')]
 INK, MUTED, GRID = '#0b0b0b', '#52514e', '#e4e3df'
 MARGIN, BAND = 0.01, '#f6ead2'
 
@@ -55,7 +55,7 @@ def main():
     res = json.load(open(SRC, encoding='utf-8'))
     table = {**{k: v for fam in res['families'].values() for k, v in fam.items()}, **res['secondary']}
     groups = list(dict.fromkeys(g for g, *_ in ROWS))
-    plt.rcParams.update({'font.size': 8.5, 'font.family': 'DejaVu Sans', 'axes.edgecolor': MUTED,
+    plt.rcParams.update({'font.size': 10, 'font.family': 'DejaVu Sans', 'axes.edgecolor': MUTED,
                          'axes.labelcolor': INK, 'xtick.color': MUTED, 'ytick.color': INK, 'pdf.fonttype': 42})
     y, ticks, labels, heads, pos = 0.0, [], [], [], []
     for g in groups:
@@ -66,7 +66,7 @@ def main():
                 mark = ' *' if v['verdict'] == 'resolved' else (' ¹' if v['verdict'] == 'metric-dependent' else '')
                 pos.append((y, v)); ticks.append(y); labels.append(lab.replace(' - ', f' {MINUS} ') + mark); y -= 1.0
         y -= 0.4
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 0.215 * (len(ROWS) + 2 * len(groups)) + 1.1), sharey=True,
+    fig, axes = plt.subplots(1, 2, figsize=(7.6, 0.25 * (len(ROWS) + 2 * len(groups)) + 1.2), sharey=True,
                              sharex=True)
     for ax, metric, title in zip(axes, ('pooled', 'within'), ('Pooled AUC', 'Within-station AUC')):
         ax.axvspan(-MARGIN, MARGIN, color=BAND, lw=0, zorder=0)
@@ -75,15 +75,15 @@ def main():
             d, cis = intervals(v[metric])
             for j, ((_, col, mk), ci) in enumerate(zip(PROC, cis)):
                 off, prim = (1 - j) * 0.27, j == 0
-                ax.plot(ci, [yy + off] * 2, color=col, lw=2.6 if prim else 1.1, solid_capstyle='round', zorder=5 - j)
-                ax.plot(d, yy + off, marker=mk, ms=4.6 if prim else 3.8, color=col, mec='#fcfcfb', mew=0.7, zorder=6 - j)
-        ax.set_title(title, fontsize=9, color=INK)
+                ax.plot(ci, [yy + off] * 2, color=col, lw=2.8 if prim else 1.4, solid_capstyle='round', zorder=5 - j)
+                ax.plot(d, yy + off, marker=mk, ms=5.2 if prim else 4.6, color=col, mec='#fcfcfb', mew=0.7, zorder=6 - j)
+        ax.set_title(title, fontsize=10.5, color=INK)
         ax.grid(axis='x', color=GRID, lw=0.6, zorder=0.5)
         ax.set_axisbelow(True)
         for s in ('top', 'right', 'left'):
             ax.spines[s].set_visible(False)
         ax.tick_params(axis='y', length=0)
-        ax.set_xlabel(f'Difference of 15-seed means (A {MINUS} B)')
+    fig.supxlabel(f'Difference of 15-seed means (A {MINUS} B)', x=0.69, fontsize=10, color=INK)
     axes[0].set_yticks(ticks + [yy for yy, _ in heads])
     axes[0].set_yticklabels(labels + [g for _, g in heads])
     for t in axes[0].get_yticklabels()[len(ticks):]:
@@ -91,8 +91,8 @@ def main():
     axes[0].set_ylim(y + 0.4, 0.6)
     handles = [plt.Line2D([], [], color=c, lw=2, marker=m, ms=4.5, mec='#fcfcfb') for _, c, m in PROC]
     handles.append(plt.Rectangle((0, 0), 1, 1, fc=BAND, ec='none'))
-    fig.legend(handles, [p[0] for p in PROC] + ['Margin ±0.01'], loc='lower center', bbox_to_anchor=(0.52, 1.0), ncol=4, frameon=False,
-               fontsize=8, handlelength=2.2)
+    fig.legend(handles, [p[0] for p in PROC] + ['Margin ±0.01'], loc='lower center', bbox_to_anchor=(0.52, 1.0), ncol=2, frameon=False,
+               fontsize=9.5, handlelength=2.2)
     fig.tight_layout()
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     fig.savefig(f'{a.out}.pdf', bbox_inches='tight', metadata={'CreationDate': None, 'ModDate': None})

@@ -7,9 +7,9 @@ from _latex import numbers, table_rows
 
 R = load("local_exp73_two_way_calibration.json")
 GROUPS = {
-    "Independent years (18 cells)": ("iid", "specific", "station_year"),
-    "AR(1), scorer-specific (6 cells)": ("specific_ar1",),
-    "AR(1), year times station (6 cells)": ("station_year_specific_ar1",),
+    "Independent years (18 settings)": ("iid", "specific", "station_year"),
+    "AR(1), scorer-specific (6 settings)": ("specific_ar1",),
+    "AR(1), year times station (6 settings)": ("station_year_specific_ar1",),
 }
 METHODS = ("years_seeds", "years_only", "cr2", "cr2_plus_seeds")
 
@@ -37,7 +37,7 @@ def test_table() -> None:
 
 
 def test_claims_in_text() -> None:
-    ind = _cells(GROUPS["Independent years (18 cells)"])
+    ind = _cells(GROUPS["Independent years (18 settings)"])
     both = ("pooled", "within")
     ys = [x["coverage"][m]["years_seeds"] for x in ind for m in both]
     plus = [x["coverage"][m]["cr2_plus_seeds"] for x in ind for m in both]

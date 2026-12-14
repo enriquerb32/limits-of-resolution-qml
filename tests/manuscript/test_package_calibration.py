@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from _archive import MAIN_TEXT, SUPP_TEXT, in_text, load
+from _archive import SUPP_TEXT, in_text, load
 
 R = load("local_exp78_package_calibration.json")
 E71 = load("local_exp71_within_calibration.json")["rows"]
@@ -49,7 +49,7 @@ def test_claims() -> None:
     t = R["timing_s"]
     assert (t["default_cells"], t["strata_cells"]) == (6, 12)
     assert (round(t["default"]), round(t["with_strata"])) == (7, 49)
-    in_text(SUPP_TEXT, "in each of 6 cells took 7\\,s without strata, and in each of 12 cells 49\\,s with them")
+    in_text(SUPP_TEXT, "in each of 6 settings took 7\\,s without strata, and in each of 12 settings 49\\,s with them")
     two = load("local_exp48_primary_calibration_2yr.json")["rows"]
     one = [r for r in E48 if r["mask"] == "real"]
     power = [
@@ -57,6 +57,6 @@ def test_claims() -> None:
         for rows in (one, two)
     ]
     assert [round(p, 2) for p in power] == [0.28, 0.22]
-    in_text(MAIN_TEXT, "the power for a difference of 0.02 fell from 0.28 to 0.22")
+    in_text(SUPP_TEXT, "the power at a difference of 0.02 with independent years falls from 0.28 to 0.22")
     for label in ("app:fewclusters", "tab:years_needed"):
         assert label in SUPP_TEXT.split("\\label{tab:deviations}")[1].split("\\end{table}")[0]

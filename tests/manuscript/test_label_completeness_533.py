@@ -13,7 +13,7 @@ def test_all_533_targets_complete() -> None:
     in_text(
         SUPP_TEXT,
         "all 529 test targets of the archived pipeline (\\path{exp47_truncation_audit.py}), all 533 of the refit "
-        "(\\path{exp83_label_completeness_533.py}, after the results)",
+        "(\\path{exp83_label_completeness_533.py}, checked after the results)",
     )
     table = SUPP_TEXT.split("\\label{tab:deviations}")[1].split("\\end{table}")[0]
     assert "exp83_label_completeness_533.py" in table

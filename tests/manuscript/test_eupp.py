@@ -100,6 +100,23 @@ def test_supplement_claims() -> None:
         round(p["P1"]["value"], 2) == 2.31 and round(p["P2"]["value"], 4) == 0.0020 and p["P4"]["value"] == ["F2", "F3"]
     )
     assert (
-        "three of five differences were resolved" in MAIN_TEXT
+        "resolved three of five differences after multiplicity correction" in MAIN_TEXT
         and sum(c["resolved_after_holm"] for c in R["family"].values()) == 3
     )
+
+
+def test_resolved_directions_pass_bonferroni() -> None:
+    """The deposited joint-Holm rule is confirmatory here; the resolved ones also pass Bonferroni (sign errors)."""
+    resolved = {f: c for f, c in R["family"].items() if c["resolved_after_holm"]}
+    assert sorted(resolved) == ["F1", "F4", "F5"]
+    assert all(c["p_joint"] < 0.05 / len(R["family"]) for c in resolved.values())
+    assert round(max(c["p_joint"] for c in resolved.values()), 4) == 0.0071
+    assert "The deposited rule applies Holm to the joint $p$-value" in MAIN_TEXT
+    assert "(joint $p\\le0.0071<0.05/5$)" in MAIN_TEXT
+
+
+def test_frost_base_rate_and_untested_low_rates() -> None:
+    assert (R["n"], R["positives"]) == (35935, 8198)
+    assert round(100 * R["positives"] / R["n"], 1) == 22.8
+    assert "35{,}935 cases (22.8\\,\\% with frost)" in MAIN_TEXT
+    assert "Base rates below about 23\\,\\%, or clusters lacking a class, are untested" in MAIN_TEXT
