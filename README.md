@@ -93,8 +93,26 @@ for c in calibrate_design(years, y.mean()):                      # 1,000 simulat
 # also gives the within-stratum AUC and the rule that needs both metrics.
 ```
 
+From any estimator with the scikit-learn interface (scikit-learn, XGBoost, LightGBM, skorch for PyTorch) to a comparison on a grouped test set, for the AUC or for any mean of per-case losses (MSE, MAE, log-loss, Brier score, 0-1 loss):
+
+```python
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import Ridge
+from benchres import case_losses, cluster_robust_loss_delta, save_scores, seed_predictions
+
+# one row of test predictions per training seed; random_state is set to each seed
+rf = seed_predictions(RandomForestRegressor(), x_train, y_train, x_test, seeds=range(5), method="predict")
+ridge = seed_predictions(Ridge(), x_train, y_train, x_test, seeds=range(5), method="predict")
+res = cluster_robust_loss_delta(case_losses(y_test, rf), case_losses(y_test, ridge), groups_test)  # MSE
+print(res.delta, res.ci())                                       # negative: RF has the lower error
+save_scores("scores.npz", y_test, groups_test, {"RF": rf, "Ridge": ridge}, clusters_key="groups")
+```
+
+`examples/sklearn_losses.py` runs this on synthetic grouped data, for a regression and a classification, and prints next to each CR2 interval what an interval that treats the test cases as independent would conclude.
+
 | Module | Contents |
 |---|---|
+| `benchres.collect` | `seed_predictions` (per-seed test predictions from any estimator with `fit`), `case_losses` (squared, absolute, log and 0-1 losses), `save_scores` / `load_scores` (the `.npz` archive that `python -m benchres.report` reads) |
 | `benchres.auc` | `rank_auc`, `delong_components`, `delong_covariance`, `paired_delong` (one run or S seeds per model) |
 | `benchres.resampling` | `cluster_bootstrap_aucs`, `cluster_bootstrap_delta` (paired; optional seed resampling), `jackknife_delta`, `percentile_ci`, `cluster_robust_loss_delta` (CR2 for any mean of per-case losses; from 2.4.0) |
 | `benchres.calibration` | `calibrate_design` (coverage, false positives and power of CR2 and DeLong on simulated test sets with the layout of the study; item 3 of the protocol), `Scenario`, `default_scenarios`, `stratum_base_rates` |
@@ -303,6 +321,7 @@ Items are given by their LaTeX label in `paper/main.tex` (M), `paper/supp.tex` (
 | M `sec:external`, `sec:software`; S `tab:external-cr1z` | CR1 with a normal reference (and with $t_{K-1}$) on the same small tests of the external benchmark; replays exp65 exactly and checks its CR2 results (added after the analysis, not in the record) | `results/local_exp86_external_cr1z.json` | `exp86_external_cr1z.py` (about 1 min; reads the archived exp65 outputs only) | — |
 | M `sec:external`; S `tab:external-cr1z` | Delete-one-cell jackknife ($t_{K-1}$) and studentized wild cluster bootstrap (Webb weights) on the same small tests; replays exp65 exactly and checks its CR2 results (added after the analysis, not in the record) | `results/local_exp87_external_jackknife_wild.json` | `exp87_external_jackknife_wild.py` (about 4 min; reads the archived exp65 outputs only) | — |
 | M `sec:external`; S `tab:external-cr1z` | Percentile cluster bootstrap (19 cells resampled, $B=2{,}000$) on the same small tests; replays exp65 exactly and checks its CR2 results (added after the results on 2026-12-18, not in the record) | `results/local_exp101_external_block_bootstrap.json` | `exp101_external_block_bootstrap.py` (about 4 min; system Python, needs scikit-learn for the exp65 import) | — |
+| S `app:eupp` (Reading the sensitivities) | CR2 with discrete scores with ties (52 levels; also 60 % at zero and AUC near 0.965), as the share score of EUPPBench; generic design of 19 clusters, 4,000 test sets per setting (added after the results, not in the plan) | `results/local_exp94_discrete_scores.json` | `exp94_discrete_scores.py` (about 3 min) | — |
 | S `tab:external_nu` | CR2 coverage by tercile of the Bell–McCaffrey df on the same small tests; replays exp65 exactly and checks its CR2 results; pattern rule fixed in the script before the run (added after the analysis, not in the record) | `results/local_exp93_external_nu_terciles.json` | `exp93_external_nu_terciles.py` (about 2 min; reads the archived exp65 outputs only) | — |
 | M `sec:data` | How often $P_{60}$ is exceeded, by station and calendar month, in the 2,847 labeled months up to 1996 (descriptive; added after the results, not in the plan; checked by `tests/manuscript/test_wet_months.py`) | `results/local_exp95_wet_months.json` | `exp95_wet_months.py` (seconds; reads `results/panel_v2_monthly.csv`) | — |
 | M `tab:protocol` | Full wording of the ten-item protocol | `docs/protocol.md` | — | — |

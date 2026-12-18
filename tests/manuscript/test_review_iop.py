@@ -113,7 +113,13 @@ def test_two_major_revision_reviews() -> None:
         "asks for 93\\,\\% coverage under any plausible dependence",
         "whereas four-week blocks cover 0.933--0.942",
         "no tested grouping reaches the 93\\,\\% coverage of item 3",
-        "F1, F4 and F5 are thus resolved yet equivalent within $\\pm0.01$ AUC",
+        # 2026-12-18: the equivalence is weakly informative near an AUC of 0.98 (as S says), not a sign of irrelevance
+        "F1, F4 and F5 are also equivalent within $\\pm0.01$ AUC, but here that margin is a third to a half of the "
+        "remaining error, so the equivalence says little: the better method removes 11--25\\,\\% of the "
+        "positive--negative pairs that the worse one misorders",
+        # 2026-12-18: the first-order approximations of the AUC are named in the main text, not only in S
+        "For the AUC, the influence values and the factor $1-n_u/N$ are also first-order approximations, exact only "
+        "for mean losses such as the Brier score.",
         "with base rates and dependence taken from training, validation or historical data, not from the test labels",
         "The 93\\,\\% is a rule of thumb; report the number of simulated test sets.",
         "here they\n#    come from the test labels, so this run is a diagnostic",

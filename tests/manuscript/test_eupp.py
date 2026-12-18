@@ -189,3 +189,16 @@ def test_pooled_cr2_resolves_all_five() -> None:
     assert within_zero == ["F2", "F3"]
     assert "CR2 excludes zero on the pooled AUC in all five; F2 and F3 fail on the within-station AUC." in MAIN_TEXT
     assert "CR2 excludes zero on the pooled AUC in all five comparisons; F2 and F3 fail on the within-station AUC." in MAIN_TEXT
+
+def test_discrete_scores_do_not_break_cr2() -> None:
+    """exp94 (after the results): with the ties of a 52-level score CR2 stays calibrated, so F4's change with the
+    share score reflects the score, not the interval."""
+    rows = load("local_exp94_discrete_scores.json")["rows"]
+    assert len(rows) == 8 and all(r["reps"] == 4000 and r["K"] == 19 for r in rows)
+    cov = [r["coverage_cr2"] for r in rows]
+    assert (round(min(cov), 2), round(max(cov), 2)) == (0.94, 0.96)
+    assert max(r["share_scores_at_zero"] for r in rows) >= 0.59
+    assert (
+        "The ties of the share score do not explain these changes: with scores of 52 levels, also with 60\\,\\% of "
+        "them at zero and AUCs near 0.965, CR2 covered at 0.94--0.96 on a simulated design of 19 clusters" in SUPP_TEXT
+    )
