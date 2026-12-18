@@ -407,7 +407,7 @@ def test_abstract_claims() -> None:
         MAIN_TEXT,
         "In the precipitation benchmark of \\Cref{sec:casestudy}, with 533 test cases, "
         "this error limits the smallest detectable difference between two models to 0.010--0.027 in pooled AUC",
-        "much of the single-model standard error of about $0.024$ cancels",
+        "Pairing cancels much of the single-model standard error of about $0.024$",
         "4-qubit variational circuit",
         "every simulated regime (0.935--0.975)",
         "down to 0.845, with a prevalence dipole",

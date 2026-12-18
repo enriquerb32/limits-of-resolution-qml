@@ -20,7 +20,7 @@ def test_estimand_is_the_population_of_clusters() -> None:
     )
     assert "pairs within a cluster, about one in $K$" not in MAIN_TEXT
     # the pointer for correlated years goes where they are treated (it pointed to Sec. 3.2, which does not)
-    assert "correlation between consecutive years weakens (\\Cref{sec:simulation,sec:limitations})" in MAIN_TEXT
+    assert "violates the assumption of independent clusters even when the climate is stable (\\Cref{sec:simulation,sec:limitations})" in MAIN_TEXT
     # the simulated truths refer to new independent clusters: analytic, or 300 copies tiled as distinct years
     assert C48["rows"] and all("delta_true" in r for r in C48["rows"])
 
@@ -34,13 +34,11 @@ def test_novelty_does_not_claim_the_estimator() -> None:
 
 def test_multiplicity_rule_dates_and_overlapping_families() -> None:
     assert "so \\texttt{Linear-4D} enters two families" in MAIN_TEXT
-    # Zenodo record 24729004 (the EUPPBench plan) was created on 2026-12-01; exp80 ran once, after it
-    assert (
-        "for consistency with EUPPBench, whose plan fixed it before any of its labels were read (1 December 2026)"
-        in MAIN_TEXT
-    )
+    # 2026-12-17 review: the EUPPBench date sentence left Sec. 6 (Sec. 5 says its plan preceded the labels)
+    assert "for consistency with EUPPBench" not in MAIN_TEXT
     assert "gives the same verdicts" in MAIN_TEXT
-    assert "under that rule, the confirmatory one here, no comparison is resolved" in MAIN_TEXT
+    assert ("It applied Holm to each metric separately, and under that rule no comparison is resolved; the joint test "
+            "of \\Cref{sec:multiplicity}, adopted after these results$^\\dagger$, gives the same verdicts.") in MAIN_TEXT
 
 
 def test_failing_regime_coverage_of_cr2() -> None:
@@ -48,7 +46,7 @@ def test_failing_regime_coverage_of_cr2() -> None:
     rows = [r for r in C48["rows"] if sc[r["scenario"]]["phi"] > 0 and "station" in r["scenario"]]
     cov = [r["coverage"]["cr2_bm"] for r in rows]
     assert (round(min(cov), 2), round(max(cov), 2)) == (0.88, 0.91)
-    assert "no procedure that clusters by single years is calibrated: CR2 covers at only 0.88--0.91" in MAIN_TEXT
+    assert "none of the evaluated procedures that cluster by single years was calibrated: CR2 covers at only 0.88--0.91" in MAIN_TEXT
 
 
 def test_protocol_thresholds() -> None:
@@ -58,11 +56,30 @@ def test_protocol_thresholds() -> None:
     # 2026-12-14 review: coarser clusters are not a validated remedy, so the verdicts are exploratory first
     assert (
         "(below the Monte Carlo band of 600--1{,}000 simulated test sets), treat the verdicts as exploratory and "
-        "repeat them with coarser clusters" in MAIN_TEXT
+        "assess coarser clusters, such as blocks of consecutive years, without assuming that blocking restores calibration" in MAIN_TEXT
     )
     # item 1: the threshold is the ratio_q05 that benchres.calibrate_design returns
     from benchres.calibration import CalibrationRow
 
     assert "ratio_q05" in CalibrationRow.__dataclass_fields__
-    assert "When the ratio is above 1, $N/\\text{ratio}^2$ is the effective sample size." in MAIN_TEXT
-    assert "by a central limit theorem over clusters, which holds only roughly with few, unequal clusters" in MAIN_TEXT
+    assert "when the ratio is above 1, $N/\\text{ratio}^2$ is the \\emph{effective sample size}" in MAIN_TEXT
+    assert "by a central limit theorem over independent clusters, which holds only roughly with few, unequal clusters" in MAIN_TEXT
+
+
+def test_protocol_table_and_workflow_precise() -> None:
+    # 2026-12-15: eight corrections taken from a longer draft of Table 1 and Fig. 1, which was not adopted whole
+    # CR2 answers another draw of clusters, under a fixed training set (as the Scope paragraph assumes)
+    assert "What if other test clusters were drawn?" in MAIN_TEXT
+    assert "What if other test cases were drawn?" not in MAIN_TEXT
+    assert "drawn like the test clusters, with the training data held fixed" in MAIN_TEXT
+    assert "Could the design detect a difference that matters?" in MAIN_TEXT
+    # item 1: CR2 decides, the independent-case interval is only a reference (not "beside" it)
+    assert "report the independent-case one only as a reference" in MAIN_TEXT
+    assert "beside the independent-case one" not in MAIN_TEXT
+    # item 4: the seed-aware interval must also exclude zero, as Sec. 2 says
+    assert "also needs the interval that includes seed variation to exclude zero" in MAIN_TEXT
+    assert "a pooled AUC can reward a model for recognizing the site" in MAIN_TEXT
+    # the coverage simulations of Sec. 4 use AUC only; no Brier coverage is simulated
+    assert "computes the numerical parts of items 1--4 and 10" in MAIN_TEXT
+    assert "The AUC parts of items 1--4 and 10 are tested in" in MAIN_TEXT
+    assert "whether item 10 needs a within-site AUC, are settled before the test labels are read" in MAIN_TEXT

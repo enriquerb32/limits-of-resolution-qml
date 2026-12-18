@@ -62,14 +62,32 @@ def test_claims() -> None:
     w4 = [r["coverage"]["4"] for r in hi]
     assert abs(min(w1) - 0.915) <= 0.0005 and abs(max(w1) - 0.917) <= 0.0005
     assert (round(min(w4), 3), round(max(w4), 3)) == (0.933, 0.942)
-    assert "the correlation between consecutive weeks averages 0.11" in MAIN_TEXT
+    assert "The estimated correlation between consecutive weeks$^\\dagger$ is small: it averages 0.11" in MAIN_TEXT
     # 2026-12-12 (one figure per claim): the weekly coverage at 0.11 is printed in S only (0.938--0.948 below)
     # the white-noise band of 42 pairs of weeks, +-1.96/sqrt(42), is the uncertainty the main text gives
     assert abs(1.96 / A["F1"]["pooled"]["n_pairs1"] ** 0.5 - A["ci1_white_noise"][1]) < 1e-3
-    assert "but measured on 45 weeks it is uncertain by about $\\pm0.3$" in MAIN_TEXT
-    # 2026-12-14 review: the four-week coverage now carries the item-3 reading of the verdicts
-    assert "Even at 0.4, CR2 covers at 0.915--0.917." in MAIN_TEXT
-    assert "with four-week blocks, which cover at 0.933--0.942, F1, F4 and F5 remain resolved before Holm" in MAIN_TEXT
+    assert "although with 45 weeks it is uncertain by about $\\pm0.3$" in MAIN_TEXT
+    # 2026-12-14 review: the four-week coverage carries the item-3 reading of the verdicts. Second review the same
+    # day: 0.915 is below the 93 % of item 3, and with four-week blocks F1 and F4 lose their after-Holm verdict
+    # (Table 4: Holm p 0.065), so the text no longer says "these checks change no verdict"
+    assert "Even at 0.4" not in MAIN_TEXT and "change no verdict" not in MAIN_TEXT
+    # 2026-12-16 review: the status follows the plan's rule (section 6A: calibration with independent weeks; dependence
+    # between weeks through 2- and 4-week clusters), and item 3 is stated as stricter than the plan
+    assert "The weekly verdicts stand unless it is stronger than estimated." not in MAIN_TEXT
+    # 2026-12-17 review: item 3 is named with its table and the stricter reading is spelled out
+    assert "The plan calibrated CR2 with independent weeks" in MAIN_TEXT
+    assert "Item 3 of the protocol (\\Cref{tab:protocol}), written later, asks for 93\\,\\% coverage under any plausible dependence." in MAIN_TEXT
+    assert ("Under the plan's rule F1, F4 and F5 are therefore confirmatory; under the stricter reading, which also "
+            "requires Holm with four-week blocks, only F5.") in MAIN_TEXT
+    assert "At a correlation of 0.4, a stress value rather than an estimate, CR2 covers only 0.915--0.917, whereas four-week blocks cover 0.933--0.942" in MAIN_TEXT
+    assert (
+        "With four-week blocks, F1, F4 and F5 remain resolved before Holm, the reading the plan specifies, but only F5 after Holm$^\\dagger$."
+        in MAIN_TEXT
+    )
+    sens = SUPP_ONLY_TEXT.split("\\label{tab:eupp_sens}")[1].split("\\end{table}")[0]
+    rows = [r.strip().splitlines()[-1] for r in sens.split("\\\\") if r.strip()]
+    four_week = {r.split("&")[0].strip()[:2]: r.split("&")[6].strip() for r in rows if r.startswith("F")}
+    assert four_week == {"F1": "R 0.065", "F2": "-- 0.347", "F3": "MD 0.271", "F4": "R 0.065", "F5": "R 0.034"}
     assert "At 0.11 and 0.2, weekly clusters cover at 0.938--0.948" in SUPP_ONLY_TEXT
     assert "At 0.4 they cover at 0.915--0.917, and four-week blocks at 0.933--0.942" in SUPP_ONLY_TEXT
     assert "AR(1) weeks (autocorrelation 0.5)" in MAIN_TEXT

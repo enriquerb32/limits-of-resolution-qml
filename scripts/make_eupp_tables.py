@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rows of the EUPPBench tables, from results/local_exp80_eupp_analysis.json (no statistic is recomputed): the
-sensitivity table tab:eupp_sens of the main text and the other tables of the supplement. Prints them;
-tests/manuscript/test_eupp.py checks that paper/main.tex and paper/supp.tex hold exactly these rows."""
+sensitivity table tab:eupp_sens and the other tables of the supplement. Prints them;
+tests/manuscript/test_eupp.py checks that paper/supp.tex holds exactly these rows."""
 import json
 from pathlib import Path
 

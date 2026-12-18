@@ -68,16 +68,19 @@ def test_design_effects_for_planning() -> None:
     assert [round(x, 1) for x in w["design_effect"]] == [3.3, 7.2] and [round(x, 2) for x in y["design_effect"]] == [0.55, 1.42]
     assert [round(x, 3) for x in w["rho"]] == [0.003, 0.008] and [round(x, 3) for x in y["rho"]] == [-0.015, 0.014]
     # 2026-12-14 review: a ratio below 1 is not a classical design effect, so the row is the variance ratio
-    assert "Variance ratio, cluster/iid ($\\text{ratio}^2$) & 3.3--7.2 & 0.55--1.42 \\\\" in MAIN_TEXT
-    # 2026-12-14: the label is on two lines, so that the table fits the text width at 12 pt; rho is the value that
-    # inverts the planning formula, not an estimate of the correlation between test cases
+    # 2026-12-17 review: the planning values left Table 5 (two cases) for S (tab:planning_values)
+    planning = SUPP_ONLY_TEXT.split("\\label{tab:planning_values}")[1].split("\\end{table}")[0]
+    assert "Variance ratio, cluster/iid ($\\text{ratio}^2$) & 3.3--7.2 & 0.55--1.42 \\\\" in planning
+    assert "Variance ratio" not in MAIN_TEXT
+    # rho is the value that inverts the planning formula, not an estimate of the correlation between test cases
     assert (
-        "\\twolinel{Within-cluster correlation}{for planning, $\\rho$ (\\Cref{sec:design_implications})} & 0.003--0.008 & "
-        "$-0.015$ to $0.014$" in MAIN_TEXT
+        "\\twolinel{Within-cluster correlation}{for planning, $\\rho$ (\\Cref{M-sec:design_implications})} & 0.003--0.008 & "
+        "$-0.015$ to $0.014$" in planning
     )
-    assert "it is not an estimate of the correlation between test cases, and a ratio below 1 gives a negative" in MAIN_TEXT
+    assert "it is not an estimate of the correlation between test cases, and a ratio below 1 gives a negative" in SUPP_ONLY_TEXT
     assert (round(w["mean_size"]), round(w["cv_size"], 2), round(y["mean_size"]), round(y["cv_size"], 2)) == (799, 0.12, 28, 0.36)
-    assert "(799 and 0.12 for the weeks, 28 and 0.36 for the years)" in MAIN_TEXT
+    assert "(799 and 0.12 for the weeks, 28 and 0.36 for the years)" in SUPP_ONLY_TEXT
+    assert "\\Cref{S-tab:planning_values} gives the values implied by the two case studies." in MAIN_TEXT
     # the ratios are those of the table's cluster/iid row
     assert "Cluster/iid ratio & 1.81--2.69 & 0.74--1.19" in MAIN_TEXT
     assert [round(x, 2) for x in w["ratio"]] == [1.81, 2.69] and [round(x, 2) for x in y["ratio"]] == [0.74, 1.19]
@@ -85,7 +88,7 @@ def test_design_effects_for_planning() -> None:
 
 def test_decision_and_checks() -> None:
     assert "\\label{tab:decision_checks}" in SUPP_ONLY_TEXT
-    assert "never resolve a difference (\\Cref{S-tab:decision_checks})" in MAIN_TEXT
+    assert "never a rule that resolves a difference: the MDE describes the sensitivity of the design, item 3 can make a verdict exploratory" in MAIN_TEXT
     dev = SUPP_TEXT.split("\\label{tab:deviations}")[1].split("\\end{table}")[0]
     for row in ("Monte Carlo bias of the estimator", "Class-weighted leverage in CR2", "Dependence between the test years",
                 "Design effects and implied $\\rho$"):
@@ -111,7 +114,7 @@ def test_stress_test_margin_and_power() -> None:
     auc = load("local_exp80_eupp_analysis.json")["auc"]
     frac = [0.01 / (1 - auc[m]["pooled"]) for m in ("EMOS", "MBM", "DRN", "ANET", "RAW-LR")]
     assert 1 / 3 - 0.01 < min(frac) and max(frac) < 0.5
-    assert "in EUPPBench it is a third to a half of the remaining error, $1-\\mathrm{AUC}$" in MAIN_TEXT
+    assert "in EUPPBench it is a third to a half of the remaining error, $1-\\mathrm{AUC}$" in SUPP_TEXT  # 2026-12-16
     # power of the full rule is a field of calibrate_design
     from benchres.calibration import CalibrationRow
 

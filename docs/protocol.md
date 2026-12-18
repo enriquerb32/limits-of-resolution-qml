@@ -3,7 +3,8 @@
 Full wording of the ten items summarized in Table 1 of the paper. Items 1, 2, 4 and 10 need only the test
 predictions and are implemented in `benchres`; item 3 needs only the layout of the test set
 (`calibrate_design`); item 5 also needs validation predictions; items 6-8 concern how models and labels are built.
-The choices in items 1-3, 7 and 9 should be written down before the analysis
+The choices in items 1-3, 7, 9 and 10 (whether a within-site metric is co-primary) should be written down before
+the analysis
 ([pre-analysis plan template](pre_analysis_plan_template.md)).
 
 1. **Say what is estimated, and fix one interval method in advance.** State whether the result refers to a single

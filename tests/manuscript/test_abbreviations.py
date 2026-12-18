@@ -47,7 +47,7 @@ def test_main_text_spells_out_abbreviations() -> None:
         "random forest (RF; \\citealp{breiman2001})",
         "\\texttt{LSTM+QNN} (QNN: quantum neural network)",
         "first-order autoregressive, AR(1), dependence",
-        "Minimum detectable difference} (MDE, often called minimum detectable effect)",
+        "Minimum detectable difference} (MDE)",
     ):
         assert spelled in MAIN_TEXT, spelled
 
@@ -60,7 +60,22 @@ def test_f1_the_metric_is_called_f1_score() -> None:
 
 def test_box1_says_what_resolved_means() -> None:
     box = MAIN_TEXT.split("\\label{box:terms}")[1].split("\\end{figure}")[0]
+    # 2026-12-15: the user kept the longer Box 1 of a pasted draft, minus what was wrong
     assert (
-        "This 5\\,\\% test is named for what it shows: that the test set can tell the models apart, not that the "
-        "difference matters." in box
+        "``Resolved'' means that the test set provides statistical evidence of a difference; it does not mean that the "
+        "difference is large or practically important." in box
     )
+    assert "A claim of practical equivalence requires a separate equivalence test." in box
+    assert "a two-sided 5\\,\\% test would detect with 80\\,\\% probability" in box  # mde_t uses t_{1-alpha/2}
+    # the draft said a ratio well below 1 "does not mean that clustering improves precision"; S says it can (a
+    # steadier advantage), though more often it is a low draw of the cluster variance
+    assert "does not mean that clustering improves precision" not in box
+    assert "A ratio well below 1 can mean that contributions cancel within clusters" in box
+    # 2026-12-16 reader questions: the ratio describes the test set, not the fit, and CR1 isolates grouping
+    assert "CR1 omits the small-sample correction of CR2, so the ratio measures grouping alone" in box
+    assert "It describes the test set, not how well the models fit, and does not enter the decision" in box
+    # Holm is explained step by step, and the full rule is stricter than the MDE
+    assert "testing the smallest $p$-value against $0.05/m$" in box
+    assert "is somewhat larger than the reported MDE" in box and "less powerful" not in box
+    # the paper writes the ratio as \text{ratio} (Table 6), not r
+    assert "$r=" not in box and "$N/r^2$" not in box

@@ -64,6 +64,8 @@ def test_ranges_in_text() -> None:
     ]  # equal truth on both metrics
     iu, pooled = [x["iu_resolved"] for x in same], [x["rejection"]["pooled"]["cr2_bm"] for x in same]
     assert [round(100 * f(v)) for v in (iu, pooled) for f in (min, max)] == [11, 20, 19, 29]
+    # 2026-12-16 review: the main text shows the single-metric alternative and its cost
+    assert "The pooled AUC alone would resolve it in 19--29\\,\\%, but it would also credit a model" in MAIN_TEXT
     in_text(MAIN_TEXT, "is resolved in only 11--20\\,\\% of test sets")
     st = load("refit_v3/analysis.json")["stations"]
     w = {k: v["pos"] * (v["n"] - v["pos"]) for k, v in st.items()}

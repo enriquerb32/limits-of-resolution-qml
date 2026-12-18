@@ -79,9 +79,10 @@ def test_verdicts() -> None:
 
         return all(after_holm(c) for c in cells)
 
-    # 2026-12-13: the row names tab:eupp_sens, whose variants score both methods alike (S9 has one that does not)
+    # 2026-12-13: the row names the variants that score both methods alike (S9 has one that does not);
+    # 2026-12-17: tab:eupp_sens moved to S, so the row points to Sec. 5, which lists those variants
     key = next(k for k in ROWS if k.startswith("Robust to every sensitivity check"))
-    assert "tab:eupp_sens" in key
+    assert "sec:eupp" in key
     e, p = _cells(key)
     assert e[0].value == sum(robust(r) for r in eupp_tables.sensitivity(EUPP))
     assert ROWS[key][1].strip() == "--"

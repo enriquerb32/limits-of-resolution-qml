@@ -68,7 +68,8 @@ def test_restarts() -> None:
 def test_tuning_caveat_and_minor_points() -> None:
     assert "most neural settings at an end of the epoch range, under-tuning cannot be excluded" in MAIN_TEXT
     assert "runs in under a minute on a desktop computer" in MAIN_TEXT
-    checks = MAIN_TEXT.split("\\textbf{Implementation checks.}")[1].split("\n")[0]
+    # 2026-12-14 (option C): the implementation checks moved to the supplement (app:package)
+    checks = SUPP_ONLY_TEXT.split("\\textbf{Implementation checks.}")[1].split("\n")[0]
     assert checks.index("clubSandwich") < checks.index("Unit tests cover 100")
     assert "pROC \\citep{robin2011} & AUC (DeLong and bootstrap tests)" in MAIN_TEXT
     # Sec. 6.1 shortened: climates and the predictor list are in the supplement

@@ -125,8 +125,8 @@ def test_floor_on_brier() -> None:
 def test_section_openings_and_literature_table() -> None:
     in_text(
         MAIN_TEXT,
-        "CR2 covered the true difference across the three model comparisons at 0.90--0.98, whereas "
-        "DeLong covered it at only 0.51--0.89",
+        "CR2 covered the true difference across the four model comparisons at 0.88--0.98, whereas "
+        "DeLong covered it at only 0.45--0.92",
         "CR2 with 19 clusters is far more reliable than an interval that assumes independent rows. But it is not exact",
     )
     lit = SUPP_TEXT.split("\\label{tab:literature}")[1].split("\\end{table}")[0]
@@ -141,22 +141,23 @@ def test_claim_wording() -> None:
     in_text(
         MAIN_TEXT,
         "would need equivalence margins of about $\\pm0.010$ to $\\pm0.040$ AUC, and no study states one",
-        "Nothing in our reporting protocol is specific to precipitation",
+        "\\emph{Scope.} We tested the protocol only on years, weeks and spatial cells",
         "so the plan pre-specifies the new runs but is not a blind confirmation",
         "\\emph{protocol and its software}",
         "simulate the study's own test set and other numbers of clusters and rows",
         # the novelty claim names what the tools of Table 2 lack; the plan written blind is EUPPBench's only
         # 2026-12-13: points to Sec. 2.2, so that Table 3 is first cited after Tables 1 and 2
         # 2026-12-14 review: stated as an integration of standard tools plus what existing tools lack
-        "The protocol puts these tools into one reproducible workflow and adds what existing tools lack "
-        "(\\Cref{sec:related}): checking interval coverage on the study's own test design",
+        # 2026-12-18: the two novelty paragraphs of the Introduction merged into one
+        "What it adds is what existing tools lack (\\Cref{sec:related}): a check of interval coverage on the study's "
+        "own test design under assumed dependence, run before any model is trained",
         # 2026-12-12 (statistics review): the few-cluster correction is not claimed as new, since a cluster jackknife
         # with a t reference (somersd) covers almost as well; see test_review_statistics.py
         "validated influence values that let the within-station AUC be clustered by another grouping",
     )
     assert (
-        "On published frost forecasts from the EUPPBench postprocessing benchmark, analyzed under a plan deposited "
-        "before any label was read" in abstract
+        # 2026-12-16 review: the deposit is described in the Introduction and Sec. 5, not in the abstract
+        "On published frost forecasts from the EUPPBench postprocessing benchmark, the independence-based test" in abstract
     )
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0].replace("\\\\ ", " ")
     assert (
@@ -171,15 +172,18 @@ def test_claim_wording() -> None:
 def test_primary_floor_separation_and_scope() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     # the abstract cites the corrected design (deposited truth); the recorded v1 design stays in Sec. 4.3 and S
-    assert "covered the true difference in as few as 51\\,\\% of test sets" in abstract
-    # the abstract cites the differences inside the margin (Sec. 4.3), not the wrong signs of a near-null contrast
-    # 2026-12-12: the abstract keeps coverage only; the effective sample size (240--530) and the 42 % / 5 % stay in
-    # the body. "main comparisons": the fourth, diagnostic contrast covers at 0.884 (Sec. 4.3)
-    assert "against 90--98\\,\\% for CR2 in the main comparisons, at a nominal 95\\,\\%" in abstract
+    # 2026-12-14 review: C0 is reported like the other comparisons, so the abstract's ranges include it (DeLong down
+    # to 0.452, CR2 down to 0.884); the abstract keeps coverage only, the effective sample size stays in the body
+    assert "covered the true difference in as few as 45\\,\\% of test sets" in abstract
+    assert "against 88--98\\,\\% for CR2, at a nominal 95\\,\\%" in abstract
+    assert "main comparisons" not in abstract and "diagnostic comparison" not in MAIN_TEXT
     assert "240--530" not in abstract
     in_text(MAIN_TEXT, "the 10{,}282 test rows carry about as much information as 240--530 independent ones")
     assert "21.5" not in abstract
-    in_text(MAIN_TEXT, "CR2 resolved them in at most 5\\,\\% of test sets, DeLong in up to 42\\,\\%")
+    # resolving a true difference inside the margin is not an error (Box 1: resolved is not 'matters'), so the
+    # 5 % / 42 % sentence left the main text; S keeps the recorded prediction P5
+    assert "CR2 resolved them in at most 5" not in MAIN_TEXT
+    in_text(SUPP_TEXT, "P5 (CR2 resolves comparisons within the margin in at most 10\\,\\% of draws")
     assert "semi-synthetic benchmark with known differences" in abstract
     assert "pre-deposited truth" not in MAIN_TEXT
     assert "94--99.8" not in abstract

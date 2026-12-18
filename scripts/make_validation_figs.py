@@ -56,24 +56,27 @@ def external_coverage():
     n = e65['S0']['n_draws']
     mc = 1.959964 * np.sqrt(0.95 * 0.05 / n)
     titles = {'S0': 'S0: no cell effects', 'S1': 'S1: moderate cell effects', 'S2': 'S2: strong cell effects'}
+    # all four comparisons, C0 (two random forests on different label draws) included: its true difference is not
+    # zero, so the main text reports it like the others (review of 2026-12-14)
     fig, axes = plt.subplots(1, 3, figsize=(7.6, 3.0), sharey=True)
     for ax, s in zip(axes, ('S0', 'S1', 'S2')):
         ax.axhspan(0.95 - mc, 0.95 + mc, color=BAND, lw=0, zorder=0)
         ax.axhline(0.95, color=MUTED, lw=0.8, ls=(0, (3, 2)), zorder=1)
-        for i, c in enumerate(('C1', 'C2', 'C3')):
+        for i, c in enumerate(('C1', 'C2', 'C3', 'C0')):
             for j, (_, col, mk, f) in enumerate(procs):
                 ax.plot(i + (j - 1.5) * 0.17, f(s, c), marker=mk, ms=6 if j == 2 else 5.2, color=col, mec='#fcfcfb',
                         mew=0.7, ls='none', zorder=5)
-        ax.set_xticks(range(3))
-        ax.set_xticklabels(['C1\nRF ' + MINUS + ' LR', 'C2\nXGB ' + MINUS + ' RF', 'C3\nMLP ' + MINUS + ' RF'], fontsize=8.5)
-        ax.set_xlim(-0.6, 2.6)
+        ax.set_xticks(range(4))
+        ax.set_xticklabels(['C1\nRF ' + MINUS + '\nLR', 'C2\nXGB ' + MINUS + '\nRF', 'C3\nMLP ' + MINUS + '\nRF',
+                            'C0\nRF(A) ' + MINUS + '\nRF(B)'], fontsize=8)
+        ax.set_xlim(-0.6, 3.6)
         ax.set_title(titles[s], fontsize=10, color=INK)
         ax.grid(axis='y', color=GRID, lw=0.6, zorder=0.5)
         ax.set_axisbelow(True)
         for sp in ('top', 'right'):
             ax.spines[sp].set_visible(False)
     axes[0].set_ylabel('Coverage of the true difference')
-    axes[0].set_ylim(0.45, 1.0)
+    axes[0].set_ylim(0.40, 1.0)
     handles = [plt.Line2D([], [], color=col, marker=mk, ms=5.5, ls='none', mec='#fcfcfb') for _, col, mk, _ in procs]
     handles.append(plt.Rectangle((0, 0), 1, 1, fc=BAND, ec=MUTED, lw=0.6, ls=(0, (3, 2))))
     fig.legend(handles, [p[0] for p in procs] + ['0.95 ± Monte Carlo error'], loc='lower center',

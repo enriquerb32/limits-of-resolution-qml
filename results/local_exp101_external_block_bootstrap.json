@@ -1,0 +1,265 @@
+{
+  "note": "Not in the deposited record (audit/prediction_external_v2.txt); added after the results (2026-12-18), so it is\nsecondary. The calibration simulations on the precipitation design (exp48) found that the percentile year-block\nbootstrap undercovers; this asks whether resampling whole cells does the same on the semi-synthetic benchmark, which\nhas real covariates and unequal cells.\n\nIt replays the 2,000 small test sets per scenario of exp65 --step score exactly, as exp86 and exp87 do: same deposited\npredictions (hash checked against the truth file), same generator seed (3002), same draws in the same order. For every\ntest set and contrast it scores\n  * CR2 with t(nu_BM) - the primary procedure; its coverage must equal the archived score file (checked);\n  * the percentile cluster bootstrap: the K = 19 cells are resampled with replacement (B = 2,000), and the interval is\n    the 2.5 and 97.5 percentiles of the resampled differences of seed-mean AUCs (as block_pct in exp48).\nThe resampled AUC is computed exactly from the matrix C[u, v] of seed-averaged concordant positive-negative pairs\n(ties 1/2) with the positive in cell u and the negative in cell v: with w the multiplicities of the cells in a\nresample, AUC* = w'Cw / ((w'n1)(w'n0)), which counts every pair of the resampled data, including pairs between copies\nof a cell (checked against a direct computation on the first test set). Resamples with a single class are dropped.\nThe bootstrap weights come from a separate generator (seed 101), so the test-set draws are those of exp65.\n\n  python code/local_experiments/exp101_external_block_bootstrap.py   (writes results/local_exp101_external_block_bootstrap.json)",
+  "draws": 2000,
+  "small_k": 19,
+  "B": 2000,
+  "scenarios": {
+    "S0": {
+      "s_u": 0.0,
+      "contrasts": {
+        "C1": {
+          "true_difference": 0.013927355418768328,
+          "declared": true,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.958,
+            "resolved": 0.137,
+            "wrong_sign": 0.001,
+            "median_width": 0.05980157479847635
+          },
+          "cluster_boot_pct": {
+            "n": 2000,
+            "coverage": 0.9275,
+            "resolved": 0.206,
+            "wrong_sign": 0.0035,
+            "median_width": 0.05621298625888492
+          }
+        },
+        "C2": {
+          "true_difference": 0.01247348160624051,
+          "declared": true,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.9015,
+            "resolved": 0.1815,
+            "wrong_sign": 0.0,
+            "median_width": 0.032581021703792665
+          },
+          "cluster_boot_pct": {
+            "n": 2000,
+            "coverage": 0.883,
+            "resolved": 0.317,
+            "wrong_sign": 0.0,
+            "median_width": 0.03059007040408667
+          }
+        },
+        "C3": {
+          "true_difference": -0.0021517076900885446,
+          "declared": true,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.963,
+            "resolved": 0.0405,
+            "wrong_sign": 0.0055,
+            "median_width": 0.04567195914002123
+          },
+          "cluster_boot_pct": {
+            "n": 2000,
+            "coverage": 0.933,
+            "resolved": 0.0835,
+            "wrong_sign": 0.0195,
+            "median_width": 0.04356706861731424
+          }
+        },
+        "C0": {
+          "true_difference": -0.0036042446098362158,
+          "declared": false,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.9645,
+            "resolved": 0.058,
+            "wrong_sign": 0.0015,
+            "median_width": 0.020048145906540298
+          },
+          "cluster_boot_pct": {
+            "n": 2000,
+            "coverage": 0.941,
+            "resolved": 0.1115,
+            "wrong_sign": 0.006,
+            "median_width": 0.01971292106189388
+          }
+        }
+      }
+    },
+    "S1": {
+      "s_u": 0.625,
+      "contrasts": {
+        "C1": {
+          "true_difference": 0.015428794147778313,
+          "declared": true,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.946,
+            "resolved": 0.095,
+            "wrong_sign": 0.003,
+            "median_width": 0.0710638672229254
+          },
+          "cluster_boot_pct": {
+            "n": 2000,
+            "coverage": 0.9325,
+            "resolved": 0.155,
+            "wrong_sign": 0.0055,
+            "median_width": 0.06624736228194543
+          }
+        },
+        "C2": {
+          "true_difference": 0.003684460319353433,
+          "declared": true,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.9755,
+            "resolved": 0.0415,
+            "wrong_sign": 0.004,
+            "median_width": 0.039844013701507745
+          },
+          "cluster_boot_pct": {
+            "n": 2000,
+            "coverage": 0.9325,
+            "resolved": 0.0845,
+            "wrong_sign": 0.017,
+            "median_width": 0.038087017503201905
+          }
+        },
+        "C3": {
+          "true_difference": 0.0023325623258476647,
+          "declared": true,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.963,
+            "resolved": 0.049,
+            "wrong_sign": 0.012,
+            "median_width": 0.0528734669357305
+          },
+          "cluster_boot_pct": {
+            "n": 2000,
+            "coverage": 0.928,
+            "resolved": 0.072,
+            "wrong_sign": 0.0245,
+            "median_width": 0.04996789806544792
+          }
+        },
+        "C0": {
+          "true_difference": 0.007119233992903262,
+          "declared": false,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.937,
+            "resolved": 0.0725,
+            "wrong_sign": 0.006,
+            "median_width": 0.04477743380193935
+          },
+          "cluster_boot_pct": {
+            "n": 2000,
+            "coverage": 0.917,
+            "resolved": 0.117,
+            "wrong_sign": 0.0085,
+            "median_width": 0.041735217209046535
+          }
+        }
+      }
+    },
+    "S2": {
+      "s_u": 1.25,
+      "contrasts": {
+        "C1": {
+          "true_difference": -0.039326662153725156,
+          "declared": true,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.902,
+            "resolved": 0.1255,
+            "wrong_sign": 0.0065,
+            "median_width": 0.17174070040145611
+          },
+          "cluster_boot_pct": {
+            "n": 2000,
+            "coverage": 0.876,
+            "resolved": 0.146,
+            "wrong_sign": 0.0135,
+            "median_width": 0.1535341683310565
+          }
+        },
+        "C2": {
+          "true_difference": -0.0013902691401892486,
+          "declared": true,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.9685,
+            "resolved": 0.0285,
+            "wrong_sign": 0.0185,
+            "median_width": 0.09941891435942057
+          },
+          "cluster_boot_pct": {
+            "n": 2000,
+            "coverage": 0.9305,
+            "resolved": 0.0695,
+            "wrong_sign": 0.0395,
+            "median_width": 0.09197046379646007
+          }
+        },
+        "C3": {
+          "true_difference": 0.024245327908339,
+          "declared": true,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.941,
+            "resolved": 0.1095,
+            "wrong_sign": 0.002,
+            "median_width": 0.11067436734909004
+          },
+          "cluster_boot_pct": {
+            "n": 2000,
+            "coverage": 0.9075,
+            "resolved": 0.145,
+            "wrong_sign": 0.0035,
+            "median_width": 0.10163643398900113
+          }
+        },
+        "C0": {
+          "true_difference": -0.028586878808305904,
+          "declared": false,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.8835,
+            "resolved": 0.08,
+            "wrong_sign": 0.021,
+            "median_width": 0.1713914240610322
+          },
+          "cluster_boot_pct": {
+            "n": 2000,
+            "coverage": 0.842,
+            "resolved": 0.1025,
+            "wrong_sign": 0.0335,
+            "median_width": 0.15372579689453647
+          }
+        }
+      }
+    }
+  },
+  "summary_declared": {
+    "cr2_t": {
+      "coverage_min": 0.9015,
+      "coverage_max": 0.9755,
+      "wrong_sign_max": 0.0185
+    },
+    "cluster_boot_pct": {
+      "coverage_min": 0.876,
+      "coverage_max": 0.933,
+      "wrong_sign_max": 0.0395
+    }
+  },
+  "summary_all": {
+    "cr2_t": {
+      "coverage_min": 0.8835,
+      "coverage_max": 0.9755,
+      "wrong_sign_max": 0.021
+    },
+    "cluster_boot_pct": {
+      "coverage_min": 0.842,
+      "coverage_max": 0.941,
+      "wrong_sign_max": 0.0395
+    }
+  },
+  "replay_matches_archived_cr2": true,
+  "minutes": 4.289034652709961
+}

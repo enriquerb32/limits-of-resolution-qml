@@ -56,7 +56,7 @@ def test_claims() -> None:
     assert (R["n"], R["weeks"], R["stations"]) == (35935, 45, 120)
     assert all(c["delong_both"] and c["equivalent"] for c in fam)
     ratios = [c[m]["ratio_cr2_iid"] for c in fam for m in ("pooled", "within")]  # the sentence compares DeLong with CR2
-    assert (round(min(ratios), 1), round(max(ratios), 1)) == (1.8, 2.7) and "1.8--2.7 times smaller" in MAIN_TEXT
+    assert (round(min(ratios), 1), round(max(ratios), 1)) == (1.8, 2.7) and "the CR2 standard errors are 1.8--2.7 times the DeLong ones" in MAIN_TEXT
     assert [round(C[f]["blocks"]["4 weeks"]["p_holm_joint"], 3) for f in ("F1", "F4")] == [0.065, 0.065]
     assert C["F2"]["blocks"]["4 weeks"]["verdict"] == "not resolved"
     assert [f for f in C if C[f]["exploratory"]] == ["F1", "F2", "F4"]
@@ -83,8 +83,8 @@ def test_claims() -> None:
 
 def test_supplement_tables() -> None:
     # tab:eupp_sens moved to the main text on 2026-12-12 (evidence of the abstract's 'kept its verdict in every
-    # sensitivity variant'); the other EUPPBench tables stay in the supplement
-    in_main = {"tab:eupp_sens"}
+    # sensitivity variant'); the other EUPPBench tables stay in the supplement. 2026-12-17: back to S9 as well
+    in_main: set[str] = set()
     for label, rows in tables.blocks().items():
         text = (MAIN_TEXT if label in in_main else SUPP_TEXT).replace("\r\n", "\n")
         assert f"\\label{{{label}}}" not in (SUPP_TEXT if label in in_main else MAIN_TEXT), label
@@ -100,13 +100,13 @@ def test_supplement_claims() -> None:
         for c in v.values():
             assert c["resolved_after_holm"] == (c["verdict"] == "resolved" and c["p_holm_joint"] < 0.05)
     assert all(v["F5"]["resolved_after_holm"] for v in variants) and len(variants) == 7
-    cap = MAIN_TEXT.split("\\label{tab:eupp_sens}")[0].rsplit("\\caption{", 1)[1]
+    cap = SUPP_TEXT.split("\\label{tab:eupp_sens}")[0].rsplit("\\caption{", 1)[1]
     assert "A comparison is resolved after Holm when its verdict is R and its adjusted $p$-value is below 0.05." in cap
     # equivalence, formerly a superscript n on the label, is stated once per caption
     sens, sec = tables.not_equivalent(R)
     assert sens == [(2, "F1")] and sec == ["EMOS $-$ RAW"]  # column 2: the share score
     # 2026-12-13 (Cassuto pass): the caption says what the table shows; the reading notes sit below the table
-    note = MAIN_TEXT.split("\\label{tab:eupp_sens}")[1].split("\\end{table}")[0]
+    note = SUPP_TEXT.split("\\label{tab:eupp_sens}")[1].split("\\end{table}")[0]
     assert "Every comparison is equivalent within $\\pm0.01$ AUC in every variant except F1 with the share score." in note
     cap2 = SUPP_TEXT.split("\\label{tab:eupp_secondary}")[0].rsplit("\\caption{", 1)[1]
     assert "All are equivalent within $\\pm0.01$ AUC except EMOS $-$ RAW." in cap2
@@ -124,13 +124,27 @@ def test_supplement_claims() -> None:
         round(p["P1"]["value"], 2) == 2.31 and round(p["P2"]["value"], 4) == 0.0020 and p["P4"]["value"] == ["F2", "F3"]
     )
     assert (
-        "the independence-based test declared all five planned differences; the protocol resolved three, and only one "
-        "remained resolved in every sensitivity analysis"
+        # 2026-12-18: one canonical sentence (abstract, Sec. 5, Conclusions); DeLong resolves all five before and after
+        # Holm, and the protocol three before and after Holm, so the Holm qualifiers left the sentence
+        "the independence-based test resolved all five planned differences; the protocol resolved three, and only one "
+        "held in every sensitivity analysis that scored both forecasts alike"
         in MAIN_TEXT
         and sum(c["resolved_after_holm"] for c in R["family"].values()) == 3
         and all(c["delong_both"] for c in R["family"].values())
     )
-    assert "DeLong resolved all five EUPPBench differences; the protocol resolved three" in MAIN_TEXT
+    assert "DeLong resolves all five planned differences; the protocol resolves three, and only F5 holds" in MAIN_TEXT
+    assert "DeLong resolved all five planned differences; the protocol resolved three, and only F5 held" in MAIN_TEXT
+    # 2026-12-16 review: CR2 excludes zero on the pooled AUC in all five, so the drop from five to three comes from the
+    # within-station metric, not from Holm: DeLong's joint p-values pass Holm in all five (post hoc, from the archive)
+    fam = R["family"]
+    assert all(c["pooled"]["ci"][0] > 0 or c["pooled"]["ci"][1] < 0 for c in fam.values())
+    pj = sorted(
+        max(c["pooled"]["p_delong"], c["within"]["p_delong"]) if c["pooled"]["delta"] * c["within"]["delta"] > 0 else 1.0
+        for c in fam.values()
+    )
+    holm = [min(1.0, p * (len(pj) - i)) for i, p in enumerate(pj)]
+    assert max(holm) < 0.05
+    assert "whereas the DeLong intervals resolve all five, even after Holm$^\\dagger$" in MAIN_TEXT
 
 
 def test_effective_number_of_cases() -> None:
@@ -139,7 +153,7 @@ def test_effective_number_of_cases() -> None:
     lo, hi = 35935 / max(cr1) ** 2, 35935 / min(cr1) ** 2
     assert (round(lo, -3), round(hi, -3)) == (5000, 11000)
     for s in (
-        "whereas for these differences they carry about as much information as 5{,}000--11{,}000 independent ones",
+        "whereas for these differences the 35{,}935 cases carry about as much information as 5{,}000--11{,}000 independent ones",
         "clustering leaves the 35{,}935 cases with the information of about 5{,}000--11{,}000 independent ones",
         "$\\approx$5{,}000--11{,}000 & -- (ratio near 1)",
     ):

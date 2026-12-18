@@ -99,10 +99,14 @@ def test_claims_in_main_text() -> None:
     assert R["paired"]["FOURIER_FULL4-LSTM_QNN"]["pooled"]["v_shared_floored"]
     assert "the seed share is 2\\,\\% for random forest and 12--27\\,\\% for the other models" in MAIN_TEXT
     assert "the seeds account for 57--96\\,\\% of the variance of the difference in pooled AUC" in MAIN_TEXT
-    # 2026-12-14 review: Full Fourier-4 (all of the variance, shared error floored at 0) is named in the same sentence
-    assert "and for all of it against \\texttt{Full Fourier-4}" in MAIN_TEXT
-    assert "Averaging 15 seeds lowers the share to 8--60\\,\\% in the other comparisons" in MAIN_TEXT
-    assert "Against \\texttt{Full Fourier-4}, no shared sampling error is detectable" in MAIN_TEXT
+    # 2026-12-14 review: Full Fourier-4 (all of the variance, shared error floored at 0) is named;
+    # 2026-12-17 review: as the exception, with the reason (6,561 features for 2,332 training cases); the floored
+    # shared error is explained in S (tab:budget)
+    assert "averaging 15 seeds lowers this to 8--60\\,\\%" in MAIN_TEXT
+    assert ("The exception is \\texttt{Full Fourier-4}, with 6{,}561 features for 2{,}332 training cases: each seed "
+            "fits a different function, so the seeds dominate even after averaging.") in MAIN_TEXT
+    assert R["paired"]["FOURIER_FULL4-LSTM_QNN"]["pooled"]["share_S"] > 0.99
+    assert "no shared sampling error is detectable" in SUPP_ONLY_TEXT
 
 
 def test_cr2_plus_seeds_is_conservative() -> None:

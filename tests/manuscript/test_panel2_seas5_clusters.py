@@ -321,8 +321,8 @@ def test_clusters_rows_claims() -> None:
         MAIN_TEXT,
         "The fitted crossover is about 110 rows per cluster under year$\\times$station effects. Under "
         "scorer-specific or autocorrelated year effects, it is 290--460 rows",
-        "Across all 128 simulated designs, CR2 maintains 0.930--0.967 coverage "
-        "and a 3.3--7.0\\,\\% false-positive rate",
+        "Across all 128 simulated designs, CR2 coverage is 0.930--0.967 "
+        "and its false-positive rate 3.3--7.0\\,\\%",
         "DeLong, by contrast, produces up to 17.6\\,\\% false positives",
         "the number of clusters, not the number of rows, sets the floor of resolution",
     )

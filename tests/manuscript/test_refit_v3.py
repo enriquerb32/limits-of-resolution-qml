@@ -372,11 +372,8 @@ def test_running_text_numbers() -> None:
         round(min(v["within"]["mde_cr2"] for v in allp), 3),
         round(max(v["within"]["mde_cr2"] for v in allp), 3),
     ) == (0.016, 0.039)
-    in_text(
-        MAIN_TEXT,
-        "0.010--0.019 among LSTM-based models. On the within-station AUC",
-        "it is 0.016--0.039.",
-    )
+    # 2026-12-17 review: Sec. 6.4 gives one MDE range over both metrics (the pooled and within ranges are checked above)
+    in_text(MAIN_TEXT, "so the MDEs are 0.010--0.039 AUC")
     inter = fam["interface"]
     within_margin = [v["within"]["smallest_margin"] for v in inter.values()]
     assert (round(min(within_margin), 3), round(max(within_margin), 3)) == (0.013, 0.026)
@@ -473,7 +470,7 @@ def test_corrected_interpretations() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     p = [v["pooled"]["mde_cr2"] for f in A3["families"].values() for v in f.values()]
     assert (round(min(p + w), 3), round(max(p + w), 3)) == (0.010, 0.039)  # pooled and within ranges of Sec. 6.4
-    assert "0.010--0.039" not in abstract and "On the within-station AUC it is 0.016--0.039" in MAIN_TEXT
+    assert "0.010--0.039" not in abstract and "so the MDEs are 0.010--0.039 AUC" in MAIN_TEXT
     vc = {k: [v[k]["mde_cr2"] for v in A3["vs_climatology"].values()] for k in ("pooled", "within")}
     ranges = [round(f(vc[k]), 3) for k in ("pooled", "within") for f in (min, max)]
     assert ranges == [0.032, 0.043, 0.038, 0.059]
@@ -482,7 +479,8 @@ def test_corrected_interpretations() -> None:
     adv = {k: -min(v[k]["ci_cr2"][0] for v in A3["families"]["interface"].values()) for k in ("pooled", "within")}
     assert (round(adv["pooled"], 3), round(adv["within"], 3)) == (0.015, 0.021)
     in_text(MAIN_TEXT, "of at most 0.015 AUC pooled and 0.021 within stations")
-    in_text(MAIN_TEXT, "the MDE on the pooled AUC is 0.010--0.027", "On the within-station AUC it is 0.016--0.039")
+    # 2026-12-17 review: the pooled 0.010-0.027 is stated in the Introduction; Sec. 6.4 gives the range over both metrics
+    in_text(MAIN_TEXT, "to 0.010--0.027 in pooled AUC")
 
 
 # ------------------------------------------------------------------ pilot quoted as a diagnostic
@@ -513,8 +511,9 @@ def test_multiplicity_contrast_with_eupp_plan() -> None:
     """The precipitation plan used per-metric Holm (refit section); the opening contrasts it with the EUPPBench plan."""
     refit = MAIN_TEXT.split("\\label{sec:architectures}")[1].split("\\label{sec:budget}")[0]
     # 2026-12-14 review: the deposited per-metric rule is presented as the confirmatory one, the joint test as later
-    assert "The deposited plan applied Holm to each metric separately" in refit and "not confirmatory" in refit
-    assert "under that rule, the confirmatory one here, no comparison is resolved" in refit
+    # 2026-12-17 review: shorter; the opening states that the verdicts are exploratory
+    assert "It applied Holm to each metric separately, and under that rule no comparison is resolved" in refit
+    assert "adopted after these results$^\\dagger$" in refit
     opening = MAIN_TEXT.split("\\label{sec:casestudy}")[1].split("\\label{sec:data}")[0]
-    assert "non-confirmatory demonstration" in opening
-    assert "whose decision rule was deposited before any label was read, is the prespecified one" in opening
+    assert "Its verdicts are exploratory: the deposited plan was written knowing an earlier analysis" in opening
+    assert "no tested grouping reaches the 93\\,\\% coverage of item 3" in opening

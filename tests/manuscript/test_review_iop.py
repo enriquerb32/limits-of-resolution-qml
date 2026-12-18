@@ -32,8 +32,11 @@ def test_submission_format() -> None:
 
 def test_captions_explain_their_abbreviations() -> None:
     caps = {m.group(1): m.group(0) for m in re.finditer(r"\\caption\{.*?\\label\{(fig:[^}]*)\}", MAIN_TEXT, re.S)}
-    for label in ("fig:inference_map", "fig:calibration", "fig:external_coverage", "fig:eupp", "fig:paired_ci"):
+    for label in ("fig:inference_map", "fig:calibration", "fig:external_coverage", "fig:eupp"):
         assert "treats test cases as independent" in caps[label], label
+    # 2026-12-14 (option B): the forest plot of every precipitation family moved to the supplement, caption unchanged
+    forest = SUPP_ONLY_TEXT.split("\\label{fig:paired_ci}")[0].rsplit("\\caption{", 1)[1]
+    assert "treats test cases as independent" in forest
     for label in ("fig:clusters_rows", "fig:power_planning"):
         assert "minimum detectable difference (MDE)" in caps[label], label
     assert "markers distinguish the numbers of clusters $K$" in caps["fig:clusters_rows"]
@@ -88,8 +91,9 @@ def test_last_review_before_submission() -> None:
     """2026-12-14: claims scoped to what was validated, and the MDE kept apart from the power of the decision."""
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     assert (
-        "When cluster effects persist, additional rows and seeds bring diminishing returns, and only additional "
-        "clusters keep improving resolution." in abstract
+        # 2026-12-16 review: seeds do not bring diminishing returns, they cannot remove the shared test error
+        "When cluster effects persist, added rows bring diminishing returns, added seeds cannot remove the "
+        "shared test-sampling error, and only added clusters lower the floor set by variation between clusters." in abstract
     )
     assert "not more rows, keep improving resolution" not in MAIN_TEXT  # the categorical repeat left Sec. 4
     assert "Validation of the inferential items (1--4 and 10) against known ground truth" in MAIN_TEXT
@@ -106,25 +110,33 @@ def test_two_major_revision_reviews() -> None:
     """2026-12-14, two simulated 'major revision' reviews: item 3 applied to both cases, prospective calibration,
     the validated scope, the seed interval's coverage and Table 4 split by what each variant changes."""
     for claim in (
-        "Under item 3 these checks change no verdict: with four-week blocks, which cover at 0.933--0.942",
-        "Under item 3 its verdicts are also exploratory",
+        "asks for 93\\,\\% coverage under any plausible dependence",
+        "whereas four-week blocks cover 0.933--0.942",
+        "no tested grouping reaches the 93\\,\\% coverage of item 3",
         "F1, F4 and F5 are thus resolved yet equivalent within $\\pm0.01$ AUC",
         "with base rates and dependence taken from training, validation or historical data, not from the test labels",
         "The 93\\,\\% is a rule of thumb; report the number of simulated test sets.",
         "here they\n#    come from the test labels, so this run is a diagnostic",
         "which covered at 0.950--0.964 in simulations with 15 seeds and independent years",
-        "needs no further correction for the two metrics, whatever their dependence",
+        "needs no further correction for the two metrics",
         "because they depend only on the cluster sizes",
         "including months that are not cases",
         "Coverage was simulated for the AUC only",
-        "Other cluster-robust intervals came close; none that clusters by single years was calibrated",
+        # 2026-12-15, in plainer words: the regime where nothing that clusters by single years is calibrated
+        # 2026-12-18: shorter abstract, same scope (single-year clustering)
+        "When consecutive years were correlated and affected stations differently, no evaluated interval that clusters "
+        "by year reached 95\\,\\% (CR2: 88--91\\,\\%).",
+        "makes such differences look more certain than they are",
         "according to their documentation none simulates",
         "\\section{Validation of the AUC Inference}",
-        "\\multicolumn{2}{c}{\\textit{Score: changes the estimand}}",
         "developed at \\url{https://github.com/enriquerb32/benchres}",
         "The author accepted or rejected each proposed analysis",
     ):
         assert claim in MAIN_TEXT, claim
+    # 2026-12-17 review: the EUPPBench sensitivity table, with its column groups, moved to S9
+    assert "\\multicolumn{2}{c}{\\textit{Score: changes the estimand}}" in SUPP_ONLY_TEXT
+    # 2026-12-16 review: the detail of the joint test moved to S
+    assert "The rule therefore needs no further correction for the two metrics, whatever their dependence." in SUPP_ONLY_TEXT
     assert "at or slightly above" not in MAIN_TEXT and "Secondary analyses agree" not in MAIN_TEXT
     assert "\\Delta_W" in SUPP_ONLY_TEXT and "fixed in the population, random only through the sample" in SUPP_ONLY_TEXT
     assert "]{johnson2019seas5}" in SUPP_ONLY_TEXT and "johnson2019seas5" not in MAIN_TEXT

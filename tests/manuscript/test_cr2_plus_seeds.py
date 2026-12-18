@@ -44,7 +44,9 @@ def test_claims() -> None:
         for v in cells.values()
     ]
     assert min(width) < 0 < max(width)  # each interval is the narrower one for some contrasts
-    in_text(MAIN_TEXT, "adding the seed variance to CR2$^\\dagger$ changes no verdict")
+    # 2026-12-17 review: stated once, in the note of tab:paired_ci; why it is conservative is in S (tab:cr2_seeds)
+    in_text(MAIN_TEXT, "With the CR2 + seeds interval, no difference here is resolved for a training procedure")
+    in_text(SUPP_TEXT, "without that double count, RF $-$ XGBoost would be resolved before Holm only")
     in_text(MAIN_TEXT, "Neither of the two comparisons is resolved on both metrics")
 
 
