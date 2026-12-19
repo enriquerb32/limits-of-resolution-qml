@@ -83,9 +83,15 @@ def test_package_scope_in_main_and_checks_in_the_supplement() -> None:
     # Box 2 takes its base rates from the test labels, which item 3 forbids, so the run is not the check of item 3
     assert "with base rates from the test labels, this is a diagnostic, not the check of item 3" in software
     assert "which checks item 3" not in MAIN_TEXT
-    caption = MAIN_TEXT.split("\\label{tab:software}")[0].rsplit("\\caption{", 1)[1]
+    # 2026-12-18 cuts: the comparison table moved to S (app:package); Sec. 2.2 points to it
+    caption = SUPP_ONLY_TEXT.split("\\label{tab:software}")[0].rsplit("\\caption{", 1)[1]
     assert "the table is not a complete feature comparison" in caption and "Power/MDE: power, sample size or MDE" in caption
-    assert "\\twoline{\\textbf{Power/}}{\\textbf{MDE}}" in MAIN_TEXT
+    assert "\\twoline{\\textbf{Power/}}{\\textbf{MDE}}" in SUPP_ONLY_TEXT and "\\label{tab:software}" not in MAIN_TEXT
+    assert "(\\Cref{S-tab:software} compares them with pROC, statsmodels and clubSandwich)" in MAIN_TEXT
+    for key in ("robin2011", "fastauc", "seabold2010", "newson2010", "mrmcaov2025", "miller2024", "pustejovsky2018"):
+        assert f"]{{{key}}}" in SUPP_ONLY_TEXT.split("\\begin{thebibliography}")[1], key
+    for key in ("robin2011", "fastauc", "seabold2010"):
+        assert key not in MAIN_TEXT, key
     package = SUPP_ONLY_TEXT.split("\\label{app:package}")[1].split("\\section{")[0]
     for part in ("\\textbf{Outputs.}", "\\textbf{Inputs.}", "\\textbf{Implementation checks.}",
                  "Tied scores count one half", "no argument for case weights"):

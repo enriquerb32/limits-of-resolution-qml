@@ -147,9 +147,9 @@ def test_primary_calibration_claims() -> None:
     # 2026-12-12 (one figure per claim): the main text keeps CR2's range, DeLong's minimum and the failing regime;
     # DeLong's 0.87--0.92 is read from Figure 2; for the bootstrap only its worst false-positive rate stays in the text
     assert (
-        # 2026-12-18: joined to the paragraph after the list, which already defines both mechanisms
-        "details the design and gives the full results. DeLong covers too rarely under year$\\times$station effects "
-        "and, down to 0.845, with a prevalence dipole." in MAIN_TEXT
+        # 2026-12-18 cuts: the list of mechanisms became one sentence that defines the dipole
+        "AR(1), dependence between years (\\Cref{S-app:fewclusters}). DeLong covers too rarely under year$\\times$station "
+        "effects and, down to 0.845, with a prevalence dipole." in MAIN_TEXT
     )
     null_rej = [r["rejection"]["block_pct"] for r in C48["rows"] if r["delta"] == 0 and r["delta_true_mcse"] == 0]
     assert (round(100 * min(null_rej)), round(100 * max(null_rej))) == (6, 13)
@@ -170,11 +170,12 @@ def test_primary_calibration_claims() -> None:
         "that does not exist in up to 13\\,\\% of test sets, as often as DeLong, whereas CR2 does so in at most 6.5\\,\\%.",
         "and the percentile year-block bootstrap, which resamples whole test years, undercover in several of them",
     )
-    ind19 = [r["coverage"]["block_pct"] for r in indep if r["mask"] in ("real", "m2", "m4")]
-    assert (round(100 * min(ind19)), round(100 * max(ind19))) == (88, 94)
+    # 2026-12-19 review: the abstract used the 19-year settings only (88--94 %); it now gives the range of Sec. 4.1
+    # (10, 19 and 38 independent years), so the two agree
+    assert (round(100 * min(blk)), round(100 * max(blk))) == (87, 94)
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     assert "On a test set clustered by year, resampling whole years with the percentile bootstrap covered at only " \
-        "88--94\\,\\% even when years were independent." in abstract
+        "87--94\\,\\% even when years were independent." in abstract
     k19 = [r for r in C48["rows"] if r["mask"] in ("real", "m2", "m4")]
     assert round(max(r["p_ratio_le_0_59"] for r in k19), 3) == 0.012
     assert round(max(r["p_ratio_le_0_72"] for r in k19), 3) == 0.058

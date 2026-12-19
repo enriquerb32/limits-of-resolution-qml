@@ -37,10 +37,11 @@ def test_captions_explain_their_abbreviations() -> None:
     # 2026-12-14 (option B): the forest plot of every precipitation family moved to the supplement, caption unchanged
     forest = SUPP_ONLY_TEXT.split("\\label{fig:paired_ci}")[0].rsplit("\\caption{", 1)[1]
     assert "treats test cases as independent" in forest
-    for label in ("fig:clusters_rows", "fig:power_planning"):
-        assert "minimum detectable difference (MDE)" in caps[label], label
+    planning = SUPP_ONLY_TEXT.split("\\label{fig:power_planning}")[0].rsplit("\\caption{", 1)[1]  # in S since 2026-12-18
+    for caption in (caps["fig:clusters_rows"], planning):
+        assert "minimum detectable difference (MDE)" in caption
     assert "markers distinguish the numbers of clusters $K$" in caps["fig:clusters_rows"]
-    assert "Line styles distinguish the within-cluster correlations $\\rho$" in caps["fig:power_planning"]
+    assert "Line styles distinguish the within-cluster correlations $\\rho$" in planning
 
 
 def test_econometric_references() -> None:
@@ -99,7 +100,7 @@ def test_last_review_before_submission() -> None:
     assert "Validation of the inferential items (1--4 and 10) against known ground truth" in MAIN_TEXT
     assert "If no plausible grouping reaches 93\\,\\%, no verdict from that procedure is confirmatory." in MAIN_TEXT
     assert "The supplement defines the estimand formally and extends the construction" in MAIN_TEXT
-    caption = MAIN_TEXT.split("\\label{fig:power_planning}")[0].rsplit("\\caption{", 1)[1]
+    caption = SUPP_ONLY_TEXT.split("\\label{fig:power_planning}")[0].rsplit("\\caption{", 1)[1]
     assert (
         "panels (b, c) give the MDE of one metric before Holm, which is not the power of the full decision" in caption
     )
@@ -121,7 +122,9 @@ def test_two_major_revision_reviews() -> None:
         "For the AUC, the influence values and the factor $1-n_u/N$ are also first-order approximations, exact only "
         "for mean losses such as the Brier score.",
         "with base rates and dependence taken from training, validation or historical data, not from the test labels",
-        "The 93\\,\\% is a rule of thumb; report the number of simulated test sets.",
+        # 2026-12-18: the rule of thumb is not a guarantee and holds only for the simulated dependence
+        "The 93\\,\\% is a rule of thumb, not a guarantee, and holds only for the simulated dependence; report the "
+        "number of simulated test sets.",
         "here they\n#    come from the test labels, so this run is a diagnostic",
         "which covered at 0.950--0.964 in simulations with 15 seeds and independent years",
         "needs no further correction for the two metrics",

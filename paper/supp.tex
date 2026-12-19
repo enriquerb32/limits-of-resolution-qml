@@ -16,6 +16,7 @@
 \usepackage{adjustbox}
 \newcommand{\tablenote}[1]{\par\smallskip{\footnotesize\begin{minipage}{\dimexpr\textwidth-2cm\relax}\raggedright\noindent #1\end{minipage}\par}}% notes below a table, as in main.tex
 \providecommand{\twolinel}[2]{\begin{tabular}[t]{@{}l@{}}#1\\#2\end{tabular}}% a long row label on two lines, as in main.tex
+\providecommand{\twoline}[2]{\begin{tabular}{@{}c@{}}#1\\#2\end{tabular}}% a centred cell on two lines, as in main.tex
 \usepackage[authoryear,round]{natbib}
 \usepackage{parskip}
 \usepackage{setspace}
@@ -487,6 +488,31 @@ H_0:\ \Delta_1\Delta_2\le 0 .
 
 \textbf{Implementation checks.} The CR2 standard error and the Bell--McCaffrey degrees of freedom agree with the R package clubSandwich (\citealp{clubsandwich}; relative tolerance $10^{-8}$) and with an independent matrix implementation (agreement to $10^{-10}$). The DeLong components, computed from midranks \citep{sun2014}, are checked against a direct pairwise computation, and the within-station influence values against a numerical derivative of the statistic. Unit tests cover 100\,\% of the library code, a threshold enforced by continuous integration on each change to the main branch. The analysis scripts and tests were written with the help of a generative AI tool (Acknowledgments of the main text); every reported number comes from those scripts.
 
+\textbf{Related tools.} \Cref{tab:software} compares the package with the closest existing tools (\Cref{M-sec:related}).
+
+\begin{table}[htbp]
+\centering
+\caption{What the closest existing tools cover, according to their documentation, checked in December 2026; the table is not a complete feature comparison (--: not offered or not documented). df: $t$ reference with degrees of freedom adjusted for few clusters. Seeds: variation across training runs (\citealp{miller2024}: repeated answers to a question; MRMCaov: readers, whose role training runs can take). Power/MDE: power, sample size or MDE. $^{\ast}$A method, not a package. $^{\ddagger}$R package on GitHub, not on CRAN. $^{\S}$Paired comparisons by fitting an intercept-only model to per-case differences supplied by the user, as in Eq.~\eqref{M-eq:cr2} of the main text. $^{\P}$Stata package (SSC), not Python or R. $^{\|}$Python package; its cluster-robust option gives CR1, not CR2.}
+\label{tab:software}
+{\small\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}Xccccc@{}}
+\toprule
+\textbf{Tool} & \textbf{Statistic} & \textbf{Paired} & \textbf{Clusters} & \textbf{df} & \textbf{Seeds} & \twoline{\textbf{Power/}}{\textbf{MDE}} \\
+\midrule
+pROC \citep{robin2011} & AUC (DeLong and bootstrap tests) & yes & -- & -- & -- & iid only \\
+Clustered ROC \citep{obuchowski1997}$^{\ast}$ & AUC & yes & yes & -- & -- & yes \\
+fastAUC$^{\ddagger}$ \citep{fastauc}, an implementation of it & AUC & yes & yes & -- & -- & -- \\
+MRMCaov \citep{mrmcaov2025}, multi-reader ROC & AUC (Obuchowski--Rockette) & yes & -- & yes & as readers & -- \\
+clubSandwich \citep{pustejovsky2018,clubsandwich} & Regression coefficients & yes$^{\S}$ & CR2 & yes & -- & -- \\
+statsmodels$^{\|}$ \citep{seabold2010} & Regression coefficients & yes$^{\S}$ & CR1 & $t$ ($K-1$) & -- & -- \\
+\citet{miller2024}$^{\ast}$ & Mean scores & yes & yes & -- & partly & yes \\
+\citet{hong2026}$^{\ast}$ & Accuracy, F1 score and other confusion-matrix metrics & yes & yes & -- & -- & yes \\
+\texttt{somersd}$^{\P}$ \citep{newson2010} & Somers' $D$, Harrell's $c$, ROC area & yes & jackknife & $t$ ($K-1$) & -- & -- \\
+\texttt{benchres} & AUC (pooled, within sites), Brier and other mean losses & yes & CR2 & yes & yes & yes \\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
 \section{MDE for Planning}
 \label{app:resolution}
 
@@ -511,7 +537,7 @@ $N$ & MDE, $\pi=0.41$ & MDE, $\pi=0.10$ \\
 }
 \end{table}
 
-\textbf{Planning values from the case studies}$^\dagger$. \Cref{tab:planning_values} gives the variance ratio and the within-cluster correlation $\rho$ that step~2 of \Cref{M-sec:design_implications} would take from each case study. $\rho=(\text{ratio}^2-1)/((1+\mathrm{CV}^2)\bar m-1)$ inverts that step; it is not an estimate of the correlation between test cases, and a ratio below 1 gives a negative value. Here $\bar m$ and CV are the mean and coefficient of variation of the cluster sizes (799 and 0.12 for the weeks, 28 and 0.36 for the years). For the precipitation benchmark, the values cover the two primary families.
+\textbf{Planning values from the case studies}$^\dagger$. \Cref{tab:planning_values} gives the variance ratio and the within-cluster correlation $\rho$ that the Moulton factor of \Cref{M-sec:design_implications} would take from each case study. $\rho=(\text{ratio}^2-1)/((1+\mathrm{CV}^2)\bar m-1)$ inverts that factor; it is not an estimate of the correlation between test cases, and a ratio below 1 gives a negative value. Here $\bar m$ and CV are the mean and coefficient of variation of the cluster sizes (799 and 0.12 for the weeks, 28 and 0.36 for the years). For the precipitation benchmark, the values cover the two primary families.
 
 \begin{table}[htbp]
 \centering
@@ -529,6 +555,15 @@ Variance ratio, cluster/iid ($\text{ratio}^2$) & 3.3--7.2 & 0.55--1.42 \\
 \end{tabular}}
 \end{table}
 
+
+\textbf{Worked example.} Take 600 test cases from 20 hospitals (30 on average, CV 0.5), prevalence 0.41, AUC 0.68 and an AUC correlation of 0.75. The MDE for independent rows is 0.045 (\texttt{benchres.paired\_mde\_hanley\_mcneil}). With $\rho=0.05$, the Moulton factor of \Cref{M-sec:design_implications} multiplies it by 1.68 and the CR2 factor by 1.07 ($\nu\approx15$--16), so the test set resolves about 0.08 AUC, or 0.06--0.10 for $\rho$ between 0.02 and 0.10. \Cref{fig:power_planning}b--c plots it against $K$; panel (a) gives the power of the two-metric rule on the precipitation design (\Cref{M-sec:simulation})$^\dagger$.
+
+\begin{figure}[htbp]
+    \centering
+    \safefig{figs/fig_power_planning.pdf}{\textwidth}
+    \caption{The decision rule resolves large differences on the precipitation design (a), and with correlated clusters the planned minimum detectable difference (MDE) falls mainly with the number of clusters (b, c). (a) Share of 2{,}000 simulated test sets of that design in which the two-metric rule resolves a difference, by its true size, for the four kinds of year effects of \Cref{M-sec:simulation}. (b, c) Planned MDE of a CR2 decision against the number of clusters $K$, with $m$ rows per cluster, for the inputs of the example above. Line styles distinguish the within-cluster correlations $\rho$; panels (b, c) give the MDE of one metric before Holm, which is not the power of the full decision. $^\dagger$Added after the results.}
+    \label{fig:power_planning}
+\end{figure}
 
 The empirical resolution curve, computed on subsets of test years, is in \Cref{A-app:resolution_curve}.
 
@@ -791,7 +826,7 @@ AR-EMOS $-$ EMOS, gaps filled & $-0.0016$ $[-0.0027,-0.0005]$ & $-0.0017$ $[-0.0
 \end{tabular}}}
 \end{table}
 
-\textbf{Dependence between weeks}$^\dagger$. It reads the saved cases of the single run of the analysis and does not rerun it. For each comparison and metric, we ordered the weekly sums of the per-case contributions to the CR2 variance in time within each cold season. Their lag-1 autocorrelation is low: 0.11 on average over the ten series, from $-0.11$ to 0.26, all inside the band $\pm0.30$ of a white-noise series of this length (\Cref{tab:eupp_weeks}a). With 42 pairs of consecutive weeks, however, an autocorrelation of 0.3--0.4 cannot be excluded. We therefore simulated the EUPPBench design as in the planned calibration, with AR(1) weeks at the estimated autocorrelation and at 0.2 and 0.4, and analyzed each simulated test set with CR2 on clusters of 1, 2 and 4 weeks (\Cref{tab:eupp_weeks}b). At 0.11 and 0.2, weekly clusters cover at 0.938--0.948. At 0.4 they cover at 0.915--0.917, and four-week blocks at 0.933--0.942. The planned calibration used an autocorrelation of 0.5, where weekly clusters covered at 0.87--0.91. Unless the dependence between weeks is stronger than its estimate, the weekly verdicts of \Cref{M-tab:eupp} stand; the four-week column of \Cref{tab:eupp_sens} shows which of them would change if it were near 0.4.
+\textbf{Dependence between weeks}$^\dagger$. It reads the saved cases of the single run of the analysis and does not rerun it. For each comparison and metric, we ordered the weekly sums of the per-case contributions to the CR2 variance in time within each cold season. Their lag-1 autocorrelation is low: 0.11 on average over the ten series, from $-0.11$ to 0.26, all inside the band $\pm0.30$ of a white-noise series of this length (\Cref{tab:eupp_weeks}a). With 42 pairs of consecutive weeks, however, an autocorrelation of 0.3--0.4 cannot be excluded. We therefore simulated the EUPPBench design as in the planned calibration, with AR(1) weeks at the estimated autocorrelation and at 0.2 and 0.4, and analyzed each simulated test set with CR2 on clusters of 1, 2 and 4 weeks (\Cref{tab:eupp_weeks}b). At 0.11 and 0.2, weekly clusters cover at 0.938--0.948. At 0.4 they cover at 0.915--0.917, and four-week blocks at 0.933--0.942. The planned calibration used an autocorrelation of 0.5, where weekly clusters covered at 0.87--0.91. Unless the dependence between weeks is stronger than its estimate, the weekly verdicts of \Cref{M-tab:eupp} stand; the four-week column of \Cref{tab:eupp_sens} shows which of them would change if it were near 0.4. \textbf{Dependence on the 93\,\% threshold of item 3.} The plan's reading does not use the threshold; the stricter reading of \Cref{M-sec:eupp} does, through the choice of clusters at an autocorrelation of 0.4. With a threshold of 91\,\% or lower, weekly clusters would pass, and F1, F4 and F5 would stay resolved after Holm under both readings. With 94\,\%, the four-week blocks (0.933--0.942) would not all pass either, so no grouping would and no verdict would be confirmatory under the stricter reading; this boundary lies within about two Monte Carlo standard errors (0.005) of the simulated coverage. Under the stricter reading, F5 alone is confirmatory only for thresholds between about 92 and 93\,\% (above the weekly 0.917 and up to the four-week 0.933); under the plan's reading, F1, F4 and F5 are confirmatory whatever the threshold.
 
 \begin{table}[htbp]
 \centering
@@ -879,7 +914,7 @@ The daily files of each station are read separately (\path{code/etl_v2.py}). The
 
 \Cref{tab:station_coverage} gives the four stations, their test cases and their test-set class prevalence. The causal pipeline, primary in the refit, has four more test cases than the archived one (in parentheses). In the within-station AUC, which weights each station by $n_{\text{pos}}n_{\text{neg}}$, Barcelona and Alicante carry 53\,\% and 42\,\% of the weight, Valencia 3\,\% and San Javier 2\,\%. The within-station verdicts therefore mostly describe those two stations; equal station weights would answer a different question. With the station as covariate, the within-station AUC is close to the covariate-adjusted AUC of \citet{janes2009}, which weights each station by its share of cases rather than of positive--negative pairs.
 
-\textbf{One threshold for all stations.} The label uses one threshold, $P_{60}$, at all four stations, as the earlier run did; the deposited plan kept it. With it, base rates differ between stations (\Cref{tab:station_coverage}), so a model can score well partly by recognizing the wetter station. That is why the within-station AUC is co-primary (item 10 of \Cref{M-tab:protocol}). A threshold per station, or per station and calendar month, would remove those differences; the second was analyzed with the earlier pipeline (\Cref{app:refs}), and no other percentile was used in the model comparisons. The within-station AUC still rewards recognizing the seasonal cycle, which the month$\times$station climatology already knows. Skill beyond that cycle is therefore judged against the climatology (item 5) and, after the results$^\dagger$, by the AUC over pairs of the same station and calendar month (\Cref{app:verdicts}).
+\textbf{One threshold for all stations.} Defining a threshold as a percentile of a fixed reference period is common practice for climate extreme indices \citep{schar2016}. $P_{60}$ is exceeded in about four months a year at Alicante, San Javier and Valencia (3.5--4.7 in 1938--1996, against 6.6 at Barcelona), most often in autumn. The label uses one threshold, $P_{60}$, at all four stations, as the earlier run did; the deposited plan kept it. With it, base rates differ between stations (\Cref{tab:station_coverage}), so a model can score well partly by recognizing the wetter station. That is why the within-station AUC is co-primary (item 10 of \Cref{M-tab:protocol}). A threshold per station, or per station and calendar month, would remove those differences; the second was analyzed with the earlier pipeline (\Cref{app:refs}), and no other percentile was used in the model comparisons. The within-station AUC still rewards recognizing the seasonal cycle, which the month$\times$station climatology already knows. Skill beyond that cycle is therefore judged against the climatology (item 5) and, after the results$^\dagger$, by the AUC over pairs of the same station and calendar month (\Cref{app:verdicts}).
 
 \begin{table}[htbp]
 \centering
@@ -1119,6 +1154,8 @@ Outputs are in \path{results/refit_v3/} (SHA-256 manifest) and \path{results/loc
 
 This section documents the refit that gives the primary results of the precipitation benchmark. It covers the plan, how it was executed, every deviation from it, and the full tables behind \Cref{M-sec:casestudy}. Outputs, date audits and logs are in \path{results/refit_v3/} with a SHA-256 manifest of the files as written by the run (one exception, deviation ix below). The file \path{test_rows.csv} of that folder (\path{export_refit_v3_test_rows.py}) gives the station, month, year and label of the 533 test rows in the order of the predictions. It was added after the run and is not in the manifest. With it, the saved CR2 results of all 20 comparisons between models can be reproduced on both metrics.
 
+\textbf{Seed variance and test-sampling error} (condensed in \Cref{M-sec:budget}). Test-sampling error dominates a single model's AUC, but the seeds dominate a comparison of single runs. For a single AUC, the seed share is 2\,\% for random forest and 12--27\,\% for the other models, depending on how the sampling error is estimated (\Cref{tab:budget}). Pairing cancels much of the sampling error that two models share but none of the variation between seeds, so in a comparison of single runs the seeds account for 57--96\,\% of the variance of the difference in pooled AUC; averaging 15 seeds lowers this to 8--60\,\%. The exception is \texttt{Full Fourier-4}, with 6{,}561 features for 2{,}332 training cases: each seed fits a different function, so the seeds dominate even after averaging. Each seed keeps the best of three starts, as the plan fixed. On validation data this cuts the spread across seeds to a median 0.71 of a single start's$^\dagger$, so these shares understate the seed variance of one random start.
+
 \begin{table}[htbp]
 \centering
 \caption{Seed variance and test-sampling error, the noise budget (15 seeds per model, 533 test cases; panel (b) and the decomposition$^\dagger$). A seed's own errors on individual cases enter both the variance across seeds on the fixed test set ($s^2$) and the standard error of a single run ($\text{SE}_1$), so the two are not added. With $\text{SE}_{15}$ the standard error of the 15-seed mean, the seeds' case-level errors have variance $V_\text{int}=\tfrac{15}{14}(\text{SE}_1^2-\text{SE}_{15}^2)$, the test-sampling error common to all seeds $V_\text{shared}=(15\,\text{SE}_{15}^2-\text{SE}_1^2)/14$ (shared SE: its square root), and the skill differences between seeds $\max(s^2-V_\text{int},0)$. The seed share is the part that averaging seeds removes: $s^2/(s^2+V_\text{shared})$ for one run and $(s^2/15)/(s^2/15+V_\text{shared})$ for the 15-seed mean. (a) A single model's pooled test AUC, with standard errors that assume independent months (iid, DeLong) or resample calendar years (block, $B=500$). (b) The paired difference of two models in the declared families, with CR2 standard errors; one run: all $15\times15$ seed pairings. $^{\ast}$$V_\text{shared}$ estimated below zero and set to 0: no shared sampling error is detectable.}
@@ -1256,12 +1293,12 @@ viii & Holm on joint $p$-values (\Cref{app:joint_proof}), used as the multiplici
 -- & Class-weighted leverage in CR2 (\Cref{app:noise_budget}) & After results & None on verdicts \\
 -- & Dependence between the test years (\Cref{tab:precip_years}) & After results & None on verdicts \\
 -- & Design effects and implied $\rho$ of the two case studies (\Cref{M-tab:two_cases}) & After results & Planning only \\
--- & Power of the decision rule on the 533-case design and planning grid (\Cref{M-fig:power_planning}) & After results & Explanatory; planning only \\
+-- & Power of the decision rule on the 533-case design and planning grid (\Cref{fig:power_planning}) & After results & Explanatory; planning only \\
 -- & Spread of the validation AUC across seeds with and without the three starts (\Cref{app:refit_plan}) & After results & Explanatory \\
 -- & AUC within each station and calendar month, against the climatology (\Cref{app:verdicts}) & After results & None on verdicts \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{EUPPBench frost forecasts (plan \href{https://doi.org/10.5281/zenodo.24729004}{doi:10.5281/zenodo.24729004}; \path{audit/deviations_eupp.txt})}} \\
-D1 & Section 8 admits two readings. The script of the plan compares verdicts before Holm, for resolved differences only. A stricter reading compares verdicts after Holm, for every comparison. The verdicts follow the plan; the four-week verdicts are reported as a sensitivity column & After results & By the stricter reading F1, F2 and F4 would be exploratory; no estimate or verdict changes \\
+D1 & Section 8 admits two readings. The script of the plan compares verdicts before Holm, for resolved differences only. A stricter reading compares verdicts after Holm, for every comparison. The verdicts follow the plan; the four-week verdicts are reported as a sensitivity column & After results & By the stricter reading F1 and F4 (no longer resolved after Holm) and F2 (no longer metric-dependent) would be exploratory; no estimate or verdict changes \\
 -- & Dependence between weeks (\Cref{tab:eupp_weeks}) & After results & None on verdicts \\
 -- & Holm on the joint DeLong $p$-values (\Cref{M-tab:eupp}), computed from the saved analysis & After results & None on verdicts; DeLong resolves all five after Holm too \\
 -- & Shape of the 51 values, and a variant with each method's own distribution (\Cref{app:eupp}) & After results & None on the planned verdicts; the variant is reported, not added to \Cref{tab:eupp_sens} \\
@@ -1809,7 +1846,7 @@ CR1, jackknife, wild and percentile cluster bootstrap$^\dagger$ & \Cref{tab:exte
 CR2 with discrete scores$^\dagger$ & \Cref{app:eupp} & \path{exp94_discrete_scores.py} \\
 Coverage by tercile of $\nu$$^\dagger$ & \Cref{tab:external_nu} & \path{exp93_external_nu_terciles.py} \\
 Bias, class weights, dependence between years and design effects$^\dagger$ & \Cref{app:external,app:noise_budget,tab:precip_years}, \Cref{M-tab:two_cases} & \path{exp96_review_checks.py} \\
-Power of the decision rule, planning grid and restarts$^\dagger$ & \Cref{M-fig:power_planning}, \Cref{app:refit_plan} & \path{exp97_power_planning.py} \\
+Power of the decision rule, planning grid and restarts$^\dagger$ & \Cref{fig:power_planning}, \Cref{app:refit_plan} & \path{exp97_power_planning.py} \\
 Decomposition of the \emph{a priori} MDE$^\dagger$ & \Cref{tab:mde_decomp} & \path{exp72_mde_unequal_clusters.py} \\
 SEAS5 reference & \Cref{app:refs} & \path{exp33_seas5_reference.py} \\
 Second panel & \Cref{app:panel2} & \path{exp32_second_panel.py} \\
@@ -1890,6 +1927,9 @@ Hanley, J. A., \& McNeil, B. J. (1983). A method of comparing the areas under re
 \bibitem[Heredge et al.(2021)]{heredge2021}
 Heredge, J., Hill, C., Hollenberg, L., \& Sevior, M. (2021). Quantum support vector machines for continuum suppression in B meson decays. \textit{Computing and Software for Big Science}, 5, 27. \url{https://doi.org/10.1007/s41781-021-00075-x}
 
+\bibitem[Hilden(2016)]{fastauc}
+Hilden, P. (2016). fastAUC: Calculate and compare AUC estimates. R package version 2.1 (2016-02-10). \url{https://github.com/hild0146/fastAUC}
+
 \bibitem[Hillis(2007)]{hillis2007}
 Hillis, S. L. (2007). A comparison of denominator degrees of freedom methods for multiple observer ROC analysis. \textit{Statistics in Medicine}, 26(3), 596--619. \url{https://doi.org/10.1002/sim.2532}
 
@@ -1914,11 +1954,17 @@ K\"unsch, H. R. (1989). The jackknife and the bootstrap for general stationary o
 \bibitem[Landman et al.(2023)]{landman2023}
 Landman, J., Thabet, S., Dalyac, C., Mhiri, H., \& Kashefi, E. (2023). Classically approximating variational quantum machine learning with random Fourier features. In \textit{International Conference on Learning Representations (ICLR 2023)}. \url{https://arxiv.org/abs/2210.13200}
 
+\bibitem[Miller(2024)]{miller2024}
+Miller, E. (2024). Adding error bars to evals: A statistical approach to language model evaluations. arXiv:2411.00640. \url{https://doi.org/10.48550/arXiv.2411.00640}
+
 \bibitem[Moulton(1986)]{moulton1986}
 Moulton, B. R. (1986). Random group effects and the precision of regression estimates. \textit{Journal of Econometrics}, 32(3), 385--397. \url{https://doi.org/10.1016/0304-4076(86)90021-7}
 
 \bibitem[Nadeau \& Bengio(2003)]{nadeau2003}
 Nadeau, C., \& Bengio, Y. (2003). Inference for the generalization error. \textit{Machine Learning}, 52(3), 239--281. \url{https://doi.org/10.1023/A:1024068626366}
+
+\bibitem[Newson(2010)]{newson2010}
+Newson, R. B. (2010). Comparing the predictive powers of survival models using Harrell's C or Somers' D. \textit{The Stata Journal}, 10(3), 339--358. \url{https://doi.org/10.1177/1536867X1001000303}
 
 \bibitem[Nieto et al.(2005)]{nieto2005}
 Nieto, R., Gimeno, L., de la Torre, L., Ribera, P., Gallego, D., Garc\'ia-Herrera, R., Garc\'ia, J. A., Nu\~nez, M., Reda\~no, A., \& Lorente, J. (2005). Climatological features of cutoff low systems in the Northern Hemisphere. \textit{Journal of Climate}, 18(16), 3085--3103. \url{https://doi.org/10.1175/JCLI3386.1}
@@ -1932,17 +1978,32 @@ Obuchowski, N. A., \& Rockette, H. E. (1995). Hypothesis testing of diagnostic a
 \bibitem[P\'erez-Salinas et al.(2020)]{perez2020}
 P\'erez-Salinas, A., Cervera-Lierta, A., Gil-Fuster, E., \& Latorre, J. I. (2020). Data re-uploading for a universal quantum classifier. \textit{Quantum}, 4, 226. \url{https://doi.org/10.22331/q-2020-02-06-226}
 
+\bibitem[Pustejovsky \& Tipton(2018)]{pustejovsky2018}
+Pustejovsky, J. E., \& Tipton, E. (2018). Small-sample methods for cluster-robust variance estimation and hypothesis testing in fixed effects models. \textit{Journal of Business \& Economic Statistics}, 36(4), 672--683. \url{https://doi.org/10.1080/07350015.2016.1247004}
+
 \bibitem[Pustejovsky(2026)]{clubsandwich}
 Pustejovsky, J. E. (2026). clubSandwich: Cluster-robust (sandwich) variance estimators with small-sample corrections. R package version 0.7.0. \url{https://doi.org/10.32614/CRAN.package.clubSandwich}
 
+\bibitem[Robin et al.(2011)]{robin2011}
+Robin, X., Turck, N., Hainard, A., Tiberti, N., Lisacek, F., Sanchez, J.-C., \& M\"uller, M. (2011). pROC: an open-source package for R and S+ to analyze and compare ROC curves. \textit{BMC Bioinformatics}, 12, 77. \url{https://doi.org/10.1186/1471-2105-12-77}
+
 \bibitem[Romero et al.(1999)]{romero1999}
 Romero, R., Ramis, C., Sumner, G. N., \& Alonso, S. (1999). Daily rainfall patterns in the Spanish Mediterranean area: an objective classification. \textit{International Journal of Climatology}, 19(1), 95--112. \url{https://doi.org/10.1002/(SICI)1097-0088(199901)19:1<95::AID-JOC344>3.0.CO;2-S}
+
+\bibitem[Sch\"ar et al.(2016)]{schar2016}
+Sch\"ar, C., Ban, N., Fischer, E. M., Rajczak, J., Schmidli, J., Frei, C., Giorgi, F., Karl, T. R., Kendon, E. J., Klein Tank, A. M. G., O'Gorman, P. A., Sillmann, J., Zhang, X., \& Zwiers, F. W. (2016). Percentile indices for assessing changes in heavy precipitation events. \textit{Climatic Change}, 137(1--2), 201--216. \url{https://doi.org/10.1007/s10584-016-1669-2}
 
 \bibitem[Schreiber et al.(2023)]{schreiber2023}
 Schreiber, F. J., Eisert, J., \& Meyer, J. J. (2023). Classical surrogates for quantum learning models. \textit{Physical Review Letters}, 131(10), 100803. \url{https://doi.org/10.1103/PhysRevLett.131.100803}
 
 \bibitem[Schuld et al.(2021)]{schuld2021fourier}
 Schuld, M., Sweke, R., \& Meyer, J. J. (2021). Effect of data encoding on the expressive power of variational quantum machine learning models. \textit{Physical Review A}, 103(3), 032430. \url{https://doi.org/10.1103/PhysRevA.103.032430}
+
+\bibitem[Seabold \& Perktold(2010)]{seabold2010}
+Seabold, S., \& Perktold, J. (2010). statsmodels: Econometric and statistical modeling with Python. In \textit{Proceedings of the 9th Python in Science Conference} (pp. 92--96). \url{https://doi.org/10.25080/Majora-92bf1922-011}
+
+\bibitem[Smith et al.(2025)]{mrmcaov2025}
+Smith, B. J., Hillis, S. L., \& Pesce, L. L. (2025). MRMCaov: Multi-reader multi-case analysis of variance. R package version 0.3.1. \url{https://doi.org/10.32614/CRAN.package.MRMCaov}
 
 \bibitem[Sun \& Xu(2014)]{sun2014}
 Sun, X., \& Xu, W. (2014). Fast implementation of DeLong's algorithm for comparing the areas under correlated receiver operating characteristic curves. \textit{IEEE Signal Processing Letters}, 21(11), 1389--1393. \url{https://doi.org/10.1109/LSP.2014.2337313}

@@ -28,8 +28,9 @@ def test_station_month_auc() -> None:
     mde = [v["mde_cr2"] for v in m.values()]
     assert (round(min(mde), 3), round(max(mde), 3)) == (0.055, 0.116)
     assert not any(v["resolved_above"] or v["resolved_below"] for v in m.values())
-    assert ("the models show no resolved discrimination beyond the seasonal cycle: their AUC is 0.449--0.486, and no "
-            "difference from chance (AUC 0.5) is resolved (CR2 $p\\ge0.065$)$^\\dagger$") in BODY
+    # 2026-12-19 review (MLST fit): Sec. 6.5 moved to S; the Sec. 6 opening keeps one sentence
+    assert ("within a station and calendar month none shows resolved discrimination beyond the seasonal cycle "
+            "(AUC 0.449--0.486$^\\dagger$; \\Cref{S-app:verdicts})") in BODY
     s = _flat(SUPP_ONLY_TEXT)
     assert "The six models score 0.449--0.486 (15-seed means; 43 of the 48 station and calendar-month strata" in s
     assert "with 486 of the 533 test cases). None differs from the climatology: CR2 $p=0.065$--$0.72$, with MDEs of 0.055--0.116" in s
@@ -44,15 +45,14 @@ def test_secondary_analyses_named_as_earlier_pipeline() -> None:
     # 2026-12-14 review: convective episodes would explain an AUC near 0.5, not six estimates below it; the main text
     # now says the six share predictors, and the convective reason stays in S (Climatology and Brier score)
     assert "convective" not in ref and "romero1999" not in MAIN_TEXT and "nieto2005" not in MAIN_TEXT
-    assert ("That all six lie below 0.5 is not six independent results, because the models share their predictors."
-            in ref)
+    assert "These are not six independent results, because the models share inputs and test cases" in SUPP_ONLY_TEXT
     assert "a wet month here often depends on a few convective episodes \\citep{romero1999,nieto2005}" in SUPP_ONLY_TEXT
     # the second-panel MDE ratio (earlier pipeline) left the main text; it stays in S
     assert "second panel of four stations, six of seven MDEs" not in BODY and "1.36--1.67 times larger" in SUPP_ONLY_TEXT
     opening = BODY.split("\\label{sec:casestudy}")[1].split("\\subsection")[0]
     # 2026-12-17 review: plainer opening; the list of items it illustrates left
     assert "This case study shows the protocol at the limit of a small test set" in opening
-    assert "and none is resolved above a simple climatology" in opening
+    assert "none is resolved above a month$\\times$station climatology" in opening
     assert "It illustrates items 4, 5 and 7" not in opening
 
 

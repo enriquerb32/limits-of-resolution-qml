@@ -21,7 +21,7 @@ def test_floor_trigger() -> None:
     thr = E63["threshold"]
     assert thr["reps"] == 20000 and round(thr["q05"], 3) == 0.708 and round(thr["q05"], 2) == 0.71
     assert round(thr["median"], 3) == 0.975 and round(thr["q01"], 2) == 0.61 and round(thr["q10"], 2) == 0.76
-    assert MAIN_TEXT.count("0.71") >= 1 and SUPP_TEXT.count("0.71") >= 2  # details moved to S4.2
+    assert SUPP_TEXT.count("0.71") >= 2  # details moved to S4.2
     in_text(
         MAIN_TEXT,
         "The warning threshold is the 5th percentile of the ratio simulated on the design with independent cases: "

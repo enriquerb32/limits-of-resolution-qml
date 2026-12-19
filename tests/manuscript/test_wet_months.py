@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from _archive import MAIN_TEXT, load
+from _archive import MAIN_TEXT, SUPP_ONLY_TEXT, load
 
 R = load("local_exp95_wet_months.json")
 LEVANTE = ("Alicante", "San_Javier", "Valencia")
@@ -29,7 +29,9 @@ def test_wet_months_sentence() -> None:
         share = {int(m): s for m, s in v["share_wet_by_calendar_month"].items()}
         by_season = {s: sum(share[m] for m in months) for s, months in SEASONS.items()}
         assert max(by_season, key=by_season.get) == "autumn", (k, by_season)
+    # 2026-12-18 cuts: the sentence moved from Sec. 6.1 to S (one threshold for all stations)
     assert (
-        "It is exceeded in about four months a year at Alicante, San Javier and Valencia "
-        "(3.5--4.7 in 1938--1996, against 6.6 at Barcelona), most often in autumn." in MAIN_TEXT
+        "$P_{60}$ is exceeded in about four months a year at Alicante, San Javier and Valencia "
+        "(3.5--4.7 in 1938--1996, against 6.6 at Barcelona), most often in autumn." in SUPP_ONLY_TEXT
     )
+    assert "most often in autumn" not in MAIN_TEXT

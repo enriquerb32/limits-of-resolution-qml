@@ -402,8 +402,9 @@ def test_running_text_numbers() -> None:
     assert round(-clim["RF-CLIM"]["pooled"]["delta"], 3) == 0.002
     assert (
         "The six models compared with it all score lower on both metrics, random forest by 0.002 pooled and the "
-        "others by 0.018--0.029" in MAIN_TEXT
+        "others by 0.018--0.029" not in MAIN_TEXT  # 2026-12-19: Sec. 6.5 moved to S (app:verdicts)
     )
+    assert "none is resolved above a month$\\times$station climatology" in MAIN_TEXT
     loss = [A3["auc"][m]["pooled"] - A3["auc"][m]["within"] for m in A3["auc"] if m != "CLIM"]
     assert (round(min(loss), 3), round(max(loss), 3)) == (0.020, 0.030)
     in_text(MAIN_TEXT, "of every learned model is 0.020--0.030 lower than its pooled AUC")

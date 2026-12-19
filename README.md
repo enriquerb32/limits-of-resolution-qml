@@ -87,6 +87,8 @@ How well does the interval cover on this test design, under the simulated forms 
 ```python
 from benchres import calibrate_design, stratum_base_rates
 
+# Base rates from the test labels make this a diagnostic of the finished test set;
+# before training, take them from training or historical data.
 for c in calibrate_design(years, y.mean()):                      # 1,000 simulated test sets per row
     print(f"{c.scenario:26s} delta={c.delta:.2f}  coverage CR2 {c.coverage_cr2:.3f}  DeLong {c.coverage_delong:.3f}")
 # With strata, e.g. stations: calibrate_design(years, stratum_base_rates(y, stations), stations, ordered=True)

@@ -80,7 +80,7 @@ def test_design_effects_for_planning() -> None:
     assert "it is not an estimate of the correlation between test cases, and a ratio below 1 gives a negative" in SUPP_ONLY_TEXT
     assert (round(w["mean_size"]), round(w["cv_size"], 2), round(y["mean_size"]), round(y["cv_size"], 2)) == (799, 0.12, 28, 0.36)
     assert "(799 and 0.12 for the weeks, 28 and 0.36 for the years)" in SUPP_ONLY_TEXT
-    assert "\\Cref{S-tab:planning_values} gives the values implied by the two case studies." in MAIN_TEXT
+    assert "works through an example with 20 hospitals and gives the values implied by the two case studies." in MAIN_TEXT
     # the ratios are those of the table's cluster/iid row
     assert "Cluster/iid ratio & 1.81--2.69 & 0.74--1.19" in MAIN_TEXT
     assert [round(x, 2) for x in w["ratio"]] == [1.81, 2.69] and [round(x, 2) for x in y["ratio"]] == [0.74, 1.19]

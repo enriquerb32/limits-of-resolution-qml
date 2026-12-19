@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from _archive import MAIN_TEXT, SUPP, SUPP_TEXT, load
+from _archive import MAIN_TEXT, SUPP, SUPP_ONLY_TEXT, SUPP_TEXT, load
 from _latex import numbers, table_rows
 
 R = load("local_exp77_years_needed.json")["contrasts"]
@@ -73,8 +73,10 @@ def test_planning_example() -> None:
     assert all(round(tfac(nu), 2) == 1.07 for nu in (15.0, 16.0))
     mde = {r: base * deff(r) * tfac(15.5) for r in (0.02, 0.05, 0.10)}
     assert (round(mde[0.02], 2), round(mde[0.05], 2), round(mde[0.10], 2)) == (0.06, 0.08, 0.10)
+    # 2026-12-18 cuts: the worked example moved to S (app:resolution); the main text keeps the two factors
     assert (
-        "Step~1 gives an MDE of 0.045" in MAIN_TEXT
-        and "step~2 multiplies it by 1.68 and step~3 by 1.07 ($\\nu\\approx15$--16)" in MAIN_TEXT
-        and "resolves about 0.08 AUC, or 0.06--0.10 for $\\rho$ between 0.02 and 0.10" in MAIN_TEXT
+        "The MDE for independent rows is 0.045" in SUPP_ONLY_TEXT
+        and "multiplies it by 1.68 and the CR2 factor by 1.07 ($\\nu\\approx15$--16)" in SUPP_ONLY_TEXT
+        and "resolves about 0.08 AUC, or 0.06--0.10 for $\\rho$ between 0.02 and 0.10" in SUPP_ONLY_TEXT
     )
+    assert "(1.07 at $\\nu=15.9$)" in MAIN_TEXT
