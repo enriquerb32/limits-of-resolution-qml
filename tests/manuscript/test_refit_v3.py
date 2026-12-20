@@ -381,9 +381,7 @@ def test_running_text_numbers() -> None:
     assert eq_pooled == ["FOURIER3-LSTM_QNN", "FOURIER_FULL2-LSTM_QNN"] and not any(
         v["equivalent"] for v in inter.values()
     )
-    in_text(
-        MAIN_TEXT, "(TOST $p=0.039$ and $0.025$)", "the smallest margins the data would accept are 0.013--0.026"
-    )
+    in_text(MAIN_TEXT, "(TOST $p=0.039$ and $0.025$)", "the smallest margins the data would accept are 0.013--0.026")
     fr = A3["secondary"]["LSTM_QNN-FROZEN_RANDOM"]["pooled"]
     assert round(fr["p_tost"], 3) == 0.012 and round(fr["p_cr2"], 2) == 0.74
     clim = A3["vs_climatology"]

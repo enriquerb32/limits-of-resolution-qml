@@ -54,7 +54,9 @@ def test_main_text_spells_out_abbreviations() -> None:
 
 def test_f1_the_metric_is_called_f1_score() -> None:
     assert "accuracy or the F1 score" in MAIN_TEXT and "accuracy and the F1 score" in MAIN_TEXT
-    assert "Accuracy, F1 score and other confusion-matrix metrics" in SUPP_ONLY_TEXT  # tab:software, in S since 2026-12-18
+    assert (
+        "Accuracy, F1 score and other confusion-matrix metrics" in SUPP_ONLY_TEXT
+    )  # tab:software, in S since 2026-12-18
     assert "(TOST)" not in MAIN_TEXT and "in NLP" not in MAIN_TEXT
 
 

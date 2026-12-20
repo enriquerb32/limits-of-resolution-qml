@@ -20,7 +20,10 @@ def test_estimand_is_the_population_of_clusters() -> None:
     )
     assert "pairs within a cluster, about one in $K$" not in MAIN_TEXT
     # the pointer for correlated years goes where they are treated (it pointed to Sec. 3.2, which does not)
-    assert "violates the assumption of independent clusters even when the climate is stable (\\Cref{sec:simulation,sec:limitations})" in MAIN_TEXT
+    assert (
+        "violates the assumption of independent clusters even when the climate is stable (\\Cref{sec:simulation,sec:limitations})"
+        in MAIN_TEXT
+    )
     # the simulated truths refer to new independent clusters: analytic, or 300 copies tiled as distinct years
     assert C48["rows"] and all("delta_true" in r for r in C48["rows"])
 
@@ -37,8 +40,10 @@ def test_multiplicity_rule_dates_and_overlapping_families() -> None:
     # 2026-12-17 review: the EUPPBench date sentence left Sec. 6 (Sec. 5 says its plan preceded the labels)
     assert "for consistency with EUPPBench" not in MAIN_TEXT
     assert "gives the same verdicts" in MAIN_TEXT
-    assert ("It applied Holm to each metric separately, and under that rule no comparison is resolved; the joint test "
-            "of \\Cref{sec:multiplicity}, adopted after these results$^\\dagger$, gives the same verdicts.") in MAIN_TEXT
+    assert (
+        "It applied Holm to each metric separately, and under that rule no comparison is resolved; the joint test "
+        "of \\Cref{sec:multiplicity}, adopted after these results$^\\dagger$, gives the same verdicts."
+    ) in MAIN_TEXT
 
 
 def test_failing_regime_coverage_of_cr2() -> None:
@@ -46,7 +51,10 @@ def test_failing_regime_coverage_of_cr2() -> None:
     rows = [r for r in C48["rows"] if sc[r["scenario"]]["phi"] > 0 and "station" in r["scenario"]]
     cov = [r["coverage"]["cr2_bm"] for r in rows]
     assert (round(min(cov), 2), round(max(cov), 2)) == (0.88, 0.91)
-    assert "none of the evaluated procedures that cluster by single years was calibrated: CR2 covers at only 0.88--0.91" in MAIN_TEXT
+    assert (
+        "none of the evaluated procedures that cluster by single years was calibrated: CR2 covers at only 0.88--0.91"
+        in MAIN_TEXT
+    )
 
 
 def test_protocol_thresholds() -> None:
@@ -56,14 +64,18 @@ def test_protocol_thresholds() -> None:
     # 2026-12-14 review: coarser clusters are not a validated remedy, so the verdicts are exploratory first
     assert (
         "(below the Monte Carlo band of 600--1{,}000 simulated test sets), treat the verdicts as exploratory and "
-        "assess coarser clusters, such as blocks of consecutive years, without assuming that blocking restores calibration" in MAIN_TEXT
+        "assess coarser clusters, such as blocks of consecutive years, without assuming that blocking restores calibration"
+        in MAIN_TEXT
     )
     # item 1: the threshold is the ratio_q05 that benchres.calibrate_design returns
     from benchres.calibration import CalibrationRow
 
     assert "ratio_q05" in CalibrationRow.__dataclass_fields__
     assert "when the ratio is above 1, $N/\\text{ratio}^2$ is the \\emph{effective sample size}" in MAIN_TEXT
-    assert "by a central limit theorem over independent clusters, which holds only roughly with few, unequal clusters" in MAIN_TEXT
+    assert (
+        "by a central limit theorem over independent clusters, which holds only roughly with few, unequal clusters"
+        in MAIN_TEXT
+    )
 
 
 def test_protocol_table_and_workflow_precise() -> None:

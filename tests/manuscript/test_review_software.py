@@ -29,8 +29,12 @@ def test_questions_and_situations_table() -> None:
     for key in ("nadeau2003", "dietterich1998", "hornung2026", "demsar2006", "benavoli2017", "agarwal2021"):
         assert key in tab, key
         assert f"]{{{key}}}" in SUPP_ONLY_TEXT.split("\\begin{thebibliography}")[1], key
-    for situation in ("One training run per model", "Several seeds per model", "Cross-validation instead of a fixed",
-                      "The test set also chose the model"):
+    for situation in (
+        "One training run per model",
+        "Several seeds per model",
+        "Cross-validation instead of a fixed",
+        "The test set also chose the model",
+    ):
         assert situation in tab, situation
     assert "\\label{tab:questions}" not in MAIN_TEXT
     assert "\\Cref{S-tab:questions} places it among familiar ML tests and situations." in MAIN_TEXT
@@ -49,7 +53,7 @@ def test_power_of_the_rule_and_planning_figure() -> None:
     assert "(\\Cref{sec:design_implications})$^\\dagger$" not in MAIN_TEXT
     assert "\\label{fig:power_planning}" not in MAIN_TEXT and "\\label{fig:power_planning}" in SUPP_ONLY_TEXT
     # the 0.02 point agrees, within Monte Carlo error, with the 11--20 % of the main calibration
-    assert 0.11 - 0.02 <= min(at[0.02]) and max(at[0.02]) <= 0.20 + 0.02
+    assert min(at[0.02]) >= 0.11 - 0.02 and max(at[0.02]) <= 0.20 + 0.02
     assert (ROOT / "paper" / "figs" / "fig_power_planning.pdf").exists()
     # the planning panels agree with the worked example, now in S (m = 30, rho = 0.05, K = 20: about 0.08)
     g = {(x["m"], x["rho"], x["K"]): x["mde"] for x in E97["planning"]}
@@ -63,7 +67,10 @@ def test_restarts() -> None:
     assert s["restart_models"] == 15 and round(s["restart_ratio_median"], 2) == 0.71
     assert [round(x, 2) for x in s["restart_ratio_range"]] == [0.44, 1.32]
     assert "this cuts the spread across seeds to a median 0.71 of a single start's$^\\dagger$" in SUPP_ONLY_TEXT
-    assert "is a median 0.71 (0.44--1.32 over the 15 models) of the spread when each seed keeps its first start" in SUPP_ONLY_TEXT
+    assert (
+        "is a median 0.71 (0.44--1.32 over the 15 models) of the spread when each seed keeps its first start"
+        in SUPP_ONLY_TEXT
+    )
     dev = SUPP_TEXT.split("\\label{tab:deviations}")[1].split("\\end{table}")[0]
     assert "Power of the decision rule on the 533-case design" in dev and "with and without the three starts" in dev
     assert "exp97_power_planning.py" in SUPP_TEXT.split("\\label{tab:scripts}")[1]

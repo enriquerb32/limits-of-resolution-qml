@@ -12,7 +12,7 @@ JW = json.loads((RES / "local_exp87_external_jackknife_wild.json").read_text(enc
 BT = json.loads((RES / "local_exp101_external_block_bootstrap.json").read_text(encoding="utf-8"))
 ARCHIVED = json.loads((RES / "json" / "results_exp65_external_v2_score.json").read_text(encoding="utf-8"))
 DECLARED = ("C1", "C2", "C3")
-ALL = DECLARED + ("C0",)  # the main text reports C0 like the others (review of 2026-12-14)
+ALL = (*DECLARED, "C0")  # the main text reports C0 like the others (review of 2026-12-14)
 
 
 def _r(x: float, q: str = "0.001") -> str:
@@ -38,10 +38,17 @@ def test_jackknife_and_wild_in_text() -> None:
     s = JW["summary_declared"]
     jk, wild, cr2 = s["jackknife_t"], s["wild_webb"], s["cr2_t"]
     assert (_r(jk["coverage_min"]), _r(jk["coverage_max"]), _r(jk["wrong_sign_max"])) == ("0.905", "0.980", "0.012")
-    assert (_r(wild["coverage_min"]), _r(wild["coverage_max"]), _r(wild["wrong_sign_max"])) == ("0.880", "0.959", "0.030")
+    assert (_r(wild["coverage_min"]), _r(wild["coverage_max"]), _r(wild["wrong_sign_max"])) == (
+        "0.880",
+        "0.959",
+        "0.030",
+    )
     # "CR2 covered at only 0.90 in two of the declared contrasts"
     low = [
-        (k, c) for k, sc in JW["scenarios"].items() for c in DECLARED if _r(sc["contrasts"][c]["cr2_t"]["coverage"], "0.01") == "0.90"
+        (k, c)
+        for k, sc in JW["scenarios"].items()
+        for c in DECLARED
+        if _r(sc["contrasts"][c]["cr2_t"]["coverage"], "0.01") == "0.90"
     ]
     assert len(low) == 2
     # "at the cost of resolving fewer differences": the jackknife resolves less often than CR2 in every declared cell
@@ -53,7 +60,10 @@ def test_jackknife_and_wild_in_text() -> None:
     # "neither lifts the lowest coverage much above 0.90" (S, declared contrasts)
     assert max(jk["coverage_min"], wild["coverage_min"]) - cr2["coverage_min"] < 0.01
     # main text, all four comparisons (C0 included): "lifted the lowest coverage above 0.90"
-    low4 = {m: min(sc["contrasts"][c][m]["coverage"] for sc in JW["scenarios"].values() for c in ALL) for m in ("jackknife_t", "wild_webb")}
+    low4 = {
+        m: min(sc["contrasts"][c][m]["coverage"] for sc in JW["scenarios"].values() for c in ALL)
+        for m in ("jackknife_t", "wild_webb")
+    }
     assert max(low4.values()) < 0.90 and _r(low4["jackknife_t"]) == "0.899"
     in_text(
         SUPP_TEXT,
@@ -131,7 +141,7 @@ def test_numbers_in_text() -> None:
     }
     for k, (d, dl, cr) in printed.items():
         s = 1 if k == "RF-LR" else -1
-        lo_hi = lambda ci: tuple(sorted(round(s * x, 3) for x in ci))  # noqa: E731
+        lo_hi = lambda ci, s=s: tuple(sorted(round(s * x, 3) for x in ci))  # noqa: E731
         assert round(s * cs[k]["delta"], 3) == d and lo_hi(cs[k]["ci_delong"]) == dl and lo_hi(cs[k]["ci_cr2"]) == cr, k
     in_text(
         MAIN_TEXT,
@@ -177,7 +187,11 @@ def test_percentile_cluster_bootstrap() -> None:
     narrower = [1 - v["cluster_boot_pct"]["median_width"] / v["cr2_t"]["median_width"] for v in cells]
     assert (round(100 * min(narrower)), round(100 * max(narrower))) == (2, 11)
     d, a = BT["summary_declared"]["cluster_boot_pct"], BT["summary_all"]["cluster_boot_pct"]
-    assert (_r(d["coverage_min"]), _r(d["coverage_max"]), _r(d["wrong_sign_max"], "0.001")) == ("0.876", "0.933", "0.040")
+    assert (_r(d["coverage_min"]), _r(d["coverage_max"]), _r(d["wrong_sign_max"], "0.001")) == (
+        "0.876",
+        "0.933",
+        "0.040",
+    )
     assert (_r(a["coverage_min"]), _r(a["coverage_max"])) == ("0.842", "0.941")
     in_text(
         SUPP_TEXT,

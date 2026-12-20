@@ -47,7 +47,7 @@ def _panel(start: str) -> list[tuple[str, str, list[str]]]:
 
 
 def test_decomposition_identities() -> None:
-    for key, c in R["paired"].items():
+    for c in R["paired"].values():
         for m in ("pooled", "within"):
             r = c[m]
             assert np.isclose(r["v_int"], S / (S - 1) * (r["se1_sq"] - r["ses_sq"]))
@@ -59,14 +59,19 @@ def test_decomposition_identities() -> None:
 
 
 def test_panel_b() -> None:
-    assert DECLARED <= set(R["paired"]) and len(DECLARED) == 13
+    assert set(R["paired"]) >= DECLARED and len(DECLARED) == 13
     rows = _panel("(b) Paired difference (CR2)")
     assert len(rows) == 26
     for name, metric, cells in rows:
         key = next(k for k in DECLARED if "{} - {}".format(*(NAMES[x] for x in k.split("-"))) == name)
         r = R["paired"][key][metric]
-        expected = [np.sqrt(r["skill"]), np.sqrt(max(r["v_int"], 0)), np.sqrt(r["v_shared"]),
-                    100 * r["share_1"], 100 * r["share_S"]]
+        expected = [
+            np.sqrt(r["skill"]),
+            np.sqrt(max(r["v_int"], 0)),
+            np.sqrt(r["v_shared"]),
+            100 * r["share_1"],
+            100 * r["share_S"],
+        ]
         got = [n for c in cells for n in numbers(c)]
         assert len(got) == len(expected), (name, metric, cells)
         for n, e in zip(got, expected, strict=True):
@@ -104,8 +109,10 @@ def test_claims_in_main_text() -> None:
     # 2026-12-17 review: as the exception, with the reason (6,561 features for 2,332 training cases); the floored
     # shared error is explained in S (tab:budget)
     assert "averaging 15 seeds lowers this to 8--60\\,\\%" in MAIN_TEXT
-    assert ("The exception is \\texttt{Full Fourier-4}, with 6{,}561 features for 2{,}332 training cases: each seed "
-            "fits a different function, so the seeds dominate even after averaging.") in SUPP_ONLY_TEXT
+    assert (
+        "The exception is \\texttt{Full Fourier-4}, with 6{,}561 features for 2{,}332 training cases: each seed "
+        "fits a different function, so the seeds dominate even after averaging."
+    ) in SUPP_ONLY_TEXT
     assert R["paired"]["FOURIER_FULL4-LSTM_QNN"]["pooled"]["share_S"] > 0.99
     assert "no shared sampling error is detectable" in SUPP_ONLY_TEXT
 
@@ -120,4 +127,6 @@ def test_cr2_plus_seeds_is_conservative() -> None:
         for m in ("pooled", "within"):
             assert c[m]["ci_used"] == E75[key][m]["ci_cr2_seeds"]
     assert "the overlap widens it by 0.2--36\\,\\%" in SUPP_ONLY_TEXT
-    assert "random forest against XGBoost and Fourier-4 against \\texttt{LSTM+QNN}, both within stations" in SUPP_ONLY_TEXT
+    assert (
+        "random forest against XGBoost and Fourier-4 against \\texttt{LSTM+QNN}, both within stations" in SUPP_ONLY_TEXT
+    )

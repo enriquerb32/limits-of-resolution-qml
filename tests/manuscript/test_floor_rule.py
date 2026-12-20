@@ -109,7 +109,9 @@ def test_floor_on_the_refit() -> None:
     in_text(SUPP_TEXT, "(ratio 0.70). That comparison remains resolved with the floor ($p=0.040$)")
     # the ratio of RF - LSTM is no longer low in the refit
     assert round(A3["families"]["classical"]["RF-PureLSTM"]["pooled"]["ratio_cr1_iid"], 2) == 0.96
-    in_text(MAIN_TEXT, "its cluster/iid ratio moved from 0.59, below the 1st percentile simulated with independent cases")
+    in_text(
+        MAIN_TEXT, "its cluster/iid ratio moved from 0.59, below the 1st percentile simulated with independent cases"
+    )
     in_text(SUPP_TEXT, "the 1st and 10th percentiles are 0.61 and 0.76")  # 0.59 is below the 1st percentile
 
 
@@ -157,7 +159,8 @@ def test_claim_wording() -> None:
     )
     assert (
         # 2026-12-16 review: the deposit is described in the Introduction and Sec. 5, not in the abstract
-        "On published frost forecasts from the EUPPBench postprocessing benchmark, the independence-based test" in abstract
+        "On published frost forecasts from the EUPPBench postprocessing benchmark, the independence-based test"
+        in abstract
     )
     title = MAIN_TEXT.split("\\title{")[1].split("\n")[0].replace("\\\\ ", " ")
     assert (

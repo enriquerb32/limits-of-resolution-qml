@@ -56,7 +56,10 @@ def test_claims() -> None:
     assert (R["n"], R["weeks"], R["stations"]) == (35935, 45, 120)
     assert all(c["delong_both"] and c["equivalent"] for c in fam)
     ratios = [c[m]["ratio_cr2_iid"] for c in fam for m in ("pooled", "within")]  # the sentence compares DeLong with CR2
-    assert (round(min(ratios), 1), round(max(ratios), 1)) == (1.8, 2.7) and "the CR2 standard errors are 1.8--2.7 times the DeLong ones" in MAIN_TEXT
+    assert (round(min(ratios), 1), round(max(ratios), 1)) == (
+        1.8,
+        2.7,
+    ) and "the CR2 standard errors are 1.8--2.7 times the DeLong ones" in MAIN_TEXT
     assert [round(C[f]["blocks"]["4 weeks"]["p_holm_joint"], 3) for f in ("F1", "F4")] == [0.065, 0.065]
     assert C["F2"]["blocks"]["4 weeks"]["verdict"] == "not resolved"
     assert [f for f in C if C[f]["exploratory"]] == ["F1", "F2", "F4"]
@@ -107,7 +110,9 @@ def test_supplement_claims() -> None:
     assert sens == [(2, "F1")] and sec == ["EMOS $-$ RAW"]  # column 2: the share score
     # 2026-12-13 (Cassuto pass): the caption says what the table shows; the reading notes sit below the table
     note = SUPP_TEXT.split("\\label{tab:eupp_sens}")[1].split("\\end{table}")[0]
-    assert "Every comparison is equivalent within $\\pm0.01$ AUC in every variant except F1 with the share score." in note
+    assert (
+        "Every comparison is equivalent within $\\pm0.01$ AUC in every variant except F1 with the share score." in note
+    )
     cap2 = SUPP_TEXT.split("\\label{tab:eupp_secondary}")[0].rsplit("\\caption{", 1)[1]
     assert "All are equivalent within $\\pm0.01$ AUC except EMOS $-$ RAW." in cap2
     assert "(R)" not in SUPP_TEXT and "$^{n}$" not in SUPP_TEXT
@@ -139,7 +144,9 @@ def test_supplement_claims() -> None:
     fam = R["family"]
     assert all(c["pooled"]["ci"][0] > 0 or c["pooled"]["ci"][1] < 0 for c in fam.values())
     pj = sorted(
-        max(c["pooled"]["p_delong"], c["within"]["p_delong"]) if c["pooled"]["delta"] * c["within"]["delta"] > 0 else 1.0
+        max(c["pooled"]["p_delong"], c["within"]["p_delong"])
+        if c["pooled"]["delta"] * c["within"]["delta"] > 0
+        else 1.0
         for c in fam.values()
     )
     holm = [min(1.0, p * (len(pj) - i)) for i, p in enumerate(pj)]
@@ -188,7 +195,11 @@ def test_pooled_cr2_resolves_all_five() -> None:
     within_zero = sorted(f for f, c in fam.items() if c["within"]["ci"][0] <= 0 <= c["within"]["ci"][1])
     assert within_zero == ["F2", "F3"]
     assert "CR2 excludes zero on the pooled AUC in all five; F2 and F3 fail on the within-station AUC." in MAIN_TEXT
-    assert "CR2 excludes zero on the pooled AUC in all five comparisons; F2 and F3 fail on the within-station AUC." in MAIN_TEXT
+    assert (
+        "CR2 excludes zero on the pooled AUC in all five comparisons; F2 and F3 fail on the within-station AUC."
+        in MAIN_TEXT
+    )
+
 
 def test_discrete_scores_do_not_break_cr2() -> None:
     """exp94 (after the results): with the ties of a 52-level score CR2 stays calibrated, so F4's change with the

@@ -76,12 +76,18 @@ def test_claims() -> None:
     assert "The weekly verdicts stand unless it is stronger than estimated." not in MAIN_TEXT
     # 2026-12-17 review: item 3 is named with its table and the stricter reading is spelled out
     assert "The plan calibrated CR2 with independent weeks" in MAIN_TEXT
-    assert "Item 3 of the protocol (\\Cref{tab:protocol}), written later, asks for 93\\,\\% coverage under any plausible dependence." in MAIN_TEXT
+    assert (
+        "Item 3 of the protocol (\\Cref{tab:protocol}), written later, asks for 93\\,\\% coverage under any plausible dependence."
+        in MAIN_TEXT
+    )
     # 2026-12-19 review (MLST fit): one reading in the main text, the plan's; the stricter one stays in S
     assert "stricter reading" not in MAIN_TEXT.split("\\label{sec:eupp}")[1].split("\\label{sec:casestudy}")[0]
     assert "Confirmatory verdicts & F1, F4, F5 (plan's rule) &" in MAIN_TEXT
     assert "stricter reading" in SUPP_ONLY_TEXT
-    assert "At a correlation of 0.4, a stress value rather than an estimate, CR2 covers only 0.915--0.917, whereas four-week blocks cover 0.933--0.942" in MAIN_TEXT
+    assert (
+        "At a correlation of 0.4, a stress value rather than an estimate, CR2 covers only 0.915--0.917, whereas four-week blocks cover 0.933--0.942"
+        in MAIN_TEXT
+    )
     assert (
         "With four-week blocks, F1, F4 and F5 remain resolved before Holm, the reading the plan specifies, so all three are confirmatory."
         in MAIN_TEXT

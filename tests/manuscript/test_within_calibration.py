@@ -71,7 +71,10 @@ def test_ranges_in_text() -> None:
     w = {k: v["pos"] * (v["n"] - v["pos"]) for k, v in st.items()}
     share = [round(100 * w[k] / sum(w.values())) for k in ("Barcelona", "Alicante", "Valencia", "San_Javier")]
     assert share == [53, 42, 3, 2]
-    in_text(SUPP_TEXT, "Barcelona and Alicante carry 53\\,\\% and 42\\,\\% of the weight, Valencia 3\\,\\% and San Javier 2\\,\\%")
+    in_text(
+        SUPP_TEXT,
+        "Barcelona and Alicante carry 53\\,\\% and 42\\,\\% of the weight, Valencia 3\\,\\% and San Javier 2\\,\\%",
+    )
     in_text(
         SUPP_TEXT,
         "The price is power: 0.11--0.20 at a design difference of 0.02. The pooled AUC alone reaches 0.19--0.29",

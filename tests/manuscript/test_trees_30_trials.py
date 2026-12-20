@@ -29,7 +29,13 @@ def test_verdicts_unchanged() -> None:
 
 
 def test_text() -> None:
-    in_text(SUPP_TEXT, "selects the same settings for both trees, because the best trial of each 50-trial search lies among its first 30")
+    in_text(
+        SUPP_TEXT,
+        "selects the same settings for both trees, because the best trial of each 50-trial search lies among its first 30",
+    )
     # 2026-12-12: post-hoc analyses carry a dagger in the main text; Table S6 lists them
-    in_text(MAIN_TEXT, "30 Optuna trials for every neural model (50 for the trees; a 30-trial search$^\\dagger$ selects the same settings)")
+    in_text(
+        MAIN_TEXT,
+        "30 Optuna trials for every neural model (50 for the trees; a 30-trial search$^\\dagger$ selects the same settings)",
+    )
     in_text(SUPP_TEXT, "Trees re-tuned with 30 trials, the budget of the neural models")

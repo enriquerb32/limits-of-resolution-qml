@@ -340,4 +340,3 @@ def test_mde_wording_is_not_a_verdict():
     v = one({("A", "B"): {"auc": r_p(0.02, 0.3)}}, power=0.9)
     assert "detects about" in v.reasons[0] and "with 90% power" in v.reasons[0]
     assert "resolves" not in v.reasons[0]
-

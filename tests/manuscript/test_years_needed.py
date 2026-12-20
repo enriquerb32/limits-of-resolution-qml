@@ -57,8 +57,9 @@ def test_claims() -> None:
 
 def test_planning_example() -> None:
     """Sec. 7.2 worked example: 600 cases in 20 groups (mean 30, CV 0.5), prevalence 0.41, AUC 0.68, r = 0.75."""
-    import benchres
     from scipy import stats
+
+    import benchres
 
     base = benchres.paired_mde_hanley_mcneil(600, auc=0.68, prevalence=0.41, rho=0.75)
     assert round(base, 3) == 0.045

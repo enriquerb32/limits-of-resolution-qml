@@ -8,7 +8,7 @@ from _archive import ROOT, TEX, load
 from _latex import Printed, numbers, table_rows
 
 sys.path.insert(0, str(ROOT / "scripts"))
-import make_eupp_tables as eupp_tables  # noqa: E402
+import make_eupp_tables as eupp_tables
 
 EUPP = load("local_exp80_eupp_analysis.json")
 REFIT = load("refit_v3/analysis.json")
@@ -39,9 +39,7 @@ def test_design() -> None:
     assert "weeks" in ROWS["Clusters"][0] and "years" in ROWS["Clusters"][1]
     e, p = _cells("Degrees of freedom \\nu")
     eupp_df = {c[m]["df"] for c in EUPP["family"].values() for m in ("pooled", "within")}
-    refit_df = {
-        v[m]["df"] for f in REFIT["families"].values() for v in f.values() for m in ("pooled", "within")
-    }
+    refit_df = {v[m]["df"] for f in REFIT["families"].values() for v in f.values() for m in ("pooled", "within")}
     assert all(e[0].matches(d) for d in eupp_df) and all(p[0].matches(d) for d in refit_df)
 
 

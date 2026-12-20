@@ -29,11 +29,16 @@ def test_station_month_auc() -> None:
     assert (round(min(mde), 3), round(max(mde), 3)) == (0.055, 0.116)
     assert not any(v["resolved_above"] or v["resolved_below"] for v in m.values())
     # 2026-12-19 review (MLST fit): Sec. 6.5 moved to S; the Sec. 6 opening keeps one sentence
-    assert ("within a station and calendar month none shows resolved discrimination beyond the seasonal cycle "
-            "(AUC 0.449--0.486$^\\dagger$; \\Cref{S-app:verdicts})") in BODY
+    assert (
+        "within a station and calendar month none shows resolved discrimination beyond the seasonal cycle "
+        "(AUC 0.449--0.486$^\\dagger$; \\Cref{S-app:verdicts})"
+    ) in BODY
     s = _flat(SUPP_ONLY_TEXT)
     assert "The six models score 0.449--0.486 (15-seed means; 43 of the 48 station and calendar-month strata" in s
-    assert "with 486 of the 533 test cases). None differs from the climatology: CR2 $p=0.065$--$0.72$, with MDEs of 0.055--0.116" in s
+    assert (
+        "with 486 of the 533 test cases). None differs from the climatology: CR2 $p=0.065$--$0.72$, with MDEs of 0.055--0.116"
+        in s
+    )
     assert "With the refit predictions$^\\dagger$ it is 0.449--0.486" in s
 
 
@@ -48,7 +53,9 @@ def test_secondary_analyses_named_as_earlier_pipeline() -> None:
     assert "These are not six independent results, because the models share inputs and test cases" in SUPP_ONLY_TEXT
     assert "a wet month here often depends on a few convective episodes \\citep{romero1999,nieto2005}" in SUPP_ONLY_TEXT
     # the second-panel MDE ratio (earlier pipeline) left the main text; it stays in S
-    assert "second panel of four stations, six of seven MDEs" not in BODY and "1.36--1.67 times larger" in SUPP_ONLY_TEXT
+    assert (
+        "second panel of four stations, six of seven MDEs" not in BODY and "1.36--1.67 times larger" in SUPP_ONLY_TEXT
+    )
     opening = BODY.split("\\label{sec:casestudy}")[1].split("\\subsection")[0]
     # 2026-12-17 review: plainer opening; the list of items it illustrates left
     assert "This case study shows the protocol at the limit of a small test set" in opening
@@ -69,7 +76,10 @@ def test_shape_of_the_eupp_forecasts() -> None:
     assert "it orders the cases exactly as their own predictive distributions do" not in BODY
     assert "The plan fixed this score because the simpler share of the 51 values below 0\\,$^\\circ$C is 0" in BODY
     s = _flat(SUPP_ONLY_TEXT)
-    assert "varies across cases by less than $10^{-5}$ standard deviations and matches the normal quantile to within $2\\times10^{-7}$" in s
+    assert (
+        "varies across cases by less than $10^{-5}$ standard deviations and matches the normal quantile to within $2\\times10^{-7}$"
+        in s
+    )
     assert "the standardized values vary across cases by 0.29--1.34 standard deviations" in s
 
 
@@ -88,8 +98,10 @@ def test_own_distribution_variant() -> None:
     for k, sgn in against_share.items():
         assert sgn * (f[k]["pooled"]["delta"] - planned[k]["pooled"]["delta"]) > 0, k
     s = _flat(SUPP_ONLY_TEXT)
-    assert ("keeps F1 resolved after Holm, resolves F2 (MBM below EMOS; Holm $p=0.023$), leaves F3 metric-dependent, "
-            "does not resolve F4 ($p=0.771$) and resolves F5 before Holm only ($p=0.125$)") in s
+    assert (
+        "keeps F1 resolved after Holm, resolves F2 (MBM below EMOS; Holm $p=0.023$), leaves F3 metric-dependent, "
+        "does not resolve F4 ($p=0.771$) and resolves F5 before Holm only ($p=0.125$)"
+    ) in s
     assert "We report both variants here and do not add them to \\Cref{tab:eupp_sens}" in s
 
 
@@ -105,7 +117,10 @@ def test_brier_and_relative_size() -> None:
     assert (round(100 * min(rel_auc)), round(100 * max(rel_auc))) == (11, 25)
     assert (round(100 * min(rel_brier)), round(100 * max(rel_brier))) == (6, 25)
     s = _flat(SUPP_ONLY_TEXT)
-    assert "F1, F4 and F5 remove 11--25\\,\\% of the positive--negative pairs that the worse method misorders, and the better method's Brier score is 6--25\\,\\% lower" in s
+    assert (
+        "F1, F4 and F5 remove 11--25\\,\\% of the positive--negative pairs that the worse method misorders, and the better method's Brier score is 6--25\\,\\% lower"
+        in s
+    )
     assert "\\label{tab:eupp_brier}" not in SUPP_ONLY_TEXT
     assert "points the same way as the AUC (\\Cref{tab:eupp})" in BODY
 
@@ -116,17 +131,23 @@ def test_definitions_and_sources() -> None:
     assert BODY.index("station-month") == BODY.index(definition) + len("Each \\emph{case}, a \\emph{")
     # the earlier analysis is disclosed once, with the origin of the threshold
     # 2026-12-17 review: shorter in main; what was wrong with the earlier analysis is in S (code versions)
-    assert ("Its verdicts are exploratory: the deposited plan was written knowing an earlier analysis of the same test "
-            "years, from which it kept the wet-month threshold $P_{60}$ (\\Cref{S-sec:code_versions})") in _flat(BODY)
+    assert (
+        "Its verdicts are exploratory: the deposited plan was written knowing an earlier analysis of the same test "
+        "years, from which it kept the wet-month threshold $P_{60}$ (\\Cref{S-sec:code_versions})"
+    ) in _flat(BODY)
     assert "$P_{60}$ is our choice, not an agency standard:" in BODY
     # 2026-12-14 (option B of the cut): the hybrids and controls are specified in S; main keeps the verdict of item 7
-    assert "This quantum transfer-learning hybrid trains only a small adapter, circuit and head on the frozen " \
-           "standalone LSTM." in SUPP_ONLY_TEXT
+    assert (
+        "This quantum transfer-learning hybrid trains only a small adapter, circuit and head on the frozen "
+        "standalone LSTM." in SUPP_ONLY_TEXT
+    )
     assert "Under item~7 we therefore claim no quantum contribution" in BODY
     eupp = _flat(BODY.split("\\label{sec:eupp}")[1].split("We deposited the plan")[0])
-    assert eupp.lstrip("% =\n").startswith("This case study, which trains no model, takes published forecasts whose "
-                                           "differences may be resolvable and asks which of them would hold in new "
-                                           "weeks at the same 120 stations; new stations are outside its scope.")
+    assert eupp.lstrip("% =\n").startswith(
+        "This case study, which trains no model, takes published forecasts whose "
+        "differences may be resolvable and asks which of them would hold in new "
+        "weeks at the same 120 stations; new stations are outside its scope."
+    )
     assert "Stations are not clusters: the question concerns these 120 stations" in eupp
     assert "(air temperature 2\\,m above the ground below 0\\,$^\\circ$C)" in eupp
     s = _flat(SUPP_ONLY_TEXT)
@@ -155,13 +176,17 @@ def test_interpolated_members_remove_the_ties() -> None:
     assert (round(100 * min(pairs), 1), round(100 * max(pairs), 1)) == (0.3, 1.5)
     assert all(v["tied_scores_after_interpolation"] < 1e-3 for v in t.values())
     s = _flat(SUPP_ONLY_TEXT)
-    assert ("That share is exactly zero in 64--74\\,\\% of the cases without frost and in 0.5--2.0\\,\\% of those with "
-            "frost, so 0.3--1.5\\,\\% of the positive--negative pairs tie") in s
+    assert (
+        "That share is exactly zero in 64--74\\,\\% of the cases without frost and in 0.5--2.0\\,\\% of those with "
+        "frost, so 0.3--1.5\\,\\% of the positive--negative pairs tie"
+    ) in s
     assert "With it, F4 and F5 are again resolved after Holm (Holm $p=0.029$ and $0.002$)" in s
     assert "F2 and F1 hold before Holm only ($p=0.088$ and $0.068$)" in s
     # 2026-12-17 review: the interpolation is named (linear), and F2 is listed as in S
-    assert ("Joining each method's sorted members linearly into a continuous distribution, which removes the ties, "
-            "restores F4 and F5; F1 and F2 are then resolved before Holm only$^\\dagger$") in BODY
+    assert (
+        "Joining each method's sorted members linearly into a continuous distribution, which removes the ties, "
+        "restores F4 and F5; F1 and F2 are then resolved before Holm only$^\\dagger$"
+    ) in BODY
 
 
 def test_scored_alike_wording() -> None:
@@ -174,8 +199,10 @@ def test_scored_alike_wording() -> None:
     assert "two other ranking scores applied to both methods" in BODY
     # 2026-12-17: the table is in S9, after the paragraph on each method's own distribution
     cap = SUPP_ONLY_TEXT.split("\\label{tab:eupp_sens}")[0].rsplit("\\caption{", 1)[1]
-    assert ("Every variant scores both methods of a comparison in the same way; a variant in which each method keeps "
-            "its own probability is described above.") in cap
+    assert (
+        "Every variant scores both methods of a comparison in the same way; a variant in which each method keeps "
+        "its own probability is described above."
+    ) in cap
     # Table S6 can break across pages (it ran off page 14)
     assert "\\begin{xltabular}" in SUPP_ONLY_TEXT.split("\\label{tab:deviations}")[0][-2000:]
 

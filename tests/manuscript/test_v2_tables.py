@@ -105,10 +105,16 @@ def test_noise_budget() -> None:
         se1 = [d["iid"]["se1_sq"] ** 0.5, d["block"]["se1_sq"] ** 0.5]
         assert_row(numbers(rows["SE of one run, iid / block"][j]), se1, m)
         assert_row(numbers(rows["SE of one run, iid / block"][j]), [nb[m]["se_iid"], nb[m]["se_block"]], m)  # as run
-        assert_row(numbers(rows["Shared SE, iid / block"][j]), [d["iid"]["v_shared"] ** 0.5, d["block"]["v_shared"] ** 0.5], m)
+        assert_row(
+            numbers(rows["Shared SE, iid / block"][j]), [d["iid"]["v_shared"] ** 0.5, d["block"]["v_shared"] ** 0.5], m
+        )
         share = numbers(rows["Seed share, one run, iid / block"][j])
         assert_row(share, [100 * d["iid"]["share_1"], 100 * d["block"]["share_1"]], m)
-        assert_row(numbers(rows["Seed share, 15 seeds, iid / block"][j]), [100 * d["iid"]["share_S"], 100 * d["block"]["share_S"]], m)
+        assert_row(
+            numbers(rows["Seed share, 15 seeds, iid / block"][j]),
+            [100 * d["iid"]["share_S"], 100 * d["block"]["share_S"]],
+            m,
+        )
         assert nb[m]["mean"] == pytest.approx(A3["auc"][m]["pooled"], abs=1e-12)
 
 
@@ -466,7 +472,6 @@ def test_auc_correlations_in_text() -> None:
     assert Printed(0.030, 3).matches(val["hm_mde_paired_rho_0.90"]) and Printed(0.048, 3).matches(
         val["hm_mde_paired_rho_0.75"]
     )
-    text = MAIN_TEXT
     supp = SUPP_TEXT
     for claim in (  # per-pair values in S; M keeps the range and the comparison
         "0.78 for random forest and \\texttt{LSTM+QNN}, 0.86 for random forest and the LSTM",
@@ -509,8 +514,7 @@ def test_first_panel_reproduces_partition_and_labels() -> None:
     assert panel["n"] == [2332, 516, 529]  # archived panel; the causal panel of the refit has 533 test windows
     text = MAIN_TEXT
     assert (
-        "training 1938--1996 (2{,}332 cases), validation 1997--2007 (516 cases) and test 2008--2026 (533 cases,"
-        in text
+        "training 1938--1996 (2{,}332 cases), validation 1997--2007 (516 cases) and test 2008--2026 (533 cases," in text
     )
     assert "$P_{60}=\\qty{29.9}{\\milli\\meter}$" in text
     assert Printed(29.9, 1).matches(panel["p60"])

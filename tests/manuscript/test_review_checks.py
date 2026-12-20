@@ -5,9 +5,8 @@ from __future__ import annotations
 
 import re
 
-from scipy.stats import norm
-
 from _archive import MAIN_TEXT, ROOT, SUPP_ONLY_TEXT, SUPP_TEXT, load
+from scipy.stats import norm
 
 D = load("local_exp96_review_checks.json")
 P = D["precipitation"]
@@ -38,8 +37,14 @@ def test_bias_on_the_semi_synthetic_benchmark() -> None:
 def test_class_weighted_leverage() -> None:
     assert round(100 * D["summary"]["max_abs_se_change"], 1) == 0.2
     lev = P["leverage_pooled"]
-    assert [round(x, 3) for x in lev["raw"]] == [0.017, 0.090] and [round(x, 3) for x in lev["weighted"]] == [0.017, 0.093]
-    assert "changes by at most 0.2\\,\\% in the six comparisons of the two primary families, on either metric" in SUPP_ONLY_TEXT
+    assert [round(x, 3) for x in lev["raw"]] == [0.017, 0.090] and [round(x, 3) for x in lev["weighted"]] == [
+        0.017,
+        0.093,
+    ]
+    assert (
+        "changes by at most 0.2\\,\\% in the six comparisons of the two primary families, on either metric"
+        in SUPP_ONLY_TEXT
+    )
     assert "(shares of 0.017--0.093 against 0.017--0.090 on the pooled AUC)" in SUPP_ONLY_TEXT
     # the unweighted SE of every contrast equals the package value (asserted in the script); spot-check the archive
     refit = load("refit_v3/analysis.json")["families"]
@@ -65,7 +70,10 @@ def test_design_effects_for_planning() -> None:
     de = D["design_effects"]
     w, y = de["eupp_weeks"], de["precipitation_years"]
     assert w["clusters"] == 45 and y["clusters"] == 19
-    assert [round(x, 1) for x in w["design_effect"]] == [3.3, 7.2] and [round(x, 2) for x in y["design_effect"]] == [0.55, 1.42]
+    assert [round(x, 1) for x in w["design_effect"]] == [3.3, 7.2] and [round(x, 2) for x in y["design_effect"]] == [
+        0.55,
+        1.42,
+    ]
     assert [round(x, 3) for x in w["rho"]] == [0.003, 0.008] and [round(x, 3) for x in y["rho"]] == [-0.015, 0.014]
     # 2026-12-14 review: a ratio below 1 is not a classical design effect, so the row is the variance ratio
     # 2026-12-17 review: the planning values left Table 5 (two cases) for S (tab:planning_values)
@@ -77,10 +85,20 @@ def test_design_effects_for_planning() -> None:
         "\\twolinel{Within-cluster correlation}{for planning, $\\rho$ (\\Cref{M-sec:design_implications})} & 0.003--0.008 & "
         "$-0.015$ to $0.014$" in planning
     )
-    assert "it is not an estimate of the correlation between test cases, and a ratio below 1 gives a negative" in SUPP_ONLY_TEXT
-    assert (round(w["mean_size"]), round(w["cv_size"], 2), round(y["mean_size"]), round(y["cv_size"], 2)) == (799, 0.12, 28, 0.36)
+    assert (
+        "it is not an estimate of the correlation between test cases, and a ratio below 1 gives a negative"
+        in SUPP_ONLY_TEXT
+    )
+    assert (round(w["mean_size"]), round(w["cv_size"], 2), round(y["mean_size"]), round(y["cv_size"], 2)) == (
+        799,
+        0.12,
+        28,
+        0.36,
+    )
     assert "(799 and 0.12 for the weeks, 28 and 0.36 for the years)" in SUPP_ONLY_TEXT
-    assert "works through an example with 20 hospitals and gives the values implied by the two case studies." in MAIN_TEXT
+    assert (
+        "works through an example with 20 hospitals and gives the values implied by the two case studies." in MAIN_TEXT
+    )
     # the ratios are those of the table's cluster/iid row
     assert "Cluster/iid ratio & 1.81--2.69 & 0.74--1.19" in MAIN_TEXT
     assert [round(x, 2) for x in w["ratio"]] == [1.81, 2.69] and [round(x, 2) for x in y["ratio"]] == [0.74, 1.19]
@@ -88,10 +106,17 @@ def test_design_effects_for_planning() -> None:
 
 def test_decision_and_checks() -> None:
     assert "\\label{tab:decision_checks}" in SUPP_ONLY_TEXT
-    assert "never a rule that resolves a difference: the MDE describes the sensitivity of the design, item 3 can make a verdict exploratory" in MAIN_TEXT
+    assert (
+        "never a rule that resolves a difference: the MDE describes the sensitivity of the design, item 3 can make a verdict exploratory"
+        in MAIN_TEXT
+    )
     dev = SUPP_TEXT.split("\\label{tab:deviations}")[1].split("\\end{table}")[0]
-    for row in ("Monte Carlo bias of the estimator", "Class-weighted leverage in CR2", "Dependence between the test years",
-                "Design effects and implied $\\rho$"):
+    for row in (
+        "Monte Carlo bias of the estimator",
+        "Class-weighted leverage in CR2",
+        "Dependence between the test years",
+        "Design effects and implied $\\rho$",
+    ):
         assert row in dev, row
     scripts = SUPP_TEXT.split("\\label{tab:scripts}")[1].split("\\end{table}")[0]
     assert "exp96_review_checks.py" in scripts
@@ -113,7 +138,7 @@ def test_stress_test_margin_and_power() -> None:
     # equivalence: +-0.01 is a third to a half of 1 - AUC in EUPPBench
     auc = load("local_exp80_eupp_analysis.json")["auc"]
     frac = [0.01 / (1 - auc[m]["pooled"]) for m in ("EMOS", "MBM", "DRN", "ANET", "RAW-LR")]
-    assert 1 / 3 - 0.01 < min(frac) and max(frac) < 0.5
+    assert min(frac) > 1 / 3 - 0.01 and max(frac) < 0.5
     assert "in EUPPBench it is a third to a half of the remaining error, $1-\\mathrm{AUC}$" in SUPP_TEXT  # 2026-12-16
     # power of the full rule is a field of calibrate_design
     from benchres.calibration import CalibrationRow

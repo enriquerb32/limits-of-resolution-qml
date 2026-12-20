@@ -66,7 +66,12 @@ def test_mde_ci_and_tost_in_text() -> None:
     assert (round(pw[0], 2), round(pw[1], 2)) == (0.44, 0.96)
     # 2026-12-12: the main text keeps the factor of about two; the power at the bounds is in S only
     in_text(MAIN_TEXT, "by a factor of about two (0.74--1.52 times the point estimate")
-    in_text(SUPP_TEXT, "0.74--1.52 times the point MDE", "0.45--1.44 times the point MDE", "at the reported MDE would be 0.44 or 0.96")
+    in_text(
+        SUPP_TEXT,
+        "0.74--1.52 times the point MDE",
+        "0.45--1.44 times the point MDE",
+        "at the reported MDE would be 0.44 or 0.96",
+    )
     qnn = [v for k, v in E57["tost"].items() if k.endswith("LSTM_QNN")]
     assert (round(min(v["p_tost"] for v in qnn), 2), round(max(v["p_tost"] for v in qnn), 2)) == (0.11, 0.39)
     assert (round(min(v["smallest_margin"] for v in qnn), 3), round(max(v["smallest_margin"] for v in qnn), 3)) == (

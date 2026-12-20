@@ -174,8 +174,10 @@ def test_primary_calibration_claims() -> None:
     # (10, 19 and 38 independent years), so the two agree
     assert (round(100 * min(blk)), round(100 * max(blk))) == (87, 94)
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    assert "On a test set clustered by year, resampling whole years with the percentile bootstrap covered at only " \
+    assert (
+        "On a test set clustered by year, resampling whole years with the percentile bootstrap covered at only "
         "87--94\\,\\% even when years were independent." in abstract
+    )
     k19 = [r for r in C48["rows"] if r["mask"] in ("real", "m2", "m4")]
     assert round(max(r["p_ratio_le_0_59"] for r in k19), 3) == 0.012
     assert round(max(r["p_ratio_le_0_72"] for r in k19), 3) == 0.058
@@ -317,7 +319,9 @@ def test_emulation_and_common_angles() -> None:
     e, s = r["E"], r["S"]
     assert len(e["seeds"]) == 15 and e["n_coefficients_per_readout"] == 6561 and e["auc_equal_exact"]
     assert e["max_logit_err_exact"] < 3e-14 and round(e["max_logit_err_exact"] * 1e14, 1) == 2.6
-    in_text(SUPP_TEXT, "differs from the circuit by at most $2.6\\times10^{-14}$ in the logits, and the AUC is identical")
+    in_text(
+        SUPP_TEXT, "differs from the circuit by at most $2.6\\times10^{-14}$ in the logits, and the AUC is identical"
+    )
     loss1 = [x["auc_circuit"] - x["k1"]["auc"] for x in e["seeds"]]
     loss2 = [x["auc_circuit"] - x["k2"]["auc"] for x in e["seeds"]]
     assert (round(float(np.mean(loss1)), 3), round(max(loss1), 3)) == (0.058, 0.215)

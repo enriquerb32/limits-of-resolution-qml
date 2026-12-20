@@ -41,7 +41,10 @@ def test_ratio_shares_in_main_text() -> None:
 def test_two_station_subset_holm_statement() -> None:
     two = load("local_two_station_subset.json")["pairs"]
     assert two["RF-LSTM_QNN"]["p_cr2"] < 0.05 / 3 < load("local_exp42_v2_summary.json")["pairs"]["RF-LSTM_QNN"]["p_cr2"]
-    in_text(SUPP_TEXT, "The second $p$-value (0.014) would even pass the first Holm step, which it does not on the full panel")
+    in_text(
+        SUPP_TEXT,
+        "The second $p$-value (0.014) would even pass the first Holm step, which it does not on the full panel",
+    )
 
 
 def test_p60_period() -> None:
@@ -321,8 +324,7 @@ def test_clusters_rows_claims() -> None:
         MAIN_TEXT,
         "The fitted crossover is about 110 rows per cluster under year$\\times$station effects. Under "
         "scorer-specific or autocorrelated year effects, it is 290--460 rows",
-        "Across all 128 simulated designs, CR2 coverage is 0.930--0.967 "
-        "and its false-positive rate 3.3--7.0\\,\\%",
+        "Across all 128 simulated designs, CR2 coverage is 0.930--0.967 and its false-positive rate 3.3--7.0\\,\\%",
         "DeLong, by contrast, produces up to 17.6\\,\\% false positives",
         "the number of clusters, not the number of rows, sets the floor of resolution",
     )

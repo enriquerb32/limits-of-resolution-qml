@@ -37,9 +37,11 @@ def test_central_evidence_in_the_main_text() -> None:
     # text lists the variants in words and points to the table once
     label = "tab:eupp_sens"
     assert f"\\label{{{label}}}" in SUPP_ONLY_TEXT and f"\\label{{{label}}}" not in MAIN_TEXT, label
-    assert ("keeps its verdict in every variant that changes one choice of the plan: two other ranking scores applied "
-            "to both methods, daily, two- and four-week clusters, and the full year instead of the cold seasons "
-            "(\\Cref{S-tab:eupp_sens})") in MAIN_TEXT
+    assert (
+        "keeps its verdict in every variant that changes one choice of the plan: two other ranking scores applied "
+        "to both methods, daily, two- and four-week clusters, and the full year instead of the cold seasons "
+        "(\\Cref{S-tab:eupp_sens})"
+    ) in MAIN_TEXT
     assert "M-tab:eupp_sens" not in SUPP_ONLY_TEXT
 
 
@@ -52,8 +54,15 @@ def test_precipitation_case_without_the_qml_apparatus() -> None:
     assert "\\subsection{Contribution of the Circuit}" not in MAIN_TEXT
     assert "\\textbf{Nor is the circuit resolved against its interface controls.}" in MAIN_TEXT
     assert "(\\Cref{S-fig:paired_ci})" in MAIN_TEXT
-    for gone in ("planted", "positive control", "Fourier expansion", "\\texttt{Fourier-1} to", "reusable template",
-                 "climate modeling", "random-Fourier-feature"):
+    for gone in (
+        "planted",
+        "positive control",
+        "Fourier expansion",
+        "\\texttt{Fourier-1} to",
+        "reusable template",
+        "climate modeling",
+        "random-Fourier-feature",
+    ):
         assert gone not in BODY, gone
     for key in ("bowles2024", "landman2023", "wang2021noise", "schwabe2025op", "sun2014"):
         assert key not in MAIN_TEXT, key
@@ -77,15 +86,20 @@ def test_package_scope_in_main_and_checks_in_the_supplement() -> None:
     assert "the intervals that include seed variance add only the variation across seeds" in software
     assert "a single grouping whose clusters are independent of one another" in software
     # 2026-12-17 review: the CI matrix (.github/workflows/ci.yml: Ubuntu and Windows, --cov-fail-under=100) is named
-    assert ("Unit tests cover all library code and run on Linux and Windows on every change to the main branch; "
-            "\\Cref{S-app:package} lists the other implementation checks") in software
+    assert (
+        "Unit tests cover all library code and run on Linux and Windows on every change to the main branch; "
+        "\\Cref{S-app:package} lists the other implementation checks"
+    ) in software
     assert "\\textbf{Implementation checks.}" not in MAIN_TEXT and "\\begin{itemize}" not in software
     # Box 2 takes its base rates from the test labels, which item 3 forbids, so the run is not the check of item 3
     assert "with base rates from the test labels, this is a diagnostic, not the check of item 3" in software
     assert "which checks item 3" not in MAIN_TEXT
     # 2026-12-18 cuts: the comparison table moved to S (app:package); Sec. 2.2 points to it
     caption = SUPP_ONLY_TEXT.split("\\label{tab:software}")[0].rsplit("\\caption{", 1)[1]
-    assert "the table is not a complete feature comparison" in caption and "Power/MDE: power, sample size or MDE" in caption
+    assert (
+        "the table is not a complete feature comparison" in caption
+        and "Power/MDE: power, sample size or MDE" in caption
+    )
     assert "\\twoline{\\textbf{Power/}}{\\textbf{MDE}}" in SUPP_ONLY_TEXT and "\\label{tab:software}" not in MAIN_TEXT
     assert "(\\Cref{S-tab:software} compares them with pROC, statsmodels and clubSandwich)" in MAIN_TEXT
     for key in ("robin2011", "fastauc", "seabold2010", "newson2010", "mrmcaov2025", "miller2024", "pustejovsky2018"):
@@ -93,6 +107,11 @@ def test_package_scope_in_main_and_checks_in_the_supplement() -> None:
     for key in ("robin2011", "fastauc", "seabold2010"):
         assert key not in MAIN_TEXT, key
     package = SUPP_ONLY_TEXT.split("\\label{app:package}")[1].split("\\section{")[0]
-    for part in ("\\textbf{Outputs.}", "\\textbf{Inputs.}", "\\textbf{Implementation checks.}",
-                 "Tied scores count one half", "no argument for case weights"):
+    for part in (
+        "\\textbf{Outputs.}",
+        "\\textbf{Inputs.}",
+        "\\textbf{Implementation checks.}",
+        "Tied scores count one half",
+        "no argument for case weights",
+    ):
         assert part in package, part

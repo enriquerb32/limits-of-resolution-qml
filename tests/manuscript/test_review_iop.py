@@ -37,7 +37,9 @@ def test_captions_explain_their_abbreviations() -> None:
     # 2026-12-14 (option B): the forest plot of every precipitation family moved to the supplement, caption unchanged
     forest = SUPP_ONLY_TEXT.split("\\label{fig:paired_ci}")[0].rsplit("\\caption{", 1)[1]
     assert "treats test cases as independent" in forest
-    planning = SUPP_ONLY_TEXT.split("\\label{fig:power_planning}")[0].rsplit("\\caption{", 1)[1]  # in S since 2026-12-18
+    planning = SUPP_ONLY_TEXT.split("\\label{fig:power_planning}")[0].rsplit("\\caption{", 1)[
+        1
+    ]  # in S since 2026-12-18
     for caption in (caps["fig:clusters_rows"], planning):
         assert "minimum detectable difference (MDE)" in caption
     assert "markers distinguish the numbers of clusters $K$" in caps["fig:clusters_rows"]
@@ -94,7 +96,8 @@ def test_last_review_before_submission() -> None:
     assert (
         # 2026-12-16 review: seeds do not bring diminishing returns, they cannot remove the shared test error
         "When cluster effects persist, added rows bring diminishing returns, added seeds cannot remove the "
-        "shared test-sampling error, and only added clusters lower the floor set by variation between clusters." in abstract
+        "shared test-sampling error, and only added clusters lower the floor set by variation between clusters."
+        in abstract
     )
     assert "not more rows, keep improving resolution" not in MAIN_TEXT  # the categorical repeat left Sec. 4
     assert "Validation of the inferential items (1--4 and 10) against known ground truth" in MAIN_TEXT
@@ -145,7 +148,10 @@ def test_two_major_revision_reviews() -> None:
     # 2026-12-17 review: the EUPPBench sensitivity table, with its column groups, moved to S9
     assert "\\multicolumn{2}{c}{\\textit{Score: changes the estimand}}" in SUPP_ONLY_TEXT
     # 2026-12-16 review: the detail of the joint test moved to S
-    assert "The rule therefore needs no further correction for the two metrics, whatever their dependence." in SUPP_ONLY_TEXT
+    assert (
+        "The rule therefore needs no further correction for the two metrics, whatever their dependence."
+        in SUPP_ONLY_TEXT
+    )
     assert "at or slightly above" not in MAIN_TEXT and "Secondary analyses agree" not in MAIN_TEXT
     assert "\\Delta_W" in SUPP_ONLY_TEXT and "fixed in the population, random only through the sample" in SUPP_ONLY_TEXT
     assert "]{johnson2019seas5}" in SUPP_ONLY_TEXT and "johnson2019seas5" not in MAIN_TEXT

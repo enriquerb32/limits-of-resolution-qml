@@ -15,12 +15,16 @@ def test_stricter_reading_names_why_f2_changes() -> None:
     # F2 was never resolved; under the stricter reading it changes because it is no longer metric-dependent
     # (four-week blocks: MD -> not resolved, Table S eupp_sens)
     assert "By the stricter reading F1, F2 and F4 would be exploratory" not in SUPP_ONLY_TEXT
-    assert ("By the stricter reading F1 and F4 (no longer resolved after Holm) and F2 (no longer metric-dependent) "
-            "would be exploratory") in SUPP_ONLY_TEXT
+    assert (
+        "By the stricter reading F1 and F4 (no longer resolved after Holm) and F2 (no longer metric-dependent) "
+        "would be exploratory"
+    ) in SUPP_ONLY_TEXT
 
 
 def test_cr2_over_jackknife_has_a_substantive_reason() -> None:
     # the supplement (external replay) gives 0.902 vs 0.905 and fewer resolved differences for the jackknife
-    assert "the jackknife lifted the lowest coverage only from 0.902 to 0.905 and resolved fewer differences" in MAIN_TEXT
+    assert (
+        "the jackknife lifted the lowest coverage only from 0.902 to 0.905 and resolved fewer differences" in MAIN_TEXT
+    )
     assert "Its extra width barely lifts the lowest coverage (0.905 against 0.902)" in SUPP_ONLY_TEXT
     assert "CR2 remains primary because both analysis plans prespecified it" not in MAIN_TEXT
