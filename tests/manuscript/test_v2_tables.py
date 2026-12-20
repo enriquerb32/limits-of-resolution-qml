@@ -94,17 +94,28 @@ BUDGET_COLS = ["RF", "XGB", "PureLSTM", "LSTM_QNN", "QTL_FIXED"]
 
 
 def test_noise_budget() -> None:
-    rows = table_rows(TEX, "tab:budget")
+    rows = table_rows(SUPP, "tab:budget")  # moved to the supplement; panel (a) from exp89 (decomposition)
     nb = A3["noise_budget"]
+    e89 = load("local_exp89_noise_budget_paired.json")["single_model"]
     for j, m in enumerate(BUDGET_COLS):
+        d = e89[m]
         assert numbers(rows["Mean AUC (15 seeds)"][j])[0].matches(nb[m]["mean"]), m
         assert numbers(rows["SD across seeds"][j])[0].matches(nb[m]["sd_seed"]), m
-        assert_row(numbers(rows["SE of one AUC, iid / block"][j]), [nb[m]["se_iid"], nb[m]["se_block"]], m)
-        share = numbers(rows["Seed share, iid / block"][j])
-        assert_row(share, [100 * nb[m]["share_iid"], 100 * nb[m]["share_block"]], m)
+        assert d["sd_seed"] == pytest.approx(nb[m]["sd_seed"], abs=1e-12)
+        se1 = [d["iid"]["se1_sq"] ** 0.5, d["block"]["se1_sq"] ** 0.5]
+        assert_row(numbers(rows["SE of one run, iid / block"][j]), se1, m)
+        assert_row(numbers(rows["SE of one run, iid / block"][j]), [nb[m]["se_iid"], nb[m]["se_block"]], m)  # as run
+        assert_row(
+            numbers(rows["Shared SE, iid / block"][j]), [d["iid"]["v_shared"] ** 0.5, d["block"]["v_shared"] ** 0.5], m
+        )
+        share = numbers(rows["Seed share, one run, iid / block"][j])
+        assert_row(share, [100 * d["iid"]["share_1"], 100 * d["block"]["share_1"]], m)
+        assert_row(
+            numbers(rows["Seed share, 15 seeds, iid / block"][j]),
+            [100 * d["iid"]["share_S"], 100 * d["block"]["share_S"]],
+            m,
+        )
         assert nb[m]["mean"] == pytest.approx(A3["auc"][m]["pooled"], abs=1e-12)
-        sd, se = nb[m]["sd_seed"], nb[m]["se_iid"]
-        assert nb[m]["share_iid"] == pytest.approx(sd**2 / (sd**2 + se**2))
 
 
 # ------------------------------------------------------------------ Tables 3, 6, 7: paired comparisons
@@ -156,7 +167,7 @@ def test_paired_tables_have_no_unchecked_rows() -> None:
 # ------------------------------------------------------------------ Table 5: 15-seed AUC of every model
 CASE = {
     "Month x station climatology": "CLIM",
-    "Random Forest (tuned)": "RF_2273",
+    "Random forest (tuned)": "RF_2273",
     "XGBoost (tuned, early stopping)": "XGB",
     "Standalone LSTM": "PureLSTM",
     "LSTM+QNN (24 quantum parameters)": "LSTM_QNN",
@@ -223,7 +234,7 @@ def test_teacher_table() -> None:
 
 # ------------------------------------------------------------------ Table 9: Brier and calibration
 BRIER = {
-    "Random Forest": ("RF", "RF_2273"),
+    "Random forest": ("RF", "RF_2273"),
     "XGBoost": ("XGB", "XGB"),
     "Standalone LSTM": ("PureLSTM", "PureLSTM"),
     "Linear-4D control": ("CTRL_LINEAR4D", "CTRL_LINEAR4D"),
@@ -259,7 +270,7 @@ def test_brier_table() -> None:
 
 # ------------------------------------------------------------------ Table 10: within-station AUC
 WITHIN = {
-    "Random Forest": "RF",
+    "Random forest": "RF",
     "XGBoost": "XGB",
     "Standalone LSTM": "PureLSTM",
     "Linear-4D control": "CTRL_LINEAR4D",
@@ -394,16 +405,18 @@ def test_abstract_claims() -> None:
     assert not any(v["verdict"] == "resolved" for v in fam["interface"].values())
     assert not any(v["verdict"] == "resolved" and v["pooled"]["delta"] > 0 for v in A3["vs_climatology"].values())
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
-    for claim in ("19 yearly clusters", "0.010--0.039 AUC", "quantum--classical benchmark"):
-        assert claim in abstract, claim
+    # 2026-12-12: "19 yearly clusters" and "ten-item" left the abstract (fewer figures); the body gives both
+    assert "quantum--classical precipitation benchmark" in abstract
+    assert "19 yearly clusters" not in abstract and "ten-item" not in abstract
     # numbers moved from the abstract to the body in the readability pass
     in_text(
         MAIN_TEXT,
-        "In the precipitation benchmark (\\Cref{sec:casestudy}), with 533 test cases, "
-        "this sampling error is about 0.024",
+        "In the precipitation benchmark of \\Cref{sec:casestudy}, with 533 test cases, "
+        "this error limits the smallest detectable difference between two models to 0.010--0.027 in pooled AUC",
+        "Pairing cancels much of the single-model standard error of about $0.024$",
         "4-qubit variational circuit",
-        "covers at 0.935--0.975",
-        "as little as 0.845 with a prevalence dipole between stations",
+        "every simulated regime (0.935--0.975)",
+        "down to 0.845, with a prevalence dipole",
     )
     words = re.sub(r"\$[^$]*\$", "X", abstract.split("\\bigskip")[0]).split()
     assert len(words) <= 300, len(words)  # MLST: "should not normally be more than 300 words"
@@ -416,8 +429,8 @@ def test_xgboost_trees_in_text() -> None:
     trees = it["trees_used"]
     assert (min(trees), max(trees), np.median(trees)) == (2, 121, 16)
     assert sum(t <= 3 for t in trees) == 5
-    assert "median 16 trees after early stopping, 2--3 in five seeds" in SUPP_TEXT  # archived pipeline, in S
-    assert "in the 15 seeds of the paper early stopping keeps 2 to 121 trees" in SUPP_TEXT
+    assert "early stopping keeps 2 to 121 trees (median 16, 2--3 in five seeds" in SUPP_TEXT  # archived pipeline, in S
+    assert "In the 15 seeds of the paper, early stopping keeps 2 to 121 trees" in SUPP_TEXT
 
 
 def test_cluster_periods_in_text() -> None:
@@ -459,10 +472,9 @@ def test_auc_correlations_in_text() -> None:
     assert Printed(0.030, 3).matches(val["hm_mde_paired_rho_0.90"]) and Printed(0.048, 3).matches(
         val["hm_mde_paired_rho_0.75"]
     )
-    text = MAIN_TEXT
     supp = SUPP_TEXT
     for claim in (  # per-pair values in S; M keeps the range and the comparison
-        "0.78 for Random Forest and \\texttt{LSTM+QNN}, 0.86",
+        "0.78 for random forest and \\texttt{LSTM+QNN}, 0.86 for random forest and the LSTM",
         "0.91 for the two tree ensembles",
         "gives 0.045 and 0.036",
         "empirical MDEs of 0.046 and 0.035",
@@ -470,11 +482,11 @@ def test_auc_correlations_in_text() -> None:
     ):
         assert claim in supp, claim
     for claim in (
-        "On the 516 validation rows of the precipitation benchmark (36.6\\,\\% wet)",
-        "a standard error of about 0.025",
-        "two configurations is 0.030--0.048 AUC",
+        # moved to S3.2 on 2026-12-08 (word limit)
+        "on its 516 rows (36.6\\,\\% wet), a single model's AUC has a standard error of about 0.025",
+        "two configurations would need to differ by about 0.030--0.048 AUC to be told apart",
     ):
-        assert claim in text, claim
+        assert claim in supp, claim
 
 
 # ------------------------------------------------------------------ Section 2 and Table 13: the monthly panels
@@ -502,14 +514,13 @@ def test_first_panel_reproduces_partition_and_labels() -> None:
     assert panel["n"] == [2332, 516, 529]  # archived panel; the causal panel of the refit has 533 test windows
     text = MAIN_TEXT
     assert (
-        "training spans 1938--1996 (2{,}332 cases), validation spans 1997--2007 (516 cases), and the test set "
-        "spans 2008--2026 (533 cases," in text
+        "training 1938--1996 (2{,}332 cases), validation 1997--2007 (516 cases) and test 2008--2026 (533 cases," in text
     )
     assert "$P_{60}=\\qty{29.9}{\\milli\\meter}$" in text
     assert Printed(29.9, 1).matches(panel["p60"])
     assert Printed(40.6, 1).matches(100 * panel["prevalence"])
     assert Printed(40.7, 1).matches(100 * A3["n_pos"] / A3["n_test"])
-    assert "(533 cases, of which 40.7\\,\\% are wet)" in text
+    assert "(533 cases, 40.7\\,\\% wet)" in text
     a_b = A3["stations"]["Alicante"]["n"] + A3["stations"]["Barcelona"]["n"]
     assert Printed(82.7, 1).matches(100 * a_b / A3["n_test"]) and "82.7\\,\\% of the test cases" in text
 

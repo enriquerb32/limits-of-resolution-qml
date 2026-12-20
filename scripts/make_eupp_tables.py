@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Rows of the supplement tables of the EUPPBench case study, from results/local_exp80_eupp_analysis.json (no statistic
-is recomputed). Prints them; tests/manuscript/test_eupp.py checks that paper/supp.tex holds exactly these rows."""
+"""Rows of the EUPPBench tables, from results/local_exp80_eupp_analysis.json (no statistic is recomputed): the
+sensitivity table tab:eupp_sens and the other tables of the supplement. Prints them;
+tests/manuscript/test_eupp.py checks that paper/supp.tex holds exactly these rows."""
 import json
 from pathlib import Path
 
@@ -20,9 +21,17 @@ def diff(m, ci='ci'):
 
 
 def letter(c):
-    """R: resolved after Holm; (R): before Holm only; ^n: not equivalent within the margin."""
-    v = SHORT.get(c['verdict']) or ('R' if c['resolved_after_holm'] else '(R)')
-    return v if c['equivalent'] else v + '$^{n}$'
+    """The verdict before Holm, with the three labels of Box 1 (R, MD, --). The correction is read from the
+    Holm-adjusted p-value printed beside it; equivalence is stated in the captions (not_equivalent)."""
+    return SHORT.get(c['verdict'], 'R')
+
+
+def not_equivalent(r):
+    """Contrasts that are not equivalent within the margin: (variant, contrast) in tab:eupp_sens and the names of
+    tab:eupp_secondary, as the captions state them."""
+    sens = [(i, f) for i, v in enumerate(_variants(r)) for f in LABEL if not v[f]['equivalent']]
+    sec = [name for name, c in _secondary_rows(r) if not c['equivalent']]
+    return sens, sec
 
 
 def methods(r):
@@ -40,28 +49,34 @@ def details(r):
     return out
 
 
+def _variants(r):
+    """Columns of tab:eupp_sens: planned, mean score, share score, daily, 2-week and 4-week clusters, full year."""
+    return [r['family'], r['score_sensitivity']['mean'], r['score_sensitivity']['share'],
+            *(r['cluster_sensitivity'][k] for k in ('days', '2 weeks', '4 weeks')), r['full_year']]
+
+
 def sensitivity(r):
-    variants = [r['family'], r['score_sensitivity']['mean'], r['score_sensitivity']['share'],
-                *(r['cluster_sensitivity'][k] for k in ('days', '2 weeks', '4 weeks')), r['full_year']]
-    return [f'{LABEL[f]} & ' + ' & '.join(f"{letter(v[f])} {pval(v[f]['p_holm_joint'])}" for v in variants) + END for f in LABEL]
+    return [f'{LABEL[f]} & ' + ' & '.join(f"{letter(v[f])} {pval(v[f]['p_holm_joint'])}" for v in _variants(r)) + END
+            for f in LABEL]
+
+
+def _secondary_rows(r):
+    rows = [(k.replace('-', ' $-$ ', 1), c) for k, c in r['secondary'].items()]
+    rows += [('AR-EMOS $-$ EMOS, own cases', r['ar_emos']['own cases']), ('AR-EMOS $-$ EMOS, gaps filled', r['ar_emos']['filled with RAW-LR'])]
+    return rows
 
 
 def secondary(r):
-    rows = [(k.replace('-', ' $-$ ', 1), c) for k, c in r['secondary'].items()]
-    rows += [('AR-EMOS $-$ EMOS, own cases', r['ar_emos']['own cases']), ('AR-EMOS $-$ EMOS, gaps filled', r['ar_emos']['filled with RAW-LR'])]
-    out = []
-    for name, c in rows:
-        v = SHORT.get(c['verdict'], 'R') + ('' if c['equivalent'] else '$^{n}$')
-        out.append(f"{name} & {diff(c['pooled'])} & {diff(c['within'])} & {v}{END}")
-    return out
+    return [f"{name} & {diff(c['pooled'])} & {diff(c['within'])} & {letter(c)}{END}" for name, c in _secondary_rows(r)]
 
 
-def brier(r):
-    return [f"{LABEL[f]} & {diff(b)} & {pval(b['p'])}{END}" for f, b in r['brier'].items()]
+def brier_cells(r):
+    """Last column of tab:eupp (main text; moved there from a supplement table on 2026-12-13): Brier difference and
+    its unadjusted CR2 interval, per contrast, the estimate above its interval (macro \\twoline of main.tex)."""
+    return {f: f"\\twoline{{${b['delta']:+.4f}$}}{{$[{b['ci'][0]:+.4f},{b['ci'][1]:+.4f}]$}}" for f, b in r['brier'].items()}
 
 
-BLOCKS = {'tab:eupp_methods': methods, 'tab:eupp_details': details, 'tab:eupp_sens': sensitivity, 'tab:eupp_secondary': secondary,
-          'tab:eupp_brier': brier}
+BLOCKS = {'tab:eupp_methods': methods, 'tab:eupp_details': details, 'tab:eupp_sens': sensitivity, 'tab:eupp_secondary': secondary}
 
 
 def blocks():
@@ -73,3 +88,6 @@ if __name__ == '__main__':
     for label, rows in blocks().items():
         print(f'% {label}')
         print('\n'.join(rows))
+    print('% tab:eupp, Brier column')
+    for f, cell in brier_cells(json.loads(SRC.read_text(encoding='utf-8'))).items():
+        print(f'{LABEL[f]}: {cell}')

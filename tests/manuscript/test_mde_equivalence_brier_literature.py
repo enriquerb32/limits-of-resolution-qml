@@ -64,12 +64,14 @@ def test_mde_ci_and_tost_in_text() -> None:
     assert (round(min(boot), 2), round(max(boot), 2)) == (0.45, 1.44)
     pw = m["RF-LSTM_QNN"]["power_at_mde_if_se_at_chi2_bounds"]
     assert (round(pw[0], 2), round(pw[1], 2)) == (0.44, 0.96)
+    # 2026-12-12: the main text keeps the factor of about two; the power at the bounds is in S only
+    in_text(MAIN_TEXT, "by a factor of about two (0.74--1.52 times the point estimate")
     in_text(
-        MAIN_TEXT,
-        "the power at the reported MDE would be 0.44 and 0.96",
-        "spans from $0.74\\times$ to $1.52\\times$ its point estimate",
+        SUPP_TEXT,
+        "0.74--1.52 times the point MDE",
+        "0.45--1.44 times the point MDE",
+        "at the reported MDE would be 0.44 or 0.96",
     )
-    in_text(SUPP_TEXT, "0.74--1.52 times the point MDE", "0.45--1.44 times the point MDE", "would be 0.44 or 0.96")
     qnn = [v for k, v in E57["tost"].items() if k.endswith("LSTM_QNN")]
     assert (round(min(v["p_tost"] for v in qnn), 2), round(max(v["p_tost"] for v in qnn), 2)) == (0.11, 0.39)
     assert (round(min(v["smallest_margin"] for v in qnn), 3), round(max(v["smallest_margin"] for v in qnn), 3)) == (
@@ -100,10 +102,12 @@ def test_moved_tables_and_summary() -> None:
     assert not any("Exploratory" in s for s in status.values())
     assert status["Training the quantum circuit weights improves skill"] == "Not resolved"
     assert status["The quantum circuit contributes skill beyond classical interface controls"] == "Not claimed"
-    assert status["Random Forest above LSTM+QNN"] == "Metric-dependent (not resolved)"
+    assert status["Random forest above LSTM+QNN"] == "Metric-dependent (not resolved)"
+    # 2026-12-13 (Cassuto pass): the trained-models caveat is stated where it is defined (Sec. 3.3) and in the
+    # captions, no longer repeated in Sec. 6.2
     in_text(
         MAIN_TEXT,
-        "our verdicts are statements about these models as trained",
+        "Verdicts on the models as trained",
         "just below the 0.78--0.91 measured on the precipitation benchmark",
     )
     # the full protocol and the plan template live in the repository, cited from Table 1 and the supplement
@@ -193,7 +197,11 @@ def test_interface_holm() -> None:
         ps = sorted(v[metric]["p_cr2"] for v in inter.values())
         assert all(p >= 0.05 / (8 - i) for i, p in enumerate(ps[:1])), metric  # the first Holm step fails
         assert not any(v[metric]["resolved_holm"] for v in inter.values()), metric
-    in_text(MAIN_TEXT, "Neither difference survives the Holm correction")
+    in_text(
+        MAIN_TEXT,
+        "neither survives the Holm correction",
+        "The MDEs of these comparisons are 0.010--0.019 AUC pooled and 0.016--0.032 within stations",
+    )
     in_text(SUPP_TEXT, "none passes on either metric")
 
 
@@ -268,10 +276,11 @@ def test_literature_table() -> None:
         assert c["checked_against"].startswith("published") == (marks[key] == "P"), key
     in_text(
         MAIN_TEXT,
-        "Both choices narrow the intervals, favoring a claim of similarity judged by its margin, though a higher "
-        "correlation would narrow them further",
-        "four of the five studies report per-model uncertainties",
-        "and $\\pm0.020$ to $\\pm0.046$ in the worst case of rounding",
+        "Both choices narrow the intervals compared with a lower correlation or a single test set, which favors a "
+        "claim of similarity judged by its margin",
+        "correlations measured on the precipitation benchmark would narrow them further",
+        "Four of the five studies report per-model uncertainties",
+        "In the worst case of rounding of AUCs printed with two decimals, they are $\\pm0.020$ to $\\pm0.046$",
     )
     w = next(c for c in e60["contrasts"] if c["key"] == "wu2021_tth")
     w_one = w["se_0.75"] * (w["n_sets"] ** 0.5)
@@ -285,11 +294,13 @@ def test_literature_table() -> None:
     )
     in_text(
         MAIN_TEXT,
-        "margins of $\\pm0.010$ to $\\pm0.040$ AUC ($\\pm0.015$ to $\\pm0.046$ with a correlation of 0.5",
+        "margins of $\\pm0.010$ to $\\pm0.040$ AUC. With a correlation of 0.5, the margins are $\\pm0.015$ "
+        "to $\\pm0.046$",
         "In two of them the interval excludes zero in favor of the classical model at a correlation of 0.75",
         "we screened 18 QML studies",
-        "Of the 14 binary-classification studies, 5 (four of them in particle physics)",
-        "the smallest margins compatible with equivalence would be about $\\pm0.010$ to $\\pm0.040$ AUC",
+        "Of the 14 binary-classification studies, 5 print a held-out test size and a quantum and a "
+        "classical test AUC for the same setting. Four of the five are in particle physics",
+        "would need equivalence margins of about $\\pm0.010$ to $\\pm0.040$ AUC, and no study states one",
         "none of the eight comparisons reports an interval",
     )
     assert "6 of 8" not in MAIN_TEXT and "none reports it" not in MAIN_TEXT
@@ -329,8 +340,13 @@ def test_cancellation_simulation_claims() -> None:
     assert e62["FROZEN_RANDOM-LSTM_QNN"]["resolved_floor"] and e62["RF-QTL_FIXED"]["resolved_floor"]
     in_text(
         MAIN_TEXT,
-        "with a cluster/iid ratio of 0.72 or less, it covers at only 0.78--0.90",
-        "not a validated replacement: a low ratio can be legitimate",
+        "CR2 undercovers when its standard error is small by chance (0.78--0.90 in simulated test sets with a "
+        "cluster/iid ratio of 0.72 or less)",
+        # 2026-12-14 review: the DeLong floor left the main text, which names the sign-flip test as the check instead
+        "The warning threshold is the 5th percentile of the ratio simulated on the design with independent cases: "
+        "here 0.71",
+        "A sign-flip test on the yearly totals, which estimates no variance, therefore serves as a check$^\\dagger$",
+        "not a decision rule or a validated replacement. A low ratio can be legitimate",
     )
     in_text(
         SUPP_TEXT,
@@ -350,12 +366,16 @@ def test_cancellation_simulation_claims() -> None:
 def test_protocol_as_main_contribution() -> None:
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     assert (
-        "From stored predictions, labels, cluster identifiers and training seeds, \\texttt{benchres} computes"
-        in abstract
+        "From stored predictions, labels and clusters, \\texttt{benchres} computes small-sample cluster-robust (CR2) "
+        "intervals" in abstract
+    )
+    # calibrate_design simulates AUC only, so the abstract says "its AUC intervals"
+    assert (
+        "difference. Before any model is trained, it checks the coverage of its AUC intervals by simulating "
+        "the study's test design under assumed forms of dependence" in abstract
     )
     in_text(
         MAIN_TEXT,
-        "The software needs only test predictions, labels, cluster identifiers and training seeds",
         "applies to any metric that is, to first order, an average of per-case contributions",
     )
     for label in ("tab:controls", "fig:architecture", "tab:literature"):  # in S

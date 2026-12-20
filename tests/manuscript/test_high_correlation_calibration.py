@@ -65,5 +65,6 @@ def test_claims() -> None:
     se_ind = [x["mean_se_cr2"]["pooled"] for x in ind]
     assert (round(min(se_ind), 4), round(max(se_ind), 3)) == (0.0035, 0.012)
     assert "until their paired standard error is 0.0035--0.012 with independent years" in SUPP_TEXT
-    assert "so does the exception of AR(1) years with year$\\times$station effects" in MAIN_TEXT  # tab:hc_cal, AR(1)
+    # 2026-12-16 review: the robustness to correlated scorers is stated in S only
+    assert "The exception is the same as before: with AR(1) years and year$\\times$station effects" in SUPP_TEXT
     in_text(SUPP_TEXT, "0.898--0.912")

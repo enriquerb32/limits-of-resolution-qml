@@ -1,0 +1,318 @@
+{
+  "note": "Not in the deposited record (audit/prediction_external_v2.txt); added after the analysis, so it is secondary. The\nprimary CR2 interval covered the true difference at 0.90 in the main external contrasts. This asks whether the two\nother small-sample procedures of the calibration simulations (supplement, primary calibration table) do better on the\nsame test sets.\n\nIt replays the 2,000 small test sets per scenario of exp65 --step score exactly, as exp86 does: same deposited\npredictions (hash checked against the truth file), same generator seed (3002), same draws in the same order. For every\ntest set it scores, for each contrast:\n  * CR2 with t(nu_BM)        - the primary procedure; its coverage must equal the archived score file (checked);\n  * delete-one-cell jackknife with t(K-1) (benchres.jackknife_delta);\n  * studentized wild cluster bootstrap with Webb weights and CR1 studentization, null imposed, 999 draws, interval\n    delta +/- q * SE_CR1 with q the 95 % quantile of |t*| (as exp48_primary_calibration.py).\nThe Webb weights come from a separate generator (seed 87), so the test-set draws are those of exp65 and exp86.\nA jackknife that would leave a single class when one cell is deleted is counted, not scored.\n\n  python code/local_experiments/exp87_external_jackknife_wild.py   (writes results/local_exp87_external_jackknife_wild.json)",
+  "draws": 2000,
+  "small_k": 19,
+  "n_wild": 999,
+  "scenarios": {
+    "S0": {
+      "s_u": 0.0,
+      "contrasts": {
+        "C1": {
+          "true_difference": 0.013927355418768328,
+          "declared": true,
+          "jackknife_single_class": 0,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.958,
+            "resolved": 0.137,
+            "wrong_sign": 0.001
+          },
+          "jackknife_t": {
+            "n": 2000,
+            "coverage": 0.969,
+            "resolved": 0.1155,
+            "wrong_sign": 0.0005
+          },
+          "wild_webb": {
+            "n": 2000,
+            "coverage": 0.946,
+            "resolved": 0.164,
+            "wrong_sign": 0.002
+          }
+        },
+        "C2": {
+          "true_difference": 0.01247348160624051,
+          "declared": true,
+          "jackknife_single_class": 0,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.9015,
+            "resolved": 0.1815,
+            "wrong_sign": 0.0
+          },
+          "jackknife_t": {
+            "n": 2000,
+            "coverage": 0.9045,
+            "resolved": 0.138,
+            "wrong_sign": 0.0
+          },
+          "wild_webb": {
+            "n": 2000,
+            "coverage": 0.8845,
+            "resolved": 0.229,
+            "wrong_sign": 0.0
+          }
+        },
+        "C3": {
+          "true_difference": -0.0021517076900885446,
+          "declared": true,
+          "jackknife_single_class": 0,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.963,
+            "resolved": 0.0405,
+            "wrong_sign": 0.0055
+          },
+          "jackknife_t": {
+            "n": 2000,
+            "coverage": 0.974,
+            "resolved": 0.031,
+            "wrong_sign": 0.003
+          },
+          "wild_webb": {
+            "n": 2000,
+            "coverage": 0.9545,
+            "resolved": 0.0545,
+            "wrong_sign": 0.0085
+          }
+        },
+        "C0": {
+          "true_difference": -0.0036042446098362158,
+          "declared": false,
+          "jackknife_single_class": 0,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.9645,
+            "resolved": 0.058,
+            "wrong_sign": 0.0015
+          },
+          "jackknife_t": {
+            "n": 2000,
+            "coverage": 0.9645,
+            "resolved": 0.0475,
+            "wrong_sign": 0.0015
+          },
+          "wild_webb": {
+            "n": 2000,
+            "coverage": 0.956,
+            "resolved": 0.0715,
+            "wrong_sign": 0.0025
+          }
+        }
+      }
+    },
+    "S1": {
+      "s_u": 0.625,
+      "contrasts": {
+        "C1": {
+          "true_difference": 0.015428794147778313,
+          "declared": true,
+          "jackknife_single_class": 0,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.946,
+            "resolved": 0.095,
+            "wrong_sign": 0.003
+          },
+          "jackknife_t": {
+            "n": 2000,
+            "coverage": 0.955,
+            "resolved": 0.072,
+            "wrong_sign": 0.003
+          },
+          "wild_webb": {
+            "n": 2000,
+            "coverage": 0.938,
+            "resolved": 0.1135,
+            "wrong_sign": 0.004
+          }
+        },
+        "C2": {
+          "true_difference": 0.003684460319353433,
+          "declared": true,
+          "jackknife_single_class": 0,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.9755,
+            "resolved": 0.0415,
+            "wrong_sign": 0.004
+          },
+          "jackknife_t": {
+            "n": 2000,
+            "coverage": 0.9795,
+            "resolved": 0.0325,
+            "wrong_sign": 0.0035
+          },
+          "wild_webb": {
+            "n": 2000,
+            "coverage": 0.9585,
+            "resolved": 0.052,
+            "wrong_sign": 0.006
+          }
+        },
+        "C3": {
+          "true_difference": 0.0023325623258476647,
+          "declared": true,
+          "jackknife_single_class": 0,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.963,
+            "resolved": 0.049,
+            "wrong_sign": 0.012
+          },
+          "jackknife_t": {
+            "n": 2000,
+            "coverage": 0.9725,
+            "resolved": 0.0365,
+            "wrong_sign": 0.0085
+          },
+          "wild_webb": {
+            "n": 2000,
+            "coverage": 0.95,
+            "resolved": 0.061,
+            "wrong_sign": 0.0135
+          }
+        },
+        "C0": {
+          "true_difference": 0.007119233992903262,
+          "declared": false,
+          "jackknife_single_class": 0,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.937,
+            "resolved": 0.0725,
+            "wrong_sign": 0.006
+          },
+          "jackknife_t": {
+            "n": 2000,
+            "coverage": 0.947,
+            "resolved": 0.053,
+            "wrong_sign": 0.004
+          },
+          "wild_webb": {
+            "n": 2000,
+            "coverage": 0.93,
+            "resolved": 0.085,
+            "wrong_sign": 0.0065
+          }
+        }
+      }
+    },
+    "S2": {
+      "s_u": 1.25,
+      "contrasts": {
+        "C1": {
+          "true_difference": -0.039326662153725156,
+          "declared": true,
+          "jackknife_single_class": 0,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.902,
+            "resolved": 0.1255,
+            "wrong_sign": 0.0065
+          },
+          "jackknife_t": {
+            "n": 2000,
+            "coverage": 0.923,
+            "resolved": 0.0955,
+            "wrong_sign": 0.0055
+          },
+          "wild_webb": {
+            "n": 2000,
+            "coverage": 0.88,
+            "resolved": 0.1545,
+            "wrong_sign": 0.0095
+          }
+        },
+        "C2": {
+          "true_difference": -0.0013902691401892486,
+          "declared": true,
+          "jackknife_single_class": 0,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.9685,
+            "resolved": 0.0285,
+            "wrong_sign": 0.0185
+          },
+          "jackknife_t": {
+            "n": 2000,
+            "coverage": 0.978,
+            "resolved": 0.02,
+            "wrong_sign": 0.012
+          },
+          "wild_webb": {
+            "n": 2000,
+            "coverage": 0.953,
+            "resolved": 0.044,
+            "wrong_sign": 0.03
+          }
+        },
+        "C3": {
+          "true_difference": 0.024245327908339,
+          "declared": true,
+          "jackknife_single_class": 0,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.941,
+            "resolved": 0.1095,
+            "wrong_sign": 0.002
+          },
+          "jackknife_t": {
+            "n": 2000,
+            "coverage": 0.9515,
+            "resolved": 0.082,
+            "wrong_sign": 0.0015
+          },
+          "wild_webb": {
+            "n": 2000,
+            "coverage": 0.9175,
+            "resolved": 0.1375,
+            "wrong_sign": 0.003
+          }
+        },
+        "C0": {
+          "true_difference": -0.028586878808305904,
+          "declared": false,
+          "jackknife_single_class": 0,
+          "cr2_t": {
+            "n": 2000,
+            "coverage": 0.8835,
+            "resolved": 0.08,
+            "wrong_sign": 0.021
+          },
+          "jackknife_t": {
+            "n": 2000,
+            "coverage": 0.899,
+            "resolved": 0.051,
+            "wrong_sign": 0.0155
+          },
+          "wild_webb": {
+            "n": 2000,
+            "coverage": 0.866,
+            "resolved": 0.0935,
+            "wrong_sign": 0.022
+          }
+        }
+      }
+    }
+  },
+  "summary_declared": {
+    "cr2_t": {
+      "coverage_min": 0.9015,
+      "coverage_max": 0.9755,
+      "wrong_sign_max": 0.0185
+    },
+    "jackknife_t": {
+      "coverage_min": 0.9045,
+      "coverage_max": 0.9795,
+      "wrong_sign_max": 0.012
+    },
+    "wild_webb": {
+      "coverage_min": 0.88,
+      "coverage_max": 0.9585,
+      "wrong_sign_max": 0.03
+    }
+  },
+  "replay_matches_archived_cr2": true,
+  "minutes": 3.822762405872345
+}

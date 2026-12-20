@@ -17,13 +17,16 @@ resampled row, ``O(k n log n)``, with bit-identical results.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
+from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.stats import t as student_t
 
+from benchres._io import dump_json
 from benchres._validation import as_clusters, as_labels, as_paired, as_score_matrix, check_open_unit
 from benchres.auc import _rank_auc_unchecked, delong_components
 
@@ -240,6 +243,15 @@ class ClusterRobustResult:
         """Two-sided p-value of the CR2 t statistic with ``df`` degrees of freedom."""
         return float(2.0 * student_t.sf(abs(self.delta) / self.se_cr2, self.df))
 
+    def to_dict(self, level: float = 0.95) -> dict[str, Any]:
+        """Fields plus the CR2 interval at ``level``, its p-value and whether it excludes zero (``resolved``)."""
+        lo, hi = self.ci(level)
+        return {**asdict(self), "level": level, "ci": [lo, hi], "p_value": self.p_value, "resolved": lo > 0 or hi < 0}
+
+    def to_json(self, path: str | os.PathLike[str] | None = None, level: float = 0.95) -> str:
+        """:meth:`to_dict` as JSON; also written to ``path`` if given."""
+        return dump_json(self.to_dict(level), path)
+
 
 def _cluster_robust(
     delta: float, psi: NDArray[np.float64], groups: NDArray[np.generic], se_iid: float
@@ -354,8 +366,26 @@ def cluster_robust_brier_delta(
     if np.min(mat_a) < 0 or np.max(mat_a) > 1 or np.min(mat_b) < 0 or np.max(mat_b) > 1:
         raise ValueError("Brier inference needs probabilities in [0, 1]")
     yf = labels.astype(np.float64)
-    d = ((mat_a - yf) ** 2).mean(axis=0) - ((mat_b - yf) ** 2).mean(axis=0)
-    n = labels.size
+    return cluster_robust_loss_delta((mat_a - yf) ** 2, (mat_b - yf) ** 2, groups)
+
+
+def cluster_robust_loss_delta(loss_a: ArrayLike, loss_b: ArrayLike, clusters: ArrayLike) -> ClusterRobustResult:
+    """CR1 and CR2 (Bell-McCaffrey) inference for the difference of seed-mean losses, ``A - B``.
+
+    ``loss_a`` and ``loss_b`` hold per-case losses, one row per seed (a 1-D vector is a single run), for any metric
+    that is a mean of per-case losses: squared error (the Brier score for probabilities), log-loss, absolute error.
+    The influence values are the centred per-case loss differences divided by ``N``, so the CR2 adjustment of a mean
+    is exact. Negative ``delta``: ``A`` has the lower loss.
+    """
+    la = np.atleast_2d(np.asarray(loss_a, dtype=np.float64))
+    lb = np.atleast_2d(np.asarray(loss_b, dtype=np.float64))
+    if la.ndim != 2 or lb.ndim != 2 or la.shape[1] != lb.shape[1]:
+        raise ValueError(f"loss_a and loss_b must have the same number of cases, got {la.shape} and {lb.shape}")
+    if not (np.all(np.isfinite(la)) and np.all(np.isfinite(lb))):
+        raise ValueError("losses must be finite")
+    n = la.shape[1]
+    groups = as_clusters(clusters, n)
+    d = la.mean(axis=0) - lb.mean(axis=0)
     delta = float(d.mean())
     psi = (d - delta) / n
     return _cluster_robust(delta, psi, groups, float(np.sqrt((psi**2).sum() * n / (n - 1))))

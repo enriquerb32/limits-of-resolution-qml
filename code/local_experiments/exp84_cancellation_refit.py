@@ -2,7 +2,7 @@
 """
 exp84_cancellation_refit.py - within/cross-station decomposition of the year-cluster variance on the refit
 ========================================================================================================
-Not in the plan; added after the results, in review. The construction of exp37_cancellation.py (archived pipeline,
+Not in the plan; added after the results. The construction of exp37_cancellation.py (archived pipeline,
 pooled AUC only; Table A5) applied to the refit predictions (results/refit_v3/, 533 test rows) and also to the
 within-station AUC. No retraining: it reads the stored test probabilities and results/refit_v3/test_rows.csv.
 

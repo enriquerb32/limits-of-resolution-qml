@@ -20,3 +20,55 @@ D1. Reading of the last clause of section 8 (decided on 2026-12-01, AFTER the re
     F5  resolved (0.001)                 2 weeks 0.009, 4 weeks 0.034, resolved              -> resolved, robust
   Script: code/local_experiments/exp81_eupp_classification.py, which reads results/local_exp80_eupp_analysis.json only.
   Not affected: the label 'score-dependent' of section 3, which exp80 gives to F1, F2, F3 and F4.
+  Revised on 2026-12-02 (commit b26d33b, AFTER the results; the author's decision, confirmed on 2026-12-16): the
+  verdicts follow the plan's own reading (section 5, as exp80 implements it: verdicts before Holm, resolved
+  differences only). By that reading no contrast is exploratory, and F1, F4 and F5 are confirmatory. The stricter
+  reading above is reported as a sensitivity, in the four-week column of the sensitivity table: by it F1, F2 and F4
+  would be exploratory, and only F5 is robust. No estimate, interval, p-value or verdict of exp80 changes.
+
+Added analysis (not in the plan; 2026-12-08, AFTER the results of exp80 were seen).
+  Dependence between weeks: lag-1 and lag-2 autocorrelation of the weekly sums of the per-case contributions to the
+  CR2 variance, and coverage of CR2 with clusters of 1, 2 and 4 weeks in the simulated design with AR(1) weeks at the
+  estimated autocorrelation (0.11), 0.2 and 0.4. Reads results/eupp/cases.csv.gz; exp80 is not rerun.
+  Script: code/local_experiments/exp90_eupp_week_dependence.py; output results/local_exp90_eupp_week_dependence.json.
+  Effect: none on estimates, intervals or verdicts; reported in the supplement (tab:eupp_weeks) and section 5.
+
+Added analysis (not in the plan; 2026-12-13, AFTER the results of exp80 were seen; asked by a meteorology review).
+  Shape of the 51 values and each method's own distribution. Part 1 reads the forecasts only: EMOS, DRN and AR-EMOS
+  hold quantiles of a normal distribution at fixed levels (1 %, ..., 99 % for EMOS; k/52 for DRN and AR-EMOS), so
+  the primary score orders their cases exactly as their own predictive distributions do and gives the same AUC. Part
+  2 reads the labels saved by the single run (results/eupp/cases.csv.gz) and scores each method of the family by its
+  own distribution (primary score for EMOS and DRN, share of the 51 values for MBM, ANET and RAW-LR); as a check, the
+  primary score reproduces the planned Holm-adjusted p-values. exp80 is not rerun.
+    F1  resolved after Holm (as planned)           F2  resolved after Holm (planned: metric-dependent)
+    F3  metric-dependent (as planned)              F4  not resolved (planned: resolved)
+    F5  resolved before Holm only, Holm p 0.125 (planned: resolved)
+  Every change goes against the method scored by the share, which ties about half of its cases at zero.
+  Script: code/local_experiments/exp99_eupp_quantile_shape.py; output results/local_exp99_eupp_quantile_shape.json.
+  Effect: none on the planned estimates, intervals or verdicts; the variant is reported in the supplement (app:eupp)
+  and is not added to the sensitivity table (tab:eupp_sens), whose variants score both methods of a contrast alike.
+
+Added analysis (not in the plan; 2026-12-13, AFTER the results of exp80 and of exp99 were seen; second review round).
+  The own-distribution variant of exp99 with the members of MBM, ANET and RAW-LR interpolated into a continuous
+  distribution (sorted values at positions k/52, joined linearly, normal-shaped tails), so that no case ties; EMOS and
+  DRN keep the primary score. Reading written into the script before the run: if F4 and F5 recover their planned
+  verdicts, the changes of the exp99 variant come from the ties.
+    F1  resolved before Holm only, Holm p 0.068 (planned: resolved)
+    F2  resolved before Holm only, Holm p 0.088 (planned: metric-dependent)
+    F3  metric-dependent (as planned)
+    F4  resolved after Holm, Holm p 0.029 (as planned)
+    F5  resolved after Holm, Holm p 0.002 (as planned)
+  Reading: ties. The share score is exactly 0 in 64-74 % of the cases without frost and 0.5-2.0 % of those with frost
+  (MBM, ANET, RAW-LR), so 0.3-1.5 % of the positive-negative pairs tie at zero.
+  Script: code/local_experiments/exp100_eupp_interpolated_members.py; output
+  results/local_exp100_eupp_interpolated_members.json.
+  Effect: none on the planned estimates, intervals or verdicts; reported in the supplement (app:eupp) and in one
+  sentence of section 5, not added to the sensitivity table (tab:eupp_sens).
+
+Added analysis (not in the plan; 2026-12-16, AFTER the results of exp80 were seen; asked by a review).
+  Holm on the joint DeLong p-values (max of the pooled and within-station DeLong p-values when the two estimates have
+  the same sign, 1 otherwise), computed from results/local_exp80_eupp_analysis.json; exp80 is not rerun. Largest
+  Holm-adjusted value 0.0029 (F2): DeLong resolves all five contrasts after Holm too, so the drop from five to three
+  comes from the within-station metric, not from Holm. Check: tests/manuscript/test_eupp.py.
+  Effect: none on estimates, intervals or verdicts; reported in the caption of tab:eupp, the conclusions and the
+  supplement's table of deviations.

@@ -57,6 +57,22 @@ C = [  # id, location, description, file, json path, expected, tolerance
  ('V-45', 'tab:panel2', 'panel 2 climatology AUC', 'local_exp32_panel2_med2v2.json', 'pooled/climatology_auc', 0.716, 0.0006),
  ('V-46', 'tab:panel2', 'panel 2 LSTM - QNN', 'local_exp32_panel2_med2v2.json', 'pooled/pairs/PureLSTM-LSTM_QNN/delta', 0.0110, 0.00006),
  ('V-47', 'fig:resolution', 'resolution curve full MDE RF-QNN means', 'local_exp43_v2_tables.json', 'resolution_curve/19/mean_RF_QNN', 0.032, 0.0006),
+ # refit, paired noise budget (exp89; not in the plan, added after the results): M sec:budget, S tab:budget (b)
+ ('V-48', 'sec:budget', 'seed share, one run, pooled, RF-QNN (lowest)', 'local_exp89_noise_budget_paired.json', 'range_pooled_share_1/0', 0.57, 0.005),
+ ('V-49', 'sec:budget', 'seed share, one run, pooled, RF-XGB (highest below Full Fourier-4)', 'local_exp89_noise_budget_paired.json', 'paired/RF-XGB/pooled/share_1', 0.96, 0.005),
+ ('V-50', 'sec:budget', 'seed share, 15 seeds, pooled, RF-QNN (lowest)', 'local_exp89_noise_budget_paired.json', 'range_pooled_share_S/0', 0.08, 0.005),
+ ('V-51', 'sec:budget', 'seed share, 15 seeds, pooled, RF-XGB (highest below Full Fourier-4)', 'local_exp89_noise_budget_paired.json', 'paired/RF-XGB/pooled/share_S', 0.60, 0.005),
+ ('V-52', 'sec:budget', 'Full Fourier-4: shared sampling error not detectable', 'local_exp89_noise_budget_paired.json', 'paired/FOURIER_FULL4-LSTM_QNN/pooled/v_shared', 0.0, 0),
+ ('V-53', 'sec:budget', 'seed share of one LSTM+QTL run, iid (highest single model)', 'local_exp89_noise_budget_paired.json', 'single_model/QTL_FIXED/iid/share_1', 0.272, 0.0005),
+ # calibration outside the simulated range (exp91; not in the plan): M sec:software, sec:limitations, S tab:primary_cal (b)
+ ('V-54', 'sec:limitations', 'CR2 coverage, 5 clusters, cluster effects, delta 0', 'local_exp91_extended_grid.json', 'rows/2/coverage_cr2', 0.951, 0.0005),
+ ('V-55', 'sec:limitations', 'CR2 coverage, prevalence 0.05, independent, delta 0 (lowest)', 'local_exp91_extended_grid.json', 'rows/8/coverage_cr2', 0.941, 0.0005),
+ ('V-56', 'S tab:primary_cal', 'DeLong coverage, clusters without positives, cluster effects (lowest)', 'local_exp91_extended_grid.json', 'rows/18/coverage_delong', 0.901, 0.0005),
+ # EUPPBench dependence between weeks (exp90; not in the plan): M sec:eupp, sec:limitations, S tab:eupp_weeks
+ ('V-57', 'sec:eupp', 'EUPPBench mean lag-1 autocorrelation of the weekly sums', 'local_exp90_eupp_week_dependence.json', 'autocorrelation/mean_r1', 0.11, 0.005),
+ ('V-58', 'sec:eupp', 'EUPPBench weekly CR2 coverage at the estimated phi, delta 0.01 (lowest)', 'local_exp90_eupp_week_dependence.json', 'calibration/rows/1/coverage/1', 0.938, 0.0005),
+ ('V-59', 'sec:eupp', 'EUPPBench weekly CR2 coverage at phi 0.4, delta 0.01 (lowest)', 'local_exp90_eupp_week_dependence.json', 'calibration/rows/5/coverage/1', 0.915, 0.0005),
+ ('V-60', 'sec:eupp', 'EUPPBench 4-week CR2 coverage at phi 0.4, delta 0 (highest)', 'local_exp90_eupp_week_dependence.json', 'calibration/rows/4/coverage/4', 0.942, 0.0005),
 ]
 rows, bad = [], 0
 for cid, loc, desc, f, path, exp, tol in C:

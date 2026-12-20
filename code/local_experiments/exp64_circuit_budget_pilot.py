@@ -2,7 +2,7 @@
 """
 exp64_circuit_budget_pilot.py - does the trained circuit recover its own teacher with a larger training budget?
 ================================================================================================================
-Review point: in the repeated positive control (exp50) the trained circuit stays below the 81-function tensor map in
+Motivation: in the repeated positive control (exp50) the trained circuit stays below the 81-function tensor map in
 all 10 configurations and far below the oracle, although the teacher has its own architecture and the planted signal
 is exactly representable. This pilot asks whether that is an optimisation limit, before the training protocol of the
 causal re-run is fixed. Interface mode of exp50 (heads receive the teacher angles q*), strong signal (oracle test

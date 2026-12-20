@@ -2,7 +2,7 @@
 """
 exp82_two_stations.py - refit v3: sensitivity of the declared families to the station mix (not in the plan)
 ============================================================================================================
-Requested in review after the results: the estimand of the first case study is the difference on new years with the
+Added after the results, outside the plan: the estimand of the first case study is the difference on new years with the
 observed mix of stations, in which Alicante and Barcelona supply 82.7 % of the 533 test cases and Valencia and San
 Javier contribute no test cases after 2011 and 2012. This script repeats the CR2 inference of
 exp68_refit_v3_analysis.py for the 14 contrasts of the three declared families on the 441 test cases of Alicante and

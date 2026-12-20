@@ -1,0 +1,276 @@
+{
+ "n_cases": 35935,
+ "tolerance": 0.001,
+ "methods": {
+  "EMOS": {
+   "cases": 35935,
+   "zero_spread_cases": 0,
+   "max_sd_z": 5.9283844370396725e-06,
+   "median_sd_z": 5.866681274420385e-06,
+   "same_shape_quantiles": true,
+   "corr_with_normal_quantiles": 0.9999999999999999,
+   "max_gap_normal_levels": {
+    "1..99 %": 8.818276187039231e-08,
+    "k/52": 0.14085178636603102
+   }
+  },
+  "MBM": {
+   "cases": 35935,
+   "zero_spread_cases": 0,
+   "max_sd_z": 0.638601352540641,
+   "median_sd_z": 0.15347154505452182,
+   "same_shape_quantiles": false,
+   "corr_with_normal_quantiles": 0.9995611821821085,
+   "max_gap_normal_levels": {
+    "1..99 %": 0.15979145075721535,
+    "k/52": 0.1806274693251786
+   }
+  },
+  "DRN": {
+   "cases": 35935,
+   "zero_spread_cases": 0,
+   "max_sd_z": 5.902419384005054e-06,
+   "median_sd_z": 5.8435916644006115e-06,
+   "same_shape_quantiles": true,
+   "corr_with_normal_quantiles": 0.9994143325688705,
+   "max_gap_normal_levels": {
+    "1..99 %": 0.1408517327155101,
+    "k/52": 7.102494681276994e-08
+   }
+  },
+  "ANET": {
+   "cases": 35935,
+   "zero_spread_cases": 0,
+   "max_sd_z": 0.37993485224130924,
+   "median_sd_z": 0.10902431399635253,
+   "same_shape_quantiles": false,
+   "corr_with_normal_quantiles": 0.9999519098291151,
+   "max_gap_normal_levels": {
+    "1..99 %": 0.06750112748826798,
+    "k/52": 0.07356180948431623
+   }
+  },
+  "ASRE": {
+   "cases": 35935,
+   "zero_spread_cases": 0,
+   "max_sd_z": 0.4261609150285978,
+   "median_sd_z": 0.11303885401462047,
+   "same_shape_quantiles": false,
+   "corr_with_normal_quantiles": 0.9999378630526632,
+   "max_gap_normal_levels": {
+    "1..99 %": 0.09101907245048046,
+    "k/52": 0.10169663514578708
+   }
+  },
+  "DVQR": {
+   "cases": 35935,
+   "zero_spread_cases": 0,
+   "max_sd_z": 0.2907427139732465,
+   "median_sd_z": 0.06089447137793075,
+   "same_shape_quantiles": false,
+   "corr_with_normal_quantiles": 0.9998275327962586,
+   "max_gap_normal_levels": {
+    "1..99 %": 0.08702790135759253,
+    "k/52": 0.15251295472861282
+   }
+  },
+  "RC": {
+   "cases": 35935,
+   "zero_spread_cases": 0,
+   "max_sd_z": 1.3380118369602663,
+   "median_sd_z": 0.2192616812543505,
+   "same_shape_quantiles": false,
+   "corr_with_normal_quantiles": 0.9427378974369466,
+   "max_gap_normal_levels": {
+    "1..99 %": 1.3751554140898437,
+    "k/52": 1.5160071450161703
+   }
+  },
+  "AR-EMOS": {
+   "cases": 33292,
+   "zero_spread_cases": 0,
+   "max_sd_z": 6.4493919269840034e-06,
+   "median_sd_z": 6.396287273320604e-06,
+   "same_shape_quantiles": true,
+   "corr_with_normal_quantiles": 0.9994143326742038,
+   "max_gap_normal_levels": {
+    "1..99 %": 0.14085173884354818,
+    "k/52": 1.1734190978607284e-07
+   }
+  },
+  "RAW": {
+   "cases": 35935,
+   "zero_spread_cases": 0,
+   "max_sd_z": 0.6386013305276789,
+   "median_sd_z": 0.1534714960086722,
+   "same_shape_quantiles": false,
+   "corr_with_normal_quantiles": 0.9995611821221008,
+   "max_gap_normal_levels": {
+    "1..99 %": 0.1597914351704932,
+    "k/52": 0.18062747137525648
+   }
+  },
+  "RAW-LR": {
+   "cases": 35935,
+   "zero_spread_cases": 0,
+   "max_sd_z": 0.6386013305276793,
+   "median_sd_z": 0.15347149600867196,
+   "same_shape_quantiles": false,
+   "corr_with_normal_quantiles": 0.9995611821221005,
+   "max_gap_normal_levels": {
+    "1..99 %": 0.1597914351704932,
+    "k/52": 0.18062747137526136
+   }
+  }
+ },
+ "own_distribution": {
+  "score_used": {
+   "EMOS": "primary",
+   "MBM": "share",
+   "DRN": "primary",
+   "ANET": "share",
+   "ASRE": "share",
+   "DVQR": "share",
+   "RC": "share",
+   "RAW": "share",
+   "RAW-LR": "share"
+  },
+  "family": {
+   "F1": {
+    "pair": "EMOS-RAW-LR",
+    "verdict": "resolved",
+    "sign": 1,
+    "p_holm_joint": 4.365331186155226e-09,
+    "resolved_after_holm": true,
+    "pooled": {
+     "delta": 0.014554772358493673,
+     "ci": [
+      0.0108757651382372,
+      0.018233779578750144
+     ],
+     "p": 4.861795472002451e-10,
+     "floored": false
+    },
+    "within": {
+     "delta": 0.01705890257814935,
+     "ci": [
+      0.012648412351899117,
+      0.02146939280439958
+     ],
+     "p": 8.730662372310452e-10,
+     "floored": false
+    },
+    "planned_verdict": "resolved",
+    "planned_resolved_after_holm": true
+   },
+   "F2": {
+    "pair": "MBM-EMOS",
+    "verdict": "resolved",
+    "sign": -1,
+    "p_holm_joint": 0.02302510083023109,
+    "resolved_after_holm": true,
+    "pooled": {
+     "delta": -0.0034688715178307072,
+     "ci": [
+      -0.005400305498928052,
+      -0.0015374375367333626
+     ],
+     "p": 0.0007638636151816307,
+     "floored": false
+    },
+    "within": {
+     "delta": -0.0031402699665759037,
+     "ci": [
+      -0.005319515853452599,
+      -0.000961024079699209
+     ],
+     "p": 0.005756275207557772,
+     "floored": false
+    },
+    "planned_verdict": "metric-dependent",
+    "planned_resolved_after_holm": false
+   },
+   "F3": {
+    "pair": "DRN-EMOS",
+    "verdict": "metric-dependent",
+    "sign": 0,
+    "p_holm_joint": 0.12510601922172274,
+    "resolved_after_holm": false,
+    "pooled": {
+     "delta": -0.00157766512193791,
+     "ci": [
+      -0.0023280260313701742,
+      -0.0008273042125056457
+     ],
+     "p": 0.00011546067553406437,
+     "floored": false
+    },
+    "within": {
+     "delta": -0.0008680560519461755,
+     "ci": [
+      -0.0017429322797369116,
+      6.820175844560422e-06
+     ],
+     "p": 0.05173386943649737,
+     "floored": false
+    },
+    "planned_verdict": "metric-dependent",
+    "planned_resolved_after_holm": false
+   },
+   "F4": {
+    "pair": "ANET-EMOS",
+    "verdict": "not resolved",
+    "sign": 0,
+    "p_holm_joint": 0.7708500437029066,
+    "resolved_after_holm": false,
+    "pooled": {
+     "delta": 0.0002552422242507735,
+     "ci": [
+      -0.0015006360322776088,
+      0.002011120480779156
+     ],
+     "p": 0.7708500437029066,
+     "floored": false
+    },
+    "within": {
+     "delta": 0.0012088738430923174,
+     "ci": [
+      -0.0007620274921852094,
+      0.003179775178369844
+     ],
+     "p": 0.22286190171878387,
+     "floored": false
+    },
+    "planned_verdict": "resolved",
+    "planned_resolved_after_holm": true
+   },
+   "F5": {
+    "pair": "ANET-DRN",
+    "verdict": "resolved",
+    "sign": 1,
+    "p_holm_joint": 0.12510601922172274,
+    "resolved_after_holm": false,
+    "pooled": {
+     "delta": 0.0018329073461886836,
+     "ci": [
+      0.0002503720092176878,
+      0.0034154426831596793
+     ],
+     "p": 0.02422959085814125,
+     "floored": false
+    },
+    "within": {
+     "delta": 0.002076929895038493,
+     "ci": [
+      8.165118522244141e-05,
+      0.004072208604854544
+     ],
+     "p": 0.041702006407240914,
+     "floored": false
+    },
+    "planned_verdict": "resolved",
+    "planned_resolved_after_holm": true
+   }
+  }
+ }
+}

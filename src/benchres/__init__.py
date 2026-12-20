@@ -1,6 +1,6 @@
 """Statistical resolution tools for small machine-learning benchmarks.
 
-This package holds the inference used in the paper *When Can a Small Benchmark Tell Two
+This package holds the inference used in the paper *When Can a Benchmark Tell Two
 Models Apart?*: rank AUC, (seed-averaged) paired DeLong tests,
 cluster bootstrap and jackknife for clustered test sets, minimum detectable
 differences, and the simulated calibration of the intervals on a test-set design. It depends only on
@@ -19,6 +19,7 @@ Example
 2.8
 """
 
+from benchres._version import __version__
 from benchres.auc import (
     DeLongComponents,
     PairedTest,
@@ -31,10 +32,12 @@ from benchres.calibration import (
     CalibrationRow,
     Scenario,
     calibrate_design,
+    coverage_table,
     default_scenarios,
     stratum_base_rates,
 )
-from benchres.decision import JointVerdict, joint_holm
+from benchres.collect import ScoreArchive, case_losses, load_scores, save_scores, seed_predictions
+from benchres.decision import JointVerdict, joint_holm, joint_p_value
 from benchres.power import (
     design_effect,
     hanley_mcneil_se,
@@ -51,14 +54,14 @@ from benchres.resampling import (
     cluster_bootstrap_delta,
     cluster_robust_brier_delta,
     cluster_robust_delta,
+    cluster_robust_loss_delta,
     cluster_robust_within_delta,
     jackknife_delta,
     percentile_ci,
     with_seed_variance,
     within_auc,
 )
-
-__version__ = "2.3.0"
+from benchres.verdict import MetricEvidence, Verdict, clusters_needed, decide, explain
 
 __all__ = [
     "CalibrationRow",
@@ -66,29 +69,42 @@ __all__ = [
     "DeLongComponents",
     "JackknifeResult",
     "JointVerdict",
+    "MetricEvidence",
     "PairedTest",
     "Scenario",
+    "ScoreArchive",
+    "Verdict",
     "__version__",
     "bell_mccaffrey_df",
     "calibrate_design",
+    "case_losses",
     "cluster_bootstrap_aucs",
     "cluster_bootstrap_delta",
     "cluster_robust_brier_delta",
     "cluster_robust_delta",
+    "cluster_robust_loss_delta",
     "cluster_robust_within_delta",
+    "clusters_needed",
+    "coverage_table",
+    "decide",
     "default_scenarios",
     "delong_components",
     "delong_covariance",
     "design_effect",
+    "explain",
     "hanley_mcneil_se",
     "jackknife_delta",
     "joint_holm",
+    "joint_p_value",
+    "load_scores",
     "mde",
     "mde_factor",
     "paired_delong",
     "paired_mde_hanley_mcneil",
     "percentile_ci",
     "rank_auc",
+    "save_scores",
+    "seed_predictions",
     "seed_share",
     "stratum_base_rates",
     "with_seed_variance",

@@ -64,18 +64,26 @@ def test_ranges_in_text() -> None:
     ]  # equal truth on both metrics
     iu, pooled = [x["iu_resolved"] for x in same], [x["rejection"]["pooled"]["cr2_bm"] for x in same]
     assert [round(100 * f(v)) for v in (iu, pooled) for f in (min, max)] == [11, 20, 19, 29]
+    # 2026-12-16 review: the main text shows the single-metric alternative and its cost
+    assert "The pooled AUC alone would resolve it in 19--29\\,\\%, but it would also credit a model" in MAIN_TEXT
     in_text(MAIN_TEXT, "is resolved in only 11--20\\,\\% of test sets")
     st = load("refit_v3/analysis.json")["stations"]
     w = {k: v["pos"] * (v["n"] - v["pos"]) for k, v in st.items()}
     share = [round(100 * w[k] / sum(w.values())) for k in ("Barcelona", "Alicante", "Valencia", "San_Javier")]
     assert share == [53, 42, 3, 2]
-    in_text(MAIN_TEXT, "carry 53\\,\\% and 42\\,\\% of its weight, Valencia 3\\,\\% and San Javier 2\\,\\%")
-    in_text(SUPP_TEXT, "The price is power: 0.11--0.20 at a design difference of 0.02, against 0.19--0.29")
+    in_text(
+        SUPP_TEXT,
+        "Barcelona and Alicante carry 53\\,\\% and 42\\,\\% of the weight, Valencia 3\\,\\% and San Javier 2\\,\\%",
+    )
+    in_text(
+        SUPP_TEXT,
+        "The price is power: 0.11--0.20 at a design difference of 0.02. The pooled AUC alone reaches 0.19--0.29",
+    )
     se = [x["mean_se_cr2"]["pooled"] for x in same]
     fam = [v["pooled"]["se_cr2"] for f in load("refit_v3/analysis.json")["families"].values() for v in f.values()]
     assert [round(f(v), 3) for v in (se, fam) for f in (min, max)] == [0.013, 0.018, 0.003, 0.009]
     in_text(SUPP_TEXT, "have a paired standard error on the pooled AUC of 0.013--0.018")
-    in_text(SUPP_TEXT, "whereas the fitted models of the refit have 0.003--0.009")
+    in_text(SUPP_TEXT, "The fitted models of the refit have 0.003--0.009")
     c = R["within_truth_check"]
     assert round(c["monte_carlo"], 4) == 0.0196 and round(c["mc_se"], 4) == 0.0003
     in_text(SUPP_TEXT, "gives 0.0196 (standard error 0.0003) for an analytic 0.0200")

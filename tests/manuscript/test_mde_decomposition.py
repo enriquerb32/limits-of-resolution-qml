@@ -47,8 +47,8 @@ def test_text_ranges() -> None:
     assert round(R["sizes"]["cv2"], 2) == 0.26 and R["sizes"]["mean"] == 30.0
     in_text(
         SUPP_TEXT,
-        "the a priori MDE rises by 6--16\\,\\% wherever $\\rho>0$ "
-        "and the ratio to the empirical MDE becomes 0.65--1.01",
+        "the a priori MDE rises by 6--16\\,\\% wherever $\\rho>0$, and the ratio to the empirical MDE "
+        "becomes 0.65--1.01",
         "in 7 of the 9 cases",
     )
     in_text(SUPP_TEXT, "$\\mathrm{CV}^2=0.26$", "implies $\\rho$ of 0.016--0.198")

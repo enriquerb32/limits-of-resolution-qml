@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "benchres"
-version = "2.3.0"
+version = "2.5.1"
 description = "Statistical resolution of small ML benchmarks with grouped test cases: paired DeLong, CR2 cluster-robust inference and minimum detectable differences"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -100,6 +100,8 @@ ignore = ["D105", "D107", "D203", "D213", "D413"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D", "N802", "N806"]
+# manuscript tests quote sentences of the paper verbatim
+"tests/manuscript/**" = ["D", "N802", "N806", "E501"]
 "src/benchres/_validation.py" = ["D"]
 "code/**" = ["E", "W", "I", "B", "UP", "SIM", "NPY", "RUF", "N", "D", "F401", "F841", "E741"]
 "scripts/**" = ["E", "W", "I", "B", "UP", "SIM", "NPY", "RUF", "N", "D", "F401", "F841", "E741"]

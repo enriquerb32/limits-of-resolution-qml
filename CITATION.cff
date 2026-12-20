@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this benchmark, code, or data in your research, please cite it as below."
-title: "When Can a Small Benchmark Tell Two Models Apart? A Protocol and Software for Clustered Test Sets"
+title: "When Can a Benchmark Tell Two Models Apart? A Protocol and Software for Clustered Test Sets"
 authors:
   - family-names: "Real"
     given-names: "Enrique"
     orcid: "https://orcid.org/0009-0006-3862-9797"
     affiliation: "Independent Researcher, Alicante, Spain"
-version: "2.3.0"
-date-released: "2026-12-02"
+version: "2.5.1"
+date-released: "2026-12-20"
 doi: "10.5281/zenodo.24451522"
 identifiers:
   - type: doi

@@ -10,7 +10,7 @@ f = lambda x: f'{x:+.4f}'.replace('+-', '-')                                    
 ci = lambda c: f'$[{c[0]:+.3f},{c[1]:+.3f}]$'                                   # noqa: E731
 pv = lambda p: '$<0.001$' if p < 0.001 else f'{p:.3f}'                          # noqa: E731
 ROWS = [(f'SEAS5_QM_L{L}-CLIM', 'SEAS5 $-$ climatology'), (f'SEAS5_QM_L{3 - L}-CLIM', f'SEAS5 (lead {3 - L}) $-$ climatology'),
-        (f'RF_2273-SEAS5_QM_L{L}', 'Random Forest $-$ SEAS5'), (f'LSTM_QNN-SEAS5_QM_L{L}', 'LSTM+QNN $-$ SEAS5'), None,
+        (f'RF_2273-SEAS5_QM_L{L}', 'Random forest $-$ SEAS5'), (f'LSTM_QNN-SEAS5_QM_L{L}', 'LSTM+QNN $-$ SEAS5'), None,
         (f'BLEND_RF_2273_L{L}-BLEND_CLIM_L{L}', 'Blend RF $-$ blend climatology'),
         (f'BLEND_XGB_L{L}-BLEND_CLIM_L{L}', 'Blend XGBoost $-$ blend climatology'),
         (f'BLEND_PureLSTM_L{L}-BLEND_CLIM_L{L}', 'Blend LSTM $-$ blend climatology'),

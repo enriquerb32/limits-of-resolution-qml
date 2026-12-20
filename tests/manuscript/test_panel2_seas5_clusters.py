@@ -31,7 +31,9 @@ def test_ratio_shares_in_main_text() -> None:
     assert round(100 * max(r["p_ratio_le_0_59"] for r in k19), 1) == 1.2
     assert round(100 * max(r["p_ratio_le_0_72"] for r in k19), 1) == 5.8
     in_text(
-        SUPP_TEXT, "is at most 0.012 in every setting with 19 years, and with a ratio $\\le0.72$ at most 0.058"
+        SUPP_TEXT,
+        "In every setting with 19 years, at most 0.012 of replications have a ratio $\\le0.59$, and at "
+        "most 0.058 a ratio $\\le0.72$",
     )  # in S
     assert "as low as 0.60 or 0.72 in more than 1.2" not in MAIN_TEXT
 
@@ -39,7 +41,10 @@ def test_ratio_shares_in_main_text() -> None:
 def test_two_station_subset_holm_statement() -> None:
     two = load("local_two_station_subset.json")["pairs"]
     assert two["RF-LSTM_QNN"]["p_cr2"] < 0.05 / 3 < load("local_exp42_v2_summary.json")["pairs"]["RF-LSTM_QNN"]["p_cr2"]
-    in_text(SUPP_TEXT, "the second $p$-value would also pass the first Holm step, which it does not on the full panel")
+    in_text(
+        SUPP_TEXT,
+        "The second $p$-value (0.014) would even pass the first Holm step, which it does not on the full panel",
+    )
 
 
 def test_p60_period() -> None:
@@ -56,12 +61,12 @@ def test_p60_period() -> None:
     }
     in_text(
         MAIN_TEXT,
-        "the 60th percentile of monthly precipitation pooled across the 2{,}847 labeled station-months up to 1996",
+        "the 60th percentile of the 2{,}847 labeled station-months up to 1996",
     )
     in_text(
         SUPP_TEXT,
         "Barcelona March 1924, Valencia November 1937, Alicante October 1938, San Javier August 1944",
-        "all from data up to 1996",
+        "come from data up to 1996",
     )
     assert "all from 1938--1996" not in SUPP_TEXT
 
@@ -90,7 +95,7 @@ def test_panel2_cr2_mde_claims() -> None:
     in_text(
         MAIN_TEXT,
         "For six of the seven comparisons, the observed MDEs were 0.019--0.035, "
-        "and that of the Fourier-2 contrast 0.006.",
+        "and that of the Fourier-2 comparison was 0.006.",
         "the actual CR2 MDEs were 1.36--1.67 times larger",
     )
     in_text(SUPP_TEXT, "only that of \\texttt{Fourier-2} against the hybrid (0.006)")  # in S
@@ -150,7 +155,7 @@ def test_reference_table() -> None:
     ref, inc = E53["seas5"]["reference"], E53["seas5"]["increment"]
     rows = {k: v for k, v in table_rows(SUPP, "tab:seas5").items() if k != "Comparison"}
     clim = {
-        "Random Forest - climatology": "RF-CLIM",
+        "Random forest - climatology": "RF-CLIM",
         "XGBoost - climatology": "XGB-CLIM",
         "Standalone LSTM - climatology": "PureLSTM-CLIM",
         "Linear-4D control - climatology": "CTRL_LINEAR4D-CLIM",
@@ -174,7 +179,7 @@ def test_reference_table() -> None:
     for L in (2, 1):
         sea = {
             f"SEAS5 - climatology (L{L})": f"SEAS5_QM_L{L}-CLIM",
-            f"Random Forest - SEAS5 (L{L})": f"RF_2273-SEAS5_QM_L{L}",
+            f"Random forest - SEAS5 (L{L})": f"RF_2273-SEAS5_QM_L{L}",
             f"LSTM+QNN - SEAS5 (L{L})": f"LSTM_QNN-SEAS5_QM_L{L}",
         }
         _check_rows(
@@ -191,10 +196,10 @@ def test_reference_table() -> None:
                 (ref[k]["mde_cr2"], 3),
             ],
         )
-    names = {
-        "Random Forest": "RF_2273",
+    names = {  # mid-label in "Increment ... (L2)": generic methods in lowercase
+        "random forest": "RF_2273",
         "XGBoost": "XGB",
-        "Standalone LSTM": "PureLSTM",
+        "standalone LSTM": "PureLSTM",
         "Linear-4D control": "CTRL_LINEAR4D",
         "LSTM+QNN": "LSTM_QNN",
     }
@@ -284,14 +289,14 @@ def test_causal_primary_families() -> None:
     assert max(deltas) < 0.0025  # "changes their test AUC by at most 0.002"
     in_text(
         SUPP_TEXT,
-        "Random Forest against the LSTM is no longer resolved, and Random Forest against \\texttt{LSTM+QNN} becomes "
+        "random forest against the LSTM is no longer resolved, and random forest against \\texttt{LSTM+QNN} becomes "
         "resolved after the Holm correction",
-        "its causal $p$-values are 0.020 and 0.076 on the common rows",
+        "the causal $p$-values of random forest against \\texttt{LSTM+QNN} are 0.020 and 0.076 on the common rows",
     )
     in_text(SUPP_TEXT, "\\label{tab:causal}")
     rx = f["causal_own_533"]["classical"]["RF-XGB"]
     assert (round(rx["delta"], 3), round(rx["p_cr2"], 3)) == (0.009, 0.159)
-    in_text(MAIN_TEXT, "the difference was $+0.009$ and not resolved ($p=0.159$;")
+    in_text(MAIN_TEXT, "it was $+0.009$ and not resolved ($p=0.159$;")
 
 
 # ------------------------------------------------------------------ exp54: clusters against rows
@@ -317,9 +322,9 @@ def test_clusters_rows_claims() -> None:
     assert _fit("iid")[1] <= 0 or _fit("iid")[0] / _fit("iid")[1] > 1000  # no cluster term with independent cases
     in_text(
         MAIN_TEXT,
-        "The fitted crossover is about 110 rows per cluster under year$\\times$station effects, and 290--460 rows",
-        "Across all 128 simulated designs, CR2 maintains 0.930--0.967 coverage "
-        "and a 3.3--7.0\\,\\% false-positive rate",
+        "The fitted crossover is about 110 rows per cluster under year$\\times$station effects. Under "
+        "scorer-specific or autocorrelated year effects, it is 290--460 rows",
+        "Across all 128 simulated designs, CR2 coverage is 0.930--0.967 and its false-positive rate 3.3--7.0\\,\\%",
         "DeLong, by contrast, produces up to 17.6\\,\\% false positives",
         "the number of clusters, not the number of rows, sets the floor of resolution",
     )
@@ -357,8 +362,8 @@ def test_panel2_truncation() -> None:
     )
     in_text(
         SUPP_TEXT,
-        "two of them (Almería, May and June 2020) are eligible only because",
-        "($p\\ge0.108$), so no verdict changes",
+        "Two of them (Almería, May and June 2020), however, are eligible only because",
+        "($p\\ge0.108$). No verdict changes",
     )
     in_text(
         SUPP_TEXT,

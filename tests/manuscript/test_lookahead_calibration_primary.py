@@ -73,7 +73,7 @@ def test_label_completeness_and_p60_set() -> None:
     in_text(
         SUPP_TEXT,
         "2{,}847 labeled months up to 1996",
-        "Alicante 699, Barcelona 809, San Javier 629, Valencia 710",
+        "Alicante 699, Barcelona 809, San Javier 629 and Valencia 710",
         "all 528 labeled validation months",
     )
 
@@ -81,7 +81,7 @@ def test_label_completeness_and_p60_set() -> None:
 def test_lookahead_table() -> None:
     rows = {k: v for k, v in table_rows(SUPP, "tab:lookahead").items() if k != "Model"}
     src = {
-        "Random Forest": A47["refit_trees"]["RF"],
+        "Random forest": A47["refit_trees"]["RF"],
         "XGBoost": A47["refit_trees"]["XGB"],
         "LSTM": A47["refit_neural"]["PureLSTM"],
         "LSTM+QNN": A47["refit_neural"]["LSTM_QNN"],
@@ -144,17 +144,48 @@ def test_primary_calibration_claims() -> None:
     dl = {n: [r["coverage"]["delong"] for r in C48["rows"] if r["scenario"] == n] for n in ("station_year", "dipole")}
     assert (round(100 * min(dl["station_year"])), round(100 * max(dl["station_year"]))) == (87, 92)
     assert min(dl["dipole"]) == pytest.approx(0.845, abs=5e-4)
-    in_text(MAIN_TEXT, "DeLong covers at 0.87--0.92 when weather affects stations differently")
+    # 2026-12-12 (one figure per claim): the main text keeps CR2's range, DeLong's minimum and the failing regime;
+    # DeLong's 0.87--0.92 is read from Figure 2; for the bootstrap only its worst false-positive rate stays in the text
+    assert (
+        # 2026-12-18 cuts: the list of mechanisms became one sentence that defines the dipole
+        "AR(1), dependence between years (\\Cref{S-app:fewclusters}). DeLong covers too rarely under year$\\times$station "
+        "effects and, down to 0.845, with a prevalence dipole." in MAIN_TEXT
+    )
     null_rej = [r["rejection"]["block_pct"] for r in C48["rows"] if r["delta"] == 0 and r["delta_true_mcse"] == 0]
-    assert (round(100 * min(null_rej)), round(100 * max(null_rej))) == (6, 13)  # "6--13 %"
-    in_text(MAIN_TEXT, "declares a difference in 6--13\\,\\% of simulated test sets in which there is none")
+    assert (round(100 * min(null_rej)), round(100 * max(null_rej))) == (6, 13)
+    assert (
+        "The percentile year-block bootstrap \\citep{field2007} declares a difference in up to 13\\,\\% of test sets "
+        "in which there is none" in SUPP_TEXT  # 2026-12-16 review: moved to S
+    )
+    # 2026-12-18: the block bootstrap, the comparator practitioners use, is back in the main text and the abstract;
+    # its false positives and CR2's are both taken over the null settings with independent years (10, 19, 38 years)
+    blk = [r["coverage"]["block_pct"] for r in indep]
+    assert (round(min(blk), 3), round(max(blk), 3)) == (0.873, 0.942)
+    null_ind = [r for r in indep if r["delta"] == 0 and r["delta_true_mcse"] == 0]
+    fp = {k: max(r["rejection"][k] for r in null_ind) for k in ("block_pct", "cr2_bm", "delong")}
+    assert (round(100 * fp["block_pct"]), round(100 * fp["delong"]), round(100 * fp["cr2_bm"], 1)) == (13, 13, 6.5)
+    in_text(
+        MAIN_TEXT,
+        "covers at only 0.873--0.942 even with independent years. With independent years it also declares a difference "
+        "that does not exist in up to 13\\,\\% of test sets, as often as DeLong, whereas CR2 does so in at most 6.5\\,\\%.",
+        "and the percentile year-block bootstrap, which resamples whole test years, undercover in several of them",
+    )
+    # 2026-12-19 review: the abstract used the 19-year settings only (88--94 %); it now gives the range of Sec. 4.1
+    # (10, 19 and 38 independent years), so the two agree
+    assert (round(100 * min(blk)), round(100 * max(blk))) == (87, 94)
+    abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
+    assert (
+        "On a test set clustered by year, resampling whole years with the percentile bootstrap covered at only "
+        "87--94\\,\\% even when years were independent." in abstract
+    )
     k19 = [r for r in C48["rows"] if r["mask"] in ("real", "m2", "m4")]
     assert round(max(r["p_ratio_le_0_59"] for r in k19), 3) == 0.012
     assert round(max(r["p_ratio_le_0_72"] for r in k19), 3) == 0.058
     df = {round(r["mean_df_bm"], 1) for r in C48["rows"] if r["mask"] == "real"}
     assert df == {15.9}
-    in_text(MAIN_TEXT, "covers at 0.935--0.975", "$\\nu=15.9$")
-    in_text(SUPP_TEXT, "is at most 0.012 in every setting with 19 years")  # in S
+    assert "CR2 stays close to nominal in every simulated regime (0.935--0.975)" in MAIN_TEXT
+    in_text(MAIN_TEXT, "$\\nu=15.9$")
+    in_text(SUPP_TEXT, "In every setting with 19 years, at most 0.012 of replications have a ratio $\\le0.59$")  # in S
 
 
 def test_two_year_clusters() -> None:
@@ -289,7 +320,7 @@ def test_emulation_and_common_angles() -> None:
     assert len(e["seeds"]) == 15 and e["n_coefficients_per_readout"] == 6561 and e["auc_equal_exact"]
     assert e["max_logit_err_exact"] < 3e-14 and round(e["max_logit_err_exact"] * 1e14, 1) == 2.6
     in_text(
-        MAIN_TEXT, "reproduced the logits on the test angles to within $2.6\\times10^{-14}$ and the test AUC exactly"
+        SUPP_TEXT, "differs from the circuit by at most $2.6\\times10^{-14}$ in the logits, and the AUC is identical"
     )
     loss1 = [x["auc_circuit"] - x["k1"]["auc"] for x in e["seeds"]]
     loss2 = [x["auc_circuit"] - x["k2"]["auc"] for x in e["seeds"]]
@@ -384,8 +415,8 @@ def test_external_benchmark() -> None:
     in_text(
         MAIN_TEXT,
         "4.4 to 6.6 times larger than the DeLong standard error",
-        "not resolved ($[-0.016,+0.049]$, with $\\nu=13.5$",
-        "DeLong declares this difference resolved ($[+0.012,+0.021]$)",
+        "DeLong resolves two of the three, CR2 none. The effective degrees of freedom are $\\nu=13.5$",
+        "(DeLong $[+0.012,+0.021]$, CR2 $[-0.016,+0.049]$)",
     )
     assert "wrong sign in 16" not in MAIN_TEXT
     in_text(SUPP_TEXT, "1.37--1.40 times the empirical one")
@@ -403,6 +434,19 @@ def test_external_benchmark_v2() -> None:
     assert (round(100 * min(s2_dl)), round(100 * max(s2_dl))) == (51, 57)
     inband = sum(0.93 <= v <= 0.97 for v in cov("cr2"))
     assert inband == 6
+    # 2026-12-14 review: the main text reports C0 like the other comparisons (its true difference is not zero), so
+    # its ranges cover all four; the deposited predictions (S) keep the three declared ones
+    allc = ("C1", "C2", "C3", "C0")
+    cov4 = lambda m: [S[k]["contrasts"][c][m]["coverage"] for k in S for c in allc]  # noqa: E731
+    assert (round(100 * min(cov4("cr2"))), round(100 * max(cov4("cr2")))) == (88, 98)
+    assert (round(100 * min(cov4("delong"))), round(100 * max(cov4("delong")))) == (45, 92)
+    s2_dl4 = [S["S2"]["contrasts"][c]["delong"]["coverage"] for c in allc]
+    assert (round(100 * min(s2_dl4)), round(100 * max(s2_dl4))) == (45, 57)
+    wrong4 = [S[k]["contrasts"][c][m]["wrong_sign"] for k in S for c in allc for m in ("cr2", "delong")]
+    assert round(100 * max(S[k]["contrasts"][c]["cr2"]["wrong_sign"] for k in S for c in allc), 1) == 2.1
+    assert max(wrong4) == pytest.approx(0.2145, abs=1e-9)  # 429 of 2,000 draws, printed (half up) as 21.5 %
+    low = sorted(v for v in cov4("cr2") if v < 0.93)
+    assert len(low) == 3 and (round(100 * low[0]), round(100 * low[-1])) == (88, 90)  # "three of the twelve settings"
     ratio = [v for k in sc["predictions"]["P6"]["ratio"].values() for v in k.values()]
     assert (round(min(ratio), 2), round(max(ratio), 2)) == (0.51, 0.93) and max(ratio) < 1
     wrong = [v for k in sc["predictions"]["P5"]["wrong_sign"].values() for v in k.values()]
@@ -418,9 +462,13 @@ def test_external_benchmark_v2() -> None:
         in_text(text, "0.51--0.93", "doi:10.5281/zenodo.24461908")
     in_text(
         MAIN_TEXT,
-        "DeLong covered it at only 0.51--0.89",
-        "CR2 covered the true difference across the three model comparisons at 0.90--0.98",
+        "DeLong covered it at only 0.45--0.92",
+        "CR2 covered the true difference across the four model comparisons at 0.88--0.98",
+        "Under the strongest spatial effects, DeLong dropped to 0.45--0.57",
+        "CR2 declared the worse model better in at most 2.1\\,\\% of test sets, DeLong in up to 21.5\\,\\%",
+        "in three of the twelve settings it covered the true difference in only 88--90\\,\\% of test sets",
     )
+    in_text(SUPP_TEXT, "coverage 0.45--0.92 against 0.88--0.98; sign errors up to 21.5\\,\\% against 2.1\\,\\%")
     in_text(SUPP_TEXT, "mainly an effect of cell size, not of the number of clusters")
 
 
@@ -441,7 +489,7 @@ def test_teacher_grid() -> None:
         assert (round(min(vals), 2), round(max(vals), 2)) == (lo, hi), head
     in_text(
         SUPP_TEXT,
-        "The trained circuit is above Linear-4D in 6 of 10 configurations (never below), never above Fourier-2 "
+        "The trained circuit is resolved above Linear-4D in 6 of 10 configurations (never below), never above Fourier-2 "
         "(below it in 2), and below the tensor basis in all 10",
     )
     # supplementary table of the archived grid: one row per distinct configuration, AUCs and markers from the archive
