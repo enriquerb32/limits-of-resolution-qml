@@ -140,6 +140,7 @@ When two models are scored on the same grouped test cases, the protocol asks thr
 
 \begin{figure}[tbp]
 \centering
+\newcommand{\fn}[1]{{\footnotesize\ttfamily #1}}% benchres function names
 \begin{tikzpicture}[
   font=\small, node distance=4mm and 3mm,
   box/.style={draw=inkgray, rounded corners=2pt, align=center, inner sep=4pt, text width=#1, fill=white, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
@@ -156,12 +157,12 @@ When two models are scored on the same grouped test cases, the protocol asks thr
 \node[q, below=6mm of est, xshift=-4.7cm] (qa) {What if other test clusters were drawn?};
 \node[q, below=6mm of est] (qb) {What if other seeds were used?};
 \node[q, below=6mm of est, xshift=4.7cm] (qc) {Could the design detect a difference that matters?};
-\node[prim, below=2mm of qa] (cr2) {\textbf{Primary interval: CR2}\\ cluster-robust, Bell--McCaffrey df; coverage assessed by simulation (\Cref{fig:calibration})};
-\node[refb, below=of cr2] (dl) {\textbf{Reference: DeLong}\\ assumes independence; does not decide};
-\node[box, below=2mm of qb] (tw) {\textbf{CR2 + seed variance}\\ adds variation across training runs (independent seeds); clusters$\times$seeds bootstrap as a sensitivity check};
-\node[box, below=2mm of qc] (mde) {\textbf{Minimum detectable}\\\textbf{difference (MDE)}\\ design sensitivity, not a threshold};
-\node[wide, anchor=north, yshift=-6mm] (holm) at (dl.south -| tw.south) {\textbf{2. Multiplicity:} Holm correction within each declared family, on the joint CR2 $p$-value of the co-primary metrics};
-\node[prim=13.6cm, below=of holm] (dec) {\textbf{3. Decision.} \emph{Resolved before Holm}: the CR2 intervals exclude zero on every co-primary metric, with the same sign.\\ \emph{Resolved after Holm}: the joint $p$-value also passes Holm in its family.\\ \emph{Not resolved} does not mean equal.};
+\node[prim, below=2mm of qa] (cr2) {\textbf{Primary interval: CR2}\\ cluster-robust, Bell--McCaffrey df; coverage assessed by simulation (\Cref{fig:calibration})\\[1pt]\fn{cluster\_robust\_delta}, \fn{calibrate\_design}};
+\node[refb, below=of cr2] (dl) {\textbf{Reference: DeLong}\\ assumes independence; does not decide\\[1pt]\fn{paired\_delong}};
+\node[box, below=2mm of qb] (tw) {\textbf{CR2 + seed variance}\\ adds variation across training runs (independent seeds); clusters$\times$seeds bootstrap as a sensitivity check\\[1pt]\fn{with\_seed\_variance}};
+\node[box, below=2mm of qc] (mde) {\textbf{Minimum detectable}\\\textbf{difference (MDE)}\\ design sensitivity, not a threshold\\[1pt]\fn{mde}, \fn{clusters\_needed}};
+\node[wide, anchor=north, yshift=-6mm] (holm) at (dl.south -| tw.south) {\textbf{2. Multiplicity:} Holm correction within each declared family, on the joint CR2 $p$-value of the co-primary metrics\quad\fn{joint\_holm}};
+\node[prim=13.6cm, below=of holm] (dec) {\textbf{3. Decision.} \emph{Resolved before Holm}: the CR2 intervals exclude zero on every co-primary metric, with the same sign.\\ \emph{Resolved after Holm}: the joint $p$-value also passes Holm in its family.\\ \emph{Not resolved} does not mean equal.\\[1pt]\fn{decide}: each verdict and its reasons in plain words};
 \draw[arr] (data) -- (est);
 \draw[arr] (est.south) -- ++(0,-2mm) -| (qa.north);
 \draw[arr] (est.south) -- (qb.north);
@@ -169,6 +170,7 @@ When two models are scored on the same grouped test cases, the protocol asks thr
 \draw[arr] (cr2.west) -- ++(-2.5mm,0) |- (holm.west);
 \draw[arr] (holm) -- (dec);
 \draw[arr, dashed, draw=inkgray!60] (cr2) -- (dl);
+\node[anchor=north east, font=\footnotesize, text=inkgray, inner sep=1pt] at ([yshift=-1mm]dec.south east) {\fn{monospace}: \texttt{benchres} functions};
 \end{tikzpicture}
 \caption{Decision workflow for comparing two models. Only CR2, the primary cluster-robust interval (blue frame), enters the decision. Its intervals decide whether a difference is resolved before Holm. Its joint $p$-value, corrected by Holm within a declared family, decides whether it is resolved after Holm. DeLong (dashed gray box), which treats test cases as independent, is shown for reference only. The seed-aware intervals restrict claims about training procedures but do not enter the Holm correction.}
 \label{fig:inference_map}
@@ -216,7 +218,7 @@ When two models are scored on the same grouped test cases, the protocol asks thr
 \subsection{Software}
 \label{sec:software}
 
-The package \texttt{benchres} (short for \emph{benchmark resolution}) implements the statistical items of the protocol from saved predictions, so no model has to be retrained. It depends only on NumPy and SciPy and installs from PyPI with \texttt{pip install benchres==2.5.0} (or \texttt{uv pip install benchres==2.5.0}).
+The package \texttt{benchres} (short for \emph{benchmark resolution}) implements the statistical items of the protocol from saved predictions, so no model has to be retrained. It depends only on NumPy and SciPy and installs from PyPI with \texttt{pip install benchres==2.5.1} (or \texttt{uv pip install benchres==2.5.1}).
 
 \textbf{Inputs and outputs.} The package takes a binary label and a cluster for every test case, and the predicted probabilities of every model and seed. For each declared pair of models, it gives the difference in AUC with its CR2 interval, the DeLong reference, two intervals that include seed variance, the MDE and, within a declared family, Holm-adjusted $p$-values. Other functions give the CR2 interval for the within-station AUC, the Brier score and any other mean of per-case losses. \texttt{decide} states each verdict and its reasons in plain words, with the protocol's labels; it adds no test. Unit tests cover all library code and run on Linux and Windows on every change to the main branch; \Cref{S-app:package} lists the other implementation checks, including agreement with the R package clubSandwich \citep{clubsandwich}.
 
@@ -225,7 +227,7 @@ The package \texttt{benchres} (short for \emph{benchmark resolution}) implements
 \begin{figure}[htbp]
 \refstepcounter{infobox}\label{box:example}
 \small\setstretch{1.0}
-\noindent\textbf{Box \theinfobox. Example.} A user needs the package (\texttt{pip install benchres==2.5.0}) and, for every test case in the same row order, its label (0 or 1), its cluster (here the year), its station and each model's predicted probability for every seed, saved to \path{scores.npz} with \texttt{np.savez}:
+\noindent\textbf{Box \theinfobox. Example.} A user needs the package (\texttt{pip install benchres==2.5.1}) and, for every test case in the same row order, its label (0 or 1), its cluster (here the year), its station and each model's predicted probability for every seed, saved to \path{scores.npz} with \texttt{np.savez}:
 
 \smallskip
 \begin{lrbox}{\codebox}\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}\setstretch{1.0}\small
@@ -580,7 +582,7 @@ For grouped data the useful unit is the group. Detecting a pooled difference of 
 
 A benchmark with grouped test cases can tell two models apart only when their difference exceeds its resolution, set mainly by its number of clusters. CR2 is a default whose coverage must be checked on each design, not a guarantee: in our simulations it reduced undercoverage and wrong-sign decisions, but not to nominal coverage everywhere. In EUPPBench, DeLong resolved all five planned differences; the protocol resolved three, and only F5 held in every sensitivity analysis that scored both forecasts alike. No learned precipitation model was resolved above the climatology, nor the circuit above its classical controls.
 
-In practice, three rules follow. Fix the choices of \Cref{tab:protocol} before the analysis. Decide whether a difference is resolved from its interval and, within a declared family, from the joint test after Holm, not from the MDE. Finally, judge its practical relevance against a margin fixed in advance from domain knowledge. For a new benchmark, the same tools can size the test set before any model is trained, counting clusters rather than rows.
+Three rules follow; \texttt{decide} applies the last two. Fix the choices of \Cref{tab:protocol} and a margin from domain knowledge in advance. Decide whether a difference is resolved from its interval and, within a declared family, from the joint test after Holm, not from the MDE. Then judge practical relevance against that margin. For a new benchmark, the same tools can size the test set before any model is trained, counting clusters, not rows.
 
 \section*{Author Contributions}
 E.R. conceived the study, curated the data, developed the models, performed the statistical analysis, and wrote the manuscript.
@@ -607,7 +609,7 @@ No data value, reported number or figure was generated or edited by a language m
 
 \section*{Data availability}
 \label{sec:data_availability}
-The data that support the findings of this study are openly available at the following URL/DOI: \href{https://doi.org/10.5281/zenodo.24451522}{doi:10.5281/zenodo.24451522} (all versions). The Zenodo record and the repository at \url{https://github.com/enriquerb32/limits-of-resolution-qml} hold the code, the package \texttt{benchres} (version 2.5.0, MIT license; also on PyPI and developed at \url{https://github.com/enriquerb32/benchres}) and the processed monthly panel. The version submitted with this paper is tagged \texttt{v2.5.0-mlst}, and every result was produced in the pinned environment of \path{requirements-v2.lock}. They also comprise the test predictions of every model and seed, and the outputs, audits and logs of both case studies, with a SHA-256 manifest. The deposited plans and archived scripts call the package by its alias, \texttt{qml\_resolution}. The README maps every table and figure to its command and output file. The deposited plans are cited in the text. The tables of earlier pipelines are in a separate record of archived analyses, deposited in the Zenodo archive (\path{paper/archived_analyses.pdf}; numbered A). Every result can be reproduced from the Zenodo record, starting from the monthly panels and the stored predictions. Only rebuilding the monthly panels from the daily records requires downloading those records from \textit{datosclima.es}. The daily station records are AEMET open data obtained through \textit{datosclima.es}. Only aggregated monthly data are redistributed, with the attribution that AEMET's legal notice requires for value-added products: ``Source: AEMET. Information elaborated using, among others, data from the Agencia Estatal de Meteorolog\'ia.'' The SEAS5 seasonal forecasts used in the supplement come from the Copernicus Climate Change Service Climate Data Store \citep{c3s_seasonal_monthly} under the Licence to Use Copernicus Products. The EUPPBench forecasts are CC BY 4.0, with observations from RMIB, M\'et\'eo-France, ZAMG, KNMI and DWD. For that case study, only station, date, label and scores are redistributed.
+The data that support the findings of this study are openly available at the following URL/DOI: \href{https://doi.org/10.5281/zenodo.24451522}{doi:10.5281/zenodo.24451522} (all versions). The Zenodo record and the repository at \url{https://github.com/enriquerb32/limits-of-resolution-qml} hold the code, the package \texttt{benchres} (version 2.5.1, MIT license; also on PyPI and developed at \url{https://github.com/enriquerb32/benchres}) and the processed monthly panel. The version submitted with this paper is tagged \texttt{v2.5.1-mlst}, and every result was produced in the pinned environment of \path{requirements-v2.lock}. They also comprise the test predictions of every model and seed, and the outputs, audits and logs of both case studies, with a SHA-256 manifest. The deposited plans and archived scripts call the package by its alias, \texttt{qml\_resolution}. The README maps every table and figure to its command and output file. The deposited plans are cited in the text. The tables of earlier pipelines are in a separate record of archived analyses, deposited in the Zenodo archive (\path{paper/archived_analyses.pdf}; numbered A). Every result can be reproduced from the Zenodo record, starting from the monthly panels and the stored predictions. Only rebuilding the monthly panels from the daily records requires downloading those records from \textit{datosclima.es}. The daily station records are AEMET open data obtained through \textit{datosclima.es}. Only aggregated monthly data are redistributed, with the attribution that AEMET's legal notice requires for value-added products: ``Source: AEMET. Information elaborated using, among others, data from the Agencia Estatal de Meteorolog\'ia.'' The SEAS5 seasonal forecasts used in the supplement come from the Copernicus Climate Change Service Climate Data Store \citep{c3s_seasonal_monthly} under the Licence to Use Copernicus Products. The EUPPBench forecasts are CC BY 4.0, with observations from RMIB, M\'et\'eo-France, ZAMG, KNMI and DWD. For that case study, only station, date, label and scores are redistributed.
 
 \begingroup
 \singlespacing\small
