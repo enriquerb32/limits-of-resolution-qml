@@ -119,6 +119,7 @@ save_scores("scores.npz", y_test, groups_test, {"RF": rf, "Ridge": ridge}, clust
 | `benchres.resampling` | `cluster_bootstrap_aucs`, `cluster_bootstrap_delta` (paired; optional seed resampling), `jackknife_delta`, `percentile_ci`, `cluster_robust_loss_delta` (CR2 for any mean of per-case losses; from 2.4.0) |
 | `benchres.calibration` | `calibrate_design` (coverage, false positives and power of CR2 and DeLong on simulated test sets with the layout of the study; item 3 of the protocol), `Scenario`, `default_scenarios`, `stratum_base_rates` |
 | `benchres.decision` | `holm`, `joint_holm` (Holm on the joint p-value of several co-primary metrics within a declared family; `JointVerdict`) |
+| `benchres.verdict` | `decide`, `explain` (from 2.5.0: each verdict of a declared family in plain words, with the protocol's labels before and after Holm; adds no test), `clusters_needed` |
 | `benchres.power` | `mde`, `mde_factor`, `hanley_mcneil_se`, `paired_mde_hanley_mcneil`, `seed_share` |
 
 ---
