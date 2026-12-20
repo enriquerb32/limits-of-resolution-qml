@@ -80,17 +80,19 @@ def test_claims() -> None:
         "Item 3 of the protocol (\\Cref{tab:protocol}), written later, asks for 93\\,\\% coverage under any plausible dependence."
         in MAIN_TEXT
     )
-    # 2026-12-19 review (MLST fit): one reading in the main text, the plan's; the stricter one stays in S
-    assert "stricter reading" not in MAIN_TEXT.split("\\label{sec:eupp}")[1].split("\\label{sec:casestudy}")[0]
-    assert "Confirmatory verdicts & F1, F4, F5 (plan's rule) &" in MAIN_TEXT
+    # 2026-12-19 review (MLST fit): the plan's reading in the main text, the detail of the stricter one in S.
+    # 2026-12-20 review: by Box 1's own rule (after Holm, item 3 met with four-week blocks) only F5 is confirmatory,
+    # so the main text and Table 4 also state that outcome in one clause
+    assert "Confirmatory verdicts & \\twoline{F1, F4, F5 (plan's rule);}{F5 (\\Cref{box:terms})} &" in MAIN_TEXT
     assert "stricter reading" in SUPP_ONLY_TEXT
     assert (
         "At a correlation of 0.4, a stress value rather than an estimate, CR2 covers only 0.915--0.917, whereas four-week blocks cover 0.933--0.942"
         in MAIN_TEXT
     )
     assert (
-        "With four-week blocks, F1, F4 and F5 remain resolved before Holm, the reading the plan specifies, so all three are confirmatory."
-        in MAIN_TEXT
+        "With four-week blocks, F1, F4 and F5 remain resolved before Holm, the reading the plan specifies, so all three are "
+        "confirmatory by the plan's rule; by the stricter rule of \\Cref{box:terms}, which also requires Holm with four-week "
+        "blocks, only F5 is." in MAIN_TEXT
     )
     sens = SUPP_ONLY_TEXT.split("\\label{tab:eupp_sens}")[1].split("\\end{table}")[0]
     rows = [r.strip().splitlines()[-1] for r in sens.split("\\\\") if r.strip()]

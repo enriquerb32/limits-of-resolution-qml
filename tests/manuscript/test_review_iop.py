@@ -136,8 +136,9 @@ def test_two_major_revision_reviews() -> None:
         "Coverage was simulated for the AUC only",
         # 2026-12-15, in plainer words: the regime where nothing that clusters by single years is calibrated
         # 2026-12-18: shorter abstract, same scope (single-year clustering)
-        "When consecutive years were correlated and affected stations differently, no evaluated interval that clusters "
-        "by year reached 95\\,\\% (CR2: 88--91\\,\\%).",
+        # 2026-12-20: merged with the bootstrap sentence (shorter abstract), same scope
+        "with correlated years that affected stations differently, no interval clustering by year reached 95\\,\\% "
+        "(CR2: 88--91\\,\\%).",
         "makes such differences look more certain than they are",
         "according to their documentation none simulates",
         "\\section{Validation of the AUC Inference}",
