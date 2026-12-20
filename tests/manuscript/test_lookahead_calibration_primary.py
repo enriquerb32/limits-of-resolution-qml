@@ -175,8 +175,8 @@ def test_primary_calibration_claims() -> None:
     assert (round(100 * min(blk)), round(100 * max(blk))) == (87, 94)
     abstract = MAIN_TEXT.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
     assert (
-        "On a test set clustered by year, resampling whole years with the percentile bootstrap covered at only "
-        "87--94\\,\\% even when years were independent." in abstract
+        "On a test set clustered by year, the percentile bootstrap over years covered only 87--94\\,\\% with "
+        "independent years;" in abstract
     )
     k19 = [r for r in C48["rows"] if r["mask"] in ("real", "m2", "m4")]
     assert round(max(r["p_ratio_le_0_59"] for r in k19), 3) == 0.012
