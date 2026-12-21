@@ -33,9 +33,6 @@ def test_text() -> None:
         SUPP_TEXT,
         "selects the same settings for both trees, because the best trial of each 50-trial search lies among its first 30",
     )
-    # 2026-12-12: post-hoc analyses carry a dagger in the main text; Table S6 lists them
-    in_text(
-        MAIN_TEXT,
-        "30 Optuna trials for every neural model (50 for the trees; a 30-trial search$^\\dagger$ selects the same settings)",
-    )
+    # 2026-12-21: the 30-trial tree check left the main text for word count; it stays in S
+    in_text(MAIN_TEXT, "30 Optuna trials for every neural model and 15 seeds")
     in_text(SUPP_TEXT, "Trees re-tuned with 30 trials, the budget of the neural models")

@@ -174,8 +174,10 @@ def test_resolved_directions_pass_bonferroni() -> None:
     assert all(c["p_joint"] < 0.05 / len(R["family"]) for c in resolved.values())
     assert round(max(c["p_joint"] for c in resolved.values()), 4) == 0.0071
     assert "The deposited rule applies Holm to the joint $p$-value" in MAIN_TEXT
-    # 2026-12-14 review: the Bonferroni check moved to S, to make room for the item-3 and margin sentences
-    assert "(joint $p\\le0.0071<0.05/5$)" in SUPP_TEXT and "Bonferroni" not in MAIN_TEXT
+    assert "(joint $p\\le0.0071<0.05/5$)" in SUPP_TEXT
+    # 2026-12-21 review: Holm does not bound sign errors, so main says so (Box 1) and gives the Bonferroni check
+    assert "Holm does not bound claims in the wrong direction; Bonferroni" in MAIN_TEXT
+    assert "all three also pass Bonferroni (joint $p\\le0.0071$), which also bounds errors of sign" in MAIN_TEXT
 
 
 def test_frost_base_rate_and_untested_low_rates() -> None:

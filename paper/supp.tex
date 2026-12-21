@@ -465,7 +465,34 @@ H_0:\ \Delta_1\Delta_2\le 0 .
 
 \textbf{Holm on the joint $p$-values$^\dagger$.} The deposited rule applies Holm to each metric separately. For claims that need both metrics, this guarantees a family-wise error rate of at most $2\alpha$, not $\alpha$. The paper therefore uses Holm on $p_J$ within each family as its multiplicity rule, and the deposited rule as a sensitivity analysis (deviation viii). Because the Linear-4D control belongs to both hybrid families, the families overlap; under the condition above, the joint test keeps the probability of a false rejection at $\alpha$ within each family, not over the three families together. For random forest against XGBoost, the joint $p$-value of 0.020 exceeds the first Holm threshold of $0.05/3 = 0.017$. The test resolves no comparison in any family.
 
-\textbf{Limits.} CR2 with the Bell--McCaffrey $t$ reference meets the condition only approximately. It does not meet it when consecutive years are correlated and stations differ from year to year (\Cref{app:fewclusters}). The simulations of \Cref{tab:within_cal,tab:hc_cal} check the two-sided coverage and the false resolutions of the rule when one difference is zero. They do not check each side separately, nor true differences of opposite sign. The joint Holm test resolves no comparison of the precipitation benchmark, so no conclusion there rests on the approximation. The verdicts before correction apply the two-metric rule without Holm.
+\textbf{Limits.} CR2 with the Bell--McCaffrey $t$ reference meets the condition only approximately. It does not meet it when consecutive years are correlated and stations differ from year to year (\Cref{app:fewclusters}). The simulations of \Cref{tab:within_cal,tab:hc_cal} check the two-sided coverage and the false resolutions of the rule when one difference is zero; \Cref{tab:joint_holm_sim} also checks each side, true differences of opposite sign and whole families corrected by Holm. The joint Holm test resolves no comparison of the precipitation benchmark, so no conclusion there rests on the approximation. The verdicts before correction apply the two-metric rule without Holm.
+
+
+\textbf{Partial nulls, opposite signs and families}$^\dagger$ (4{,}000 replications per setting; Monte Carlo standard error 0.0034 at a rate of 0.05). On the 533-case mask of \Cref{tab:within_cal}, with clusters by year, the two true differences were set separately. Each scorer $A_j$ shifts the positives of a common reference scorer $B$, which moves both metrics, and adds a multiple of the centred logit of its station's base rate, which is constant within a station and so moves only the pooled AUC. The within-station truth is analytic; the pooled truth is found by Monte Carlo on new years and lies within 0.0015 of its target. The families of 3, 5, 8 and 15 comparisons share $B$, so their differences are positively correlated, as in a family of one model against its controls. Four mechanisms of \Cref{tab:within_cal} were used: independent cases, scorer-specific year effects and year$\times$station effects, all with independent years, and AR(1) years with year$\times$station effects, where the pooled interval undercovers. \Cref{tab:joint_holm_sim} gives the results. Before correction, a single comparison is resolved in 1.9--2.7\,\% of replications under the complete null and in 2.0--4.2\,\% when one difference is zero. It is resolved against a nonzero true difference in at most 0.6\,\%, most often when the signs are opposite. After Holm on the joint $p$-values, no family of any size, in any scenario, made a false resolution or an error of sign in more than 2.6\,\% of replications; without correction, families of 15 did so in 17--25\,\%. Bonferroni gave almost the same rates (at most 0.002 lower). With a power of 11--19\,\% per comparison before correction, Holm rarely passes its first step, so these simulations do not show a case in which its errors of sign exceed those of Bonferroni. The price is power: after Holm, 4--9\,\% of the true differences of 0.02 are resolved in families of 3, and 1--2\,\% in families of 15.
+
+\begin{table}[htbp]
+\centering
+\caption{The two-metric rule and Holm under partial nulls and opposite signs$^\dagger$ (533-case mask, clusters by year; minimum--maximum over four scenarios, from independent cases to AR(1) years with year$\times$station effects; 4{,}000 replications per setting). Configurations of the true (pooled, within-station) differences, 0.02 AUC each: N (0, 0), P (+, 0), Q (0, +), D (+, $-$), T (+, +), U ($-$, $-$); the family of size $m$ holds the first $m$ in the order shown. False: any comparison without a true difference of the same sign on both metrics is resolved. Sign: any resolved comparison points against a nonzero true difference on either metric. Any error: either of the two. Power: share of the T and U comparisons resolved in the right direction, after Holm and with no correction.}
+\label{tab:joint_holm_sim}
+{\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+Family & Configurations & $m$ & \twoline{Holm}{false} & \twoline{Holm}{sign} & \twoline{Bonferroni}{any error} & \twoline{No correction}{any error} & \twoline{Power}{Holm} & \twoline{Power}{no correction} \\
+\midrule
+Complete null & NNN & 3 & 0.013--0.019 & 0.000 & 0.013--0.019 & 0.050--0.067 & -- & -- \\
+Complete null & NNNNNNNNNNNNNNN & 15 & 0.008--0.016 & 0.000 & 0.008--0.016 & 0.171--0.234 & -- & -- \\
+Partial nulls & PQP & 3 & 0.019--0.026 & 0.000--0.001 & 0.019--0.026 & 0.058--0.077 & -- & -- \\
+Partial nulls & PQPQPQPQPQPQPQP & 15 & 0.014--0.023 & 0.000--0.002 & 0.014--0.023 & 0.181--0.252 & -- & -- \\
+Opposite signs & DDD & 3 & 0.001--0.004 & 0.001--0.004 & 0.001--0.004 & 0.002--0.016 & -- & -- \\
+Opposite signs & DDDDDDDDDDDDDDD & 15 & 0.000--0.003 & 0.000--0.003 & 0.000--0.003 & 0.013--0.051 & -- & -- \\
+Both nonzero, same sign & TUT & 3 & 0.000 & 0.000--0.001 & 0.000--0.001 & 0.000--0.002 & 0.044--0.089 & 0.111--0.189 \\
+Both nonzero, same sign & TUTUTUTUTUTUTUT & 15 & 0.000 & 0.000 & 0.000 & 0.002--0.005 & 0.009--0.023 & 0.112--0.189 \\
+Mixed & TPU & 3 & 0.006--0.010 & 0.000--0.001 & 0.005--0.009 & 0.022--0.029 & 0.042--0.085 & 0.111--0.188 \\
+Mixed & TPUQDNTPUQDNTPU & 15 & 0.006--0.012 & 0.000--0.001 & 0.005--0.011 & 0.119--0.158 & 0.009--0.020 & 0.110--0.186 \\
+\bottomrule
+\end{tabular}}}
+\end{table}
 
 \subsection{The Package and Its Checks}
 \label{app:package}
@@ -490,7 +517,7 @@ H_0:\ \Delta_1\Delta_2\le 0 .
 
 \textbf{Implementation checks.} The CR2 standard error and the Bell--McCaffrey degrees of freedom agree with the R package clubSandwich (\citealp{clubsandwich}; relative tolerance $10^{-8}$) and with an independent matrix implementation (agreement to $10^{-10}$). The DeLong components, computed from midranks \citep{sun2014}, are checked against a direct pairwise computation, and the within-station influence values against a numerical derivative of the statistic. Unit tests cover 100\,\% of the library code, a threshold enforced by continuous integration on each change to the main branch. The analysis scripts and tests were written with the help of a generative AI tool (Acknowledgments of the main text); every reported number comes from those scripts.
 
-\textbf{Related tools.} \Cref{tab:software} compares the package with the closest existing tools (\Cref{M-sec:related}).
+\textbf{Related tools.} \Cref{tab:software} compares the package with the closest existing tools (\Cref{M-sec:related}). Other methods address related problems but do not combine seed variation with clustered test cases: mean losses over a spatial field \citep{hering2011,gilleland2013}, clustered ROC comparisons \citep{li2008} and generalization error on clustered data \citep{hornung2026}.
 
 \begin{table}[htbp]
 \centering
@@ -1298,6 +1325,7 @@ viii & Holm on joint $p$-values (\Cref{app:joint_proof}), used as the multiplici
 -- & Power of the decision rule on the 533-case design and planning grid (\Cref{fig:power_planning}) & After results & Explanatory; planning only \\
 -- & Spread of the validation AUC across seeds with and without the three starts (\Cref{app:refit_plan}) & After results & Explanatory \\
 -- & AUC within each station and calendar month, against the climatology (\Cref{app:verdicts}) & After results & None on verdicts \\
+-- & The two-metric rule and Holm under partial nulls and opposite signs, in families of 3--15 comparisons (\Cref{tab:joint_holm_sim}; review of 21 December 2026) & After results & Explanatory \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{EUPPBench frost forecasts (plan \href{https://doi.org/10.5281/zenodo.24729004}{doi:10.5281/zenodo.24729004}; \path{audit/deviations_eupp.txt})}} \\
 D1 & Section 8 admits two readings. The script of the plan compares verdicts before Holm, for resolved differences only. A stricter reading compares verdicts after Holm, for every comparison. The verdicts follow the plan; the four-week verdicts are reported as a sensitivity column & After results & By the stricter reading F1 and F4 (no longer resolved after Holm) and F2 (no longer metric-dependent) would be exploratory; no estimate or verdict changes \\
@@ -1836,6 +1864,7 @@ Calibration of the primary procedure & \Cref{tab:primary_cal}a & \path{exp48_pri
 Calibration outside the simulated range$^\dagger$ & \Cref{tab:primary_cal}b & \path{exp91_extended_grid.py} \\
 Within-station AUC and the two-metric rule$^\dagger$ & \Cref{tab:within_cal} & \path{exp71_within_calibration.py} \\
 Highly correlated models$^\dagger$ & \Cref{tab:hc_cal} & \path{exp74_high_correlation_calibration.py} \\
+Partial nulls, opposite signs and families$^\dagger$ & \Cref{tab:joint_holm_sim} & \path{exp102_joint_rule_holm.py} \\
 Years$\times$seeds bootstrap$^\dagger$ & \Cref{tab:two_way_cal} & \path{exp73_two_way_calibration.py} \\
 CR2 with the seed variance$^\dagger$ & \Cref{tab:cr2_seeds} & \path{exp75_cr2_plus_seeds.py} \\
 Calibration function of the package$^\dagger$ & \Cref{app:fewclusters} & \path{exp78_package_calibration.py} \\
@@ -1920,6 +1949,9 @@ Eldridge, S. M., Ashby, D., \& Kerry, S. (2006). Sample size for cluster randomi
 \bibitem[Field \& Welsh(2007)]{field2007}
 Field, C. A., \& Welsh, A. H. (2007). Bootstrapping clustered data. \textit{Journal of the Royal Statistical Society: Series B (Statistical Methodology)}, 69(3), 369--390. \url{https://doi.org/10.1111/j.1467-9868.2007.00593.x}
 
+\bibitem[Gilleland(2013)]{gilleland2013}
+Gilleland, E. (2013). Testing competing precipitation forecasts accurately and efficiently: The spatial prediction comparison test. \textit{Monthly Weather Review}, 141(1), 340--355. \url{https://doi.org/10.1175/MWR-D-12-00155.1}
+
 \bibitem[Grossi et al.(2022)]{grossi2022}
 Grossi, M., Ibrahim, N., Radescu, V., Loredo, R., Voigt, K., von Altrock, C., \& Rudnik, A. (2022). Mixed quantum--classical method for fraud detection with quantum feature selection. \textit{IEEE Transactions on Quantum Engineering}, 3, 1--12. \url{https://doi.org/10.1109/TQE.2022.3213474}
 
@@ -1928,6 +1960,9 @@ Hanley, J. A., \& McNeil, B. J. (1983). A method of comparing the areas under re
 
 \bibitem[Heredge et al.(2021)]{heredge2021}
 Heredge, J., Hill, C., Hollenberg, L., \& Sevior, M. (2021). Quantum support vector machines for continuum suppression in B meson decays. \textit{Computing and Software for Big Science}, 5, 27. \url{https://doi.org/10.1007/s41781-021-00075-x}
+
+\bibitem[Hering \& Genton(2011)]{hering2011}
+Hering, A. S., \& Genton, M. G. (2011). Comparing spatial predictions. \textit{Technometrics}, 53(4), 414--425. \url{https://doi.org/10.1198/TECH.2011.10136}
 
 \bibitem[Hilden(2016)]{fastauc}
 Hilden, P. (2016). fastAUC: Calculate and compare AUC estimates. R package version 2.1 (2016-02-10). \url{https://github.com/hild0146/fastAUC}
@@ -1955,6 +1990,9 @@ K\"unsch, H. R. (1989). The jackknife and the bootstrap for general stationary o
 
 \bibitem[Landman et al.(2023)]{landman2023}
 Landman, J., Thabet, S., Dalyac, C., Mhiri, H., \& Kashefi, E. (2023). Classically approximating variational quantum machine learning with random Fourier features. In \textit{International Conference on Learning Representations (ICLR 2023)}. \url{https://arxiv.org/abs/2210.13200}
+
+\bibitem[Li \& Zhou(2008)]{li2008}
+Li, G., \& Zhou, K. (2008). A unified approach to nonparametric comparison of receiver operating characteristic curves for longitudinal and clustered data. \textit{Journal of the American Statistical Association}, 103(482), 705--713. \url{https://doi.org/10.1198/016214508000000364}
 
 \bibitem[Miller(2024)]{miller2024}
 Miller, E. (2024). Adding error bars to evals: A statistical approach to language model evaluations. arXiv:2411.00640. \url{https://doi.org/10.48550/arXiv.2411.00640}
