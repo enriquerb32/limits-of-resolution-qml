@@ -61,7 +61,7 @@ def test_econometric_references() -> None:
 def test_validity_and_weights_after_angrist_pischke_ch4() -> None:
     """Ch. 4 (IV): internal against external validity, and whom a weighted estimand represents."""
     assert (
-        "The verdicts are internally valid for new clusters drawn like the test clusters; their external validity for "
+        "The verdicts hold, approximately, for new independent clusters drawn like the test clusters; their external validity for "
         "real future years, new stations, other training sets or another hyperparameter search is not established."
         in MAIN_TEXT
     )
@@ -115,19 +115,17 @@ def test_two_major_revision_reviews() -> None:
     the validated scope, the seed interval's coverage and Table 4 split by what each variant changes."""
     for claim in (
         "asks for 93\\,\\% coverage under any plausible dependence",
-        "whereas four-week blocks cover 0.933--0.942",
+        "and four-week blocks 0.933--0.942",
         "no tested grouping reaches the 93\\,\\% coverage of item 3",
-        # 2026-12-18: the equivalence is weakly informative near an AUC of 0.98 (as S says), not a sign of irrelevance
-        "F1, F4 and F5 are also equivalent within $\\pm0.01$ AUC, but here that margin is a third to a half of the "
-        "remaining error, so the equivalence says little: the better method removes 11--25\\,\\% of the "
-        "positive--negative pairs that the worse one misorders",
+        # 2026-12-21: the EUPPBench equivalence and its caveat left the main text with the claim itself (S9 keeps both)
         # 2026-12-18: the first-order approximations of the AUC are named in the main text, not only in S
         "For the AUC, the influence values and the factor $1-n_u/N$ are also first-order approximations, exact only "
         "for mean losses such as the Brier score.",
         "with base rates and dependence taken from training, validation or historical data, not from the test labels",
         # 2026-12-18: the rule of thumb is not a guarantee and holds only for the simulated dependence
-        "The 93\\,\\% is a rule of thumb, not a guarantee, and holds only for the simulated dependence; report the "
-        "number of simulated test sets.",
+        # 2026-12-21: a tolerance the authors chose, not derived from the Monte Carlo band
+        "The 93\\,\\% is a tolerance we chose, not one derived from the Monte Carlo error, and holds only for the "
+        "simulated dependence; report the number of simulated test sets.",
         "here they\n#    come from the test labels, so this run is a diagnostic",
         "which covered at 0.950--0.964 in simulations with 15 seeds and independent years",
         "needs no further correction for the two metrics",
@@ -139,7 +137,7 @@ def test_two_major_revision_reviews() -> None:
         # 2026-12-20: merged with the bootstrap sentence (shorter abstract), same scope
         "with correlated years that affected stations differently, no interval clustering by year reached 95\\,\\% "
         "(CR2: 88--91\\,\\%).",
-        "makes such differences look more certain than they are",
+        "can make such differences look more certain than they are",
         "according to their documentation none simulates",
         "\\section{Validation of the AUC Inference}",
         "developed at \\url{https://github.com/enriquerb32/benchres}",
@@ -161,4 +159,5 @@ def test_two_major_revision_reviews() -> None:
 def test_conclusions_answer_the_title() -> None:
     conclusions = MAIN_TEXT.split("\\label{sec:conclusions}")[1]
     first = conclusions.split("% ============================================================\n\n")[1].split(". ")[0]
-    assert first.startswith("A benchmark with grouped test cases can tell two models apart only when")
+    # 2026-12-21 review: resolution is probabilistic and specific to the comparison
+    assert first.startswith("A benchmark with grouped test cases tells two models apart reliably only when")

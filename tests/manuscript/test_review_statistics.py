@@ -16,9 +16,10 @@ def test_estimand_is_the_population_of_clusters() -> None:
     assert "as one draw from all possible clusters" in MAIN_TEXT
     assert (
         "The estimand refers to an infinite population of clusters, and so to pairs from different clusters; the "
-        "estimate also counts the pairs within a cluster, about one in $K$" in SUPP_ONLY_TEXT
+        "estimate also counts the pairs within a cluster, a fraction $\\sum_u|\\mathcal{P}_u||\\mathcal{N}_u|/(n_1n_0)$ of all "
+        "pairs that is about $1/K$ only when clusters are of similar size" in SUPP_ONLY_TEXT
     )
-    assert "pairs within a cluster, about one in $K$" not in MAIN_TEXT
+    assert "pairs within a cluster, a fraction" not in MAIN_TEXT
     # the pointer for correlated years goes where they are treated (it pointed to Sec. 3.2, which does not)
     assert (
         "violates the assumption of independent clusters even when the climate is stable (\\Cref{sec:simulation,sec:limitations})"
@@ -58,12 +59,13 @@ def test_failing_regime_coverage_of_cr2() -> None:
 
 
 def test_protocol_thresholds() -> None:
-    # item 3: 93 % lies below the Monte Carlo band of a nominal 95 % with 600 to 1,000 simulated test sets
+    # item 3: 93 % lies below the Monte Carlo band of a nominal 95 % with 600 to 1,000 simulated test sets;
+    # 2026-12-21 review: the paper calls it a chosen tolerance, not one derived from that band
     for reps in (600, 1000):
         assert 0.93 < 0.95 - 1.96 * math.sqrt(0.95 * 0.05 / reps) < 0.94
     # 2026-12-14 review: coarser clusters are not a validated remedy, so the verdicts are exploratory first
     assert (
-        "(below the Monte Carlo band of 600--1{,}000 simulated test sets), treat the verdicts as exploratory and "
+        "contain the true difference, treat the verdicts as exploratory and "
         "assess coarser clusters, such as blocks of consecutive years, without assuming that blocking restores calibration"
         in MAIN_TEXT
     )
