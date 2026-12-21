@@ -182,11 +182,9 @@ def test_interpolated_members_remove_the_ties() -> None:
     ) in s
     assert "With it, F4 and F5 are again resolved after Holm (Holm $p=0.029$ and $0.002$)" in s
     assert "F2 and F1 hold before Holm only ($p=0.088$ and $0.068$)" in s
-    # 2026-12-17 review: the interpolation is named (linear), and F2 is listed as in S
-    assert (
-        "Joining each method's sorted members linearly into a continuous distribution, which removes the ties, "
-        "restores F4 and F5; F1 and F2 are then resolved before Holm only$^\\dagger$"
-    ) in BODY
+    # 2026-12-21 review: the own-distribution and interpolated variants left the main text (words for the
+    # review's corrections); they stay in S9, above
+    assert "Joining each method's sorted members linearly" not in MAIN_TEXT
 
 
 def test_scored_alike_wording() -> None:

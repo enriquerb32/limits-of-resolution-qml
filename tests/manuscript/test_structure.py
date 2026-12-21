@@ -53,9 +53,10 @@ def test_precipitation_case_without_the_qml_apparatus() -> None:
     assert "in either direction (\\Cref{fig:paired_ci})" in SUPP_ONLY_TEXT and "M-fig:paired_ci" not in SUPP_ONLY_TEXT
     assert "\\subsection{Contribution of the Circuit}" not in MAIN_TEXT
     assert "\\textbf{Nor is the circuit resolved against its interface controls.}" in MAIN_TEXT
-    assert "(\\Cref{S-fig:paired_ci})" in MAIN_TEXT
+    # 2026-12-21 review: one sentence keeps the failed positive control visible in the main text
+    assert "(\\Cref{S-fig:paired_ci,S-sec:planted})" in MAIN_TEXT
+    assert MAIN_TEXT.count("labels planted") == 1
     for gone in (
-        "planted",
         "positive control",
         "Fourier expansion",
         "\\texttt{Fourier-1} to",

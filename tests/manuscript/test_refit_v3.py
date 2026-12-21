@@ -477,7 +477,8 @@ def test_corrected_interpretations() -> None:
     in_text(MAIN_TEXT, "0.032--0.043 AUC pooled and 0.038--0.059 within stations")
     adv = {k: -min(v[k]["ci_cr2"][0] for v in A3["families"]["interface"].values()) for k in ("pooled", "within")}
     assert (round(adv["pooled"], 3), round(adv["within"], 3)) == (0.015, 0.021)
-    in_text(MAIN_TEXT, "of at most 0.015 AUC pooled and 0.021 within stations")
+    # 2026-12-21 review: an interval limit is not a deterministic bound
+    in_text(MAIN_TEXT, "leave room for an advantage of up to 0.015 AUC pooled and 0.021 within stations")
     # 2026-12-17 review: the pooled 0.010-0.027 is stated in the Introduction; Sec. 6.4 gives the range over both metrics
     in_text(MAIN_TEXT, "to 0.010--0.027 in pooled AUC")
 

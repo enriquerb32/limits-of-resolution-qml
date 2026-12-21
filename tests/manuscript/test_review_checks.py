@@ -107,7 +107,7 @@ def test_design_effects_for_planning() -> None:
 def test_decision_and_checks() -> None:
     assert "\\label{tab:decision_checks}" in SUPP_ONLY_TEXT
     assert (
-        "never a rule that resolves a difference: the MDE describes the sensitivity of the design, item 3 can make a verdict exploratory"
+        "never a rule that resolves a difference: the MDE describes the sensitivity of the comparison, item 3 can make a verdict exploratory"
         in MAIN_TEXT
     )
     dev = SUPP_TEXT.split("\\label{tab:deviations}")[1].split("\\end{table}")[0]

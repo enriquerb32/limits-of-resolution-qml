@@ -204,5 +204,4 @@ def test_percentile_cluster_bootstrap() -> None:
         MAIN_TEXT,
         "Resampling whole cells with the percentile bootstrap$^\\dagger$ covered less than CR2 in all twelve settings "
         "(0.84--0.94), as resampling whole years did in \\Cref{sec:simulation}.",
-        "where the percentile cluster bootstrap was not compared either",
     )

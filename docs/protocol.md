@@ -41,8 +41,8 @@ the analysis
    with its simulated coverage and treat its verdicts as exploratory. For a confirmatory analysis, take the base
    rates and the dependence from training, validation or historical data and fix them, with the cluster level, before
    the test labels are read; a calibration that uses the test labels (as the example of the paper does) is a
-   diagnostic, and its results are exploratory. The threshold of 0.93 is a rule of thumb (the lower edge of the Monte
-   Carlo band of a nominal 0.95 with 600 to 1,000 simulated test sets); report the number of simulated test sets. If
+   diagnostic, and its results are exploratory. The threshold of 0.93 is a tolerance chosen by the authors, not one derived
+   from the Monte Carlo error; report the number of simulated test sets and the Monte Carlo standard error. If
    coverage falls below 0.93 under any plausible form of dependence, treat the verdicts as exploratory and repeat them with coarser clusters, such as blocks of consecutive or neighboring clusters; state in
    advance whether these verdicts are compared before or after the multiple-testing correction. Coarser clusters are
    not a validated remedy: in the paper's simulations, four-week blocks restored coverage for the EUPPBench weeks,

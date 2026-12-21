@@ -81,18 +81,21 @@ def test_claims() -> None:
         in MAIN_TEXT
     )
     # 2026-12-19 review (MLST fit): the plan's reading in the main text, the detail of the stricter one in S.
-    # 2026-12-20 review: by Box 1's own rule (after Holm, item 3 met with four-week blocks) only F5 is confirmatory,
-    # so the main text and Table 4 also state that outcome in one clause
-    assert "Confirmatory verdicts & \\twoline{F1, F4, F5 (plan's rule);}{F5 (\\Cref{box:terms})} &" in MAIN_TEXT
+    # 2026-12-20 review: by Box 1's own rule only F5 was said to be confirmatory (four-week blocks).
+    # 2026-12-21 review: two-week blocks cover at 0.930-0.934, so they meet item 3 ("fewer than 93 %" fails);
+    # with them F1, F4 and F5 stay resolved after Holm, and F5 alone only with four-week blocks
+    assert "Confirmatory verdicts & \\twoline{F1, F4, F5;}{F5 alone with 4-week blocks} &" in MAIN_TEXT
+    assert "whereas two-week blocks cover 0.930--0.934 and four-week blocks 0.933--0.942" in MAIN_TEXT
+    assert "all three remain confirmatory with two-week blocks, which reach 93\\,\\% exactly" in MAIN_TEXT
+    assert "F5 alone only between 93.0 and 93.3\\,\\%" in SUPP_ONLY_TEXT
     assert "stricter reading" in SUPP_ONLY_TEXT
     assert (
-        "At a correlation of 0.4, a stress value rather than an estimate, CR2 covers only 0.915--0.917, whereas four-week blocks cover 0.933--0.942"
+        "At a correlation of 0.4, a stress value rather than an estimate, CR2 covers only 0.915--0.917, whereas two-week blocks cover 0.930--0.934"
         in MAIN_TEXT
     )
     assert (
-        "With four-week blocks, F1, F4 and F5 remain resolved before Holm, the reading the plan specifies, so all three are "
-        "confirmatory by the plan's rule; by the stricter rule of \\Cref{box:terms}, which also requires Holm with four-week "
-        "blocks, only F5 is." in MAIN_TEXT
+        "With either block length, F1, F4 and F5 remain resolved before Holm, the reading the plan specifies, so all three "
+        "are confirmatory by the plan's rule." in MAIN_TEXT
     )
     sens = SUPP_ONLY_TEXT.split("\\label{tab:eupp_sens}")[1].split("\\end{table}")[0]
     rows = [r.strip().splitlines()[-1] for r in sens.split("\\\\") if r.strip()]
